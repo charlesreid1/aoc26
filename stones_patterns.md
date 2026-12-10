@@ -141,6 +141,9 @@ Costs are in commands.
   loop test is `0 > t` (3 commands).
 - **Pair encoding:** count * 1024 + ID packs two numbers into one, so a single comparison orders
   by count, then by ID. A mod at the end recovers the ID.
+- **Reversed ranking:** Day 1 part 2 turns each count c above 0 into 4096 - c before packing, so
+  the same "bigger key wins" insert finds the least common IDs, and IDs with a count of 0 never
+  win. The `-` is paired with a `c / 1` inside the same branch.
 - **Top three:** a compare-and-swap (`over over >`, then an if that swaps) puts the larger of the
   top two values underneath. Inserting y into sorted `A B C` takes three compare-and-swaps, one
   number drop and three roll 2s.
@@ -160,8 +163,8 @@ Costs are in commands.
   usual slips). A comment glued to a command also breaks the command: `green upnew` loses its
   `up`, so `Program.write` puts two spaces before every comment.
 - **Reference answers:** a random test that feeds the same input to the stones program and to a
-  Python version catches arithmetic slips the trace check misses. Day 1 passed 25 random cases,
-  including IDs 0 to 4 (a single packed word) and 999.
+  Python version catches arithmetic slips the trace check misses. Both Day 1 programs passed 29
+  random cases, including IDs 0 to 4 (a single packed word) and 999.
 
 ## Composing algorithms
 
