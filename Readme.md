@@ -4,7 +4,6 @@ My solutions to Advent of Code problems.
 
 Link: <https://adventofcode.com/2026>
 
-
 ## Python
 
 To run, go to the folder for the corresponding day,
