@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stones under glass · Day 1</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="frame">
+
+<header class="head">
+  <div class="plate">
+    <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+    <div class="seal" aria-hidden="true"><svg viewBox="0 0 48 24"><rect width="48" height="24" fill="#0b100e"/><g><rect x="0" y="0" width="4" height="4" fill="#4C9EF5"/><rect x="24" y="0" width="4" height="4" fill="#FF9A2E"/><rect x="8" y="8" width="4" height="4" fill="#F2463A"/><rect x="32" y="8" width="4" height="4" fill="#34CF85"/><rect x="16" y="16" width="4" height="4" fill="#FFE44D"/><rect x="40" y="16" width="4" height="4" fill="#9A5CFF"/></g></svg></div>
+    <div>
+      <h1 class="plate-main">Stones under glass</h1>
+      <div class="plate-sub">Advent of Code 2026, Day 1, one frame per command</div>
+    </div>
+    <span class="led rose idle" id="masterLed" title="Deck lamp"></span>
+  </div>
+  <div class="titleblock" aria-label="Title block">
+    <div><span>SHEET</span><b>01 OF 01</b></div>
+    <div><span>REV.</span><b>A</b></div>
+    <div><span>DRAWN</span><b>2026-12-10</b></div>
+    <div><span>TAPE</span><b id="tb-tape">PART 1</b></div>
+  </div>
+</header>
+
+<p class="brief">Stones is a language whose commands move six colored stones around a 12 by 6 field, and each move runs one stack operation. This console runs the commented Day 1 program on the 21-line example in a JavaScript port of the interpreter and keeps every executed command as one frame of a tape. The deck plays the tape forward or backward: one command at a time, or a source line, a loop pass, an input line or a phase at a time. The console tints each stack value with the color of the stone that computed the value, and the names beside the values come from the comments in the program.</p>
+
+<section class="ann" id="ann" aria-label="Annunciator"></section>
+
+<section class="bay" id="bay">
+  <div class="bay-head"><span class="bay-no">DAY 01</span><h2 class="bay-title">Glass box</h2><span class="bay-sub" id="bay-sub">Example tape</span></div>
+  <div class="bay-body">
+
+    <div class="mod deck">
+      <div class="lab"><span class="name"><span class="led rose" id="deck-led"></span>Tape deck</span><span class="sub" id="deck-sub">one frame per executed command</span></div>
+      <div class="deck-top">
+        <div class="well vfd" aria-live="off">
+          <div class="vfd-mode" id="vfd-mode">PAUSE</div>
+          <div class="vfd-count"><span id="vfd-frame">000,000</span><small id="vfd-total">/ 000,000</small></div>
+          <div class="vfd-where" id="vfd-where"></div>
+        </div>
+        <div class="cassettes" id="cassettes" role="radiogroup" aria-label="Tape"></div>
+      </div>
+      <div class="well strip"><canvas id="tape" height="96" role="slider" tabindex="0" aria-label="Tape position" aria-valuemin="0"></canvas></div>
+      <div class="well strip"><canvas id="film" height="46" aria-label="Commands around the head"></canvas></div>
+      <div class="keys">
+        <div class="ctl">
+          <span class="klab">Transport</span>
+          <div class="btn-row" id="transport">
+            <button class="btn tk" data-act="start" title="Start of tape"><svg viewBox="0 0 20 12"><rect x="1" y="1" width="2.5" height="10"/><path d="M11 1v10L4.5 6zM18 1v10l-6.5-5z"/></svg><kbd>Home</kbd></button>
+            <button class="btn tk" data-act="unit-back" title="Back one step unit"><svg viewBox="0 0 20 12"><path d="M10 1v10L3 6zM17 1v10l-7-5z"/></svg><kbd>Left</kbd></button>
+            <button class="btn tk" data-act="op-back" title="Back one command"><svg viewBox="0 0 20 12"><rect x="13.5" y="1" width="2.5" height="10"/><path d="M12 1v10L5 6z"/></svg><kbd>,</kbd></button>
+            <button class="btn tk" data-act="rev" id="k-rev" title="Play backward"><svg viewBox="0 0 20 12"><path d="M14 1v10L5 6z"/></svg><kbd>J</kbd></button>
+            <button class="btn tk" data-act="pause" id="k-pause" title="Pause"><svg viewBox="0 0 20 12"><rect x="6" y="1" width="3" height="10"/><rect x="11" y="1" width="3" height="10"/></svg><kbd>K</kbd></button>
+            <button class="btn tk" data-act="play" id="k-play" title="Play forward"><svg viewBox="0 0 20 12"><path d="M6 1v10l9-5z"/></svg><kbd>L</kbd></button>
+            <button class="btn tk" data-act="op-fwd" title="Forward one command"><svg viewBox="0 0 20 12"><rect x="4" y="1" width="2.5" height="10"/><path d="M8 1v10l7-5z"/></svg><kbd>.</kbd></button>
+            <button class="btn tk" data-act="unit-fwd" title="Forward one step unit"><svg viewBox="0 0 20 12"><path d="M3 1v10l7-5zM10 1v10l7-5z"/></svg><kbd>Right</kbd></button>
+            <button class="btn tk" data-act="end" title="End of tape"><svg viewBox="0 0 20 12"><path d="M2 1v10l6.5-5zM9 1v10l6.5-5z"/><rect x="16.5" y="1" width="2.5" height="10"/></svg><kbd>End</kbd></button>
+          </div>
+        </div>
+        <div class="ctl">
+          <span class="klab">Speed, commands per second <kbd>-</kbd> <kbd>=</kbd></span>
+          <div class="seg" id="speeds" role="radiogroup" aria-label="Speed in commands per second"></div>
+        </div>
+        <div class="ctl">
+          <span class="klab">Step unit for <kbd>Left</kbd> <kbd>Right</kbd></span>
+          <div class="seg" id="units" role="radiogroup" aria-label="Step unit"></div>
+        </div>
+      </div>
+      <p class="legend">Upper strip, the whole tape: <span class="c">the five phases</span> on top, then each stone's share of the commands at that point of the run, then the stack depth, with <span class="s5">a blue tick</span> where the program reads a line of input. Lower strip: the commands around the head, one cell each, with a notch on the side the stone moved toward. <span class="a">Rose marks the head.</span> Click or drag either strip to move the head. <kbd>Space</kbd> plays and pauses; pressing <kbd>J</kbd> or <kbd>L</kbd> again goes one speed faster.</p>
+    </div>
+
+    <div class="g3">
+      <div class="col">
+        <div class="mod">
+          <div class="lab"><span class="name"><span class="led dark" id="field-led"></span>Field</span><span class="sub" id="field-sub">12 by 6, wraps at the edges</span></div>
+          <div class="well field-well"><canvas id="field" aria-label="The six stones on the field"></canvas></div>
+          <div class="stamp" id="field-stamp"></div>
+          <p class="legend">Each stone carries the first letter of its color. Small dots mark the cells where a stone has stood. A dashed outline marks the cell the moving stone left one command ago.</p>
+        </div>
+        <div class="mod">
+          <div class="lab"><span class="name"><span class="led lens"></span>Named values</span><span class="sub">names from the program's comments</span></div>
+          <div class="kv names" id="names"></div>
+          <p class="legend"><span class="c">Aqua is the lens</span>: names, phases and the ring layout, read from the comments that gen.py writes on each program line. A dim cell has no value on the stack at this frame.</p>
+        </div>
+        <div class="mod">
+          <div class="lab"><span class="name"><span class="led s5"></span>Input and output</span><span class="sub" id="io-sub"></span></div>
+          <div class="incells" id="incells" aria-label="Input lines"></div>
+          <div class="printout"><div class="sheet" id="sheet"></div></div>
+          <p class="legend">Input lines in reading order, filled once the blue stone has read them. The last cell is the -1 line that marks the end of the input. The sheet shows what the program has printed.</p>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="mod">
+          <div class="lab"><span class="name"><span class="led lens"></span>Counter ring</span><span class="sub" id="ring-sub">200 words of 5 counters</span></div>
+          <div class="well ring-well"><canvas id="ring" aria-label="The ring of 200 packed counter words"></canvas></div>
+          <div class="readrow ringrow"><span class="pill" id="recount">RECOUNT</span><span class="theory" id="recount-note"></span></div>
+          <div class="kv five" id="headword"></div>
+          <div class="lab tight"><span>Counters above zero</span><span class="sub" id="nz-sub"></span></div>
+          <div class="nz" id="nz"></div>
+          <p class="legend">The stack holds the ring as 200 values; the panel draws the ring as a circle, word 0 at the top, IDs rising clockwise. Each word packs five 12-bit counters, slot 0 innermost; a brighter cell is a higher count. The rim is <span class="s1">red</span> where a word still holds the zero it was built with and <span class="s3">yellow</span> where an add has written the word. <span class="c">The aqua marker is the head</span>, the ring word on top of the stack; a spin moves the head one word clockwise. Hover a cell for its ID and count.</p>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="mod">
+          <div class="lab"><span class="name"><span class="led dark" id="cmd-led"></span>Command</span><span class="sub" id="cmd-sub"></span></div>
+          <div class="readrow"><span class="big cmdtext" id="cmd-text">start</span><span class="pill" id="cmd-phase"></span><span class="pill" id="cmd-flag" hidden></span></div>
+          <div class="theory" id="cmd-effect"></div>
+          <div class="theory note" id="cmd-note"></div>
+          <div class="theory next" id="cmd-next"></div>
+        </div>
+        <div class="mod">
+          <div class="lab"><span>Stack</span><span class="sub" id="stack-sub"></span></div>
+          <div class="stack" id="stack"></div>
+          <p class="legend">Top of the stack first. The square shows the stone that computed the value; rolls, swaps, copies, and adding 0 or dividing by 1 keep the color. <span class="c">Aqua text is a name</span> and dim text is the expression that produced the value. A value with no text beside it comes from constants alone.</p>
+        </div>
+        <div class="mod">
+          <div class="lab"><span class="name"><span class="led s6"></span>Loops and branches</span><span class="sub">blocks around the command</span></div>
+          <div class="blocks" id="blocks"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mod">
+      <div class="lab"><span>Program listing</span><span class="sub" id="list-sub"></span></div>
+      <div class="well listing" id="listing" tabindex="0" aria-label="Program listing"></div>
+      <p class="legend">The filled command made this frame; the outlined command runs next. The left column counts how often each line runs on this tape, and lines that never run are dimmed. Click a command to move the head to the next frame where the command runs. A purple right that closes an if compiles to nothing, so the listing shows it struck through.</p>
+    </div>
+
+  </div>
+</section>
+
+<footer class="foot">
+  <span><kbd>Space</kbd> play or pause · <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> reverse, pause, forward · <kbd>,</kbd> <kbd>.</kbd> one command · <kbd>Left</kbd> <kbd>Right</kbd> one step unit · <kbd>1</kbd>-<kbd>5</kbd> step unit · <kbd>-</kbd> <kbd>=</kbd> speed · <kbd>T</kbd> other tape · <kbd>M</kbd> motion</span>
+  <span>Stones under glass · REV. A</span>
+</footer>
+
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="stones.js"></script>
+<script src="tape.js"></script>
+<script src="lens.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
