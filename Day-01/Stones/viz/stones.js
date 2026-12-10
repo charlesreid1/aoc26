@@ -46,13 +46,11 @@
   }
 
   const LABELS = {
-    bool: null, num: null, arrStart: "start an array", arrAppend: "append the top value to the array",
-    arrPush: "finish the array and push it", nth: "read an array element", eq: "top == below",
-    gt: "top > below", lt: "top < below", quine: "print the source", mul: "top * below",
-    add: "top + below", sub: "top - below", div: "top / below", roll: "roll", dup: "copy the top value",
-    drop: "drop the top value", not: "not", print: "print as a number", input: "read an input line",
-    printc: "print as a character", swap: "swap the top two values", jmp: "else: skip the else branch",
-    jb: "loop end: jump back",
+    arrStart: "start array", arrAppend: "append to array", arrPush: "push array", nth: "array element",
+    eq: "top == below", gt: "top > below", lt: "top < below", quine: "print source", mul: "top * below",
+    add: "top + below", sub: "top - below", div: "top / below", roll: "roll", dup: "copy top",
+    drop: "drop top", not: "not", print: "print number", input: "read input", printc: "print character",
+    swap: "swap", jmp: "else", jb: "loop end",
   };
 
   function commandText(c) {
@@ -148,7 +146,7 @@
     ops.forEach((op, k) => {
       op.text = commandText(op);
       if (op.code === "num" || op.code === "bool") op.label = "push " + op.arg;
-      else if (op.code === "jf") op.label = loopOf.has(k) ? "loop entry: pop a value, skip the loop on false" : "if: pop a value, skip the branch on false";
+      else if (op.code === "jf") op.label = loopOf.has(k) ? "loop" : "if";
       else op.label = LABELS[op.code];
       op.loop = loopOf.has(k) ? loopOf.get(k) : -1;
     });
@@ -452,10 +450,10 @@
           if (!go) { this.ip = oc.arg + 1; last.jumped = true; }
           if (b >= 0) {
             if (go) { this.pass[b]++; this.entry[b] = 1; }
-            return go ? `${show(x.v)}: enter the loop` : "false: skip the loop and the command after it";
+            return go ? `${show(x.v)}: enter the loop` : "false: skip the loop and one more command";
           }
           if (go) return `${show(x.v)}: take the branch`;
-          return this.p.blocks[this.p.opBlock[this.cur]].elseOp >= 0 ? "false: go to the else branch" : "false: skip the branch and the command after it";
+          return this.p.blocks[this.p.opBlock[this.cur]].elseOp >= 0 ? "false: go to the else branch" : "false: skip the if and one more command";
         }
         case "jmp": this.ip = oc.arg; last.jumped = true; return "skip the else branch";
         case "jb": {

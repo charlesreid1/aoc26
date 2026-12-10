@@ -107,14 +107,7 @@
     const wrap = (x) => ((x % RING) + RING) % RING;
     const lens = {
       part, RING, SLOTS, IDS, BASE, phaseOfOp, counters,
-      phases: [
-        { name: "Setup", sub: "stones to their lanes" },
-        { name: "Build ring", sub: "200 zero words" },
-        { name: "Count", sub: "one input line per pass" },
-        { name: "Rank", sub: "best three keys" },
-        { name: "Print", sub: "product of three IDs" },
-      ],
-      names: ["k", "p", "x", "w", "t", "j", "pow", "id", "rest", "c", "y", "A", "B", "C", "product"],
+      phases: ["Setup", "Build ring", "Count", "Rank", "Print"],
       init(vm) { vm.aux = { n: 0, bottom: RING - 1, out: 0 }; },
       after(vm, op) { const r = rules.get(op); if (r) for (let k = 0; k < r.length; k++) r[k](vm); },
 
