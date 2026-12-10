@@ -46,17 +46,13 @@
       this.lineHits = new Uint32Array(program.lines.length);
       program.ops.forEach((o, k) => { this.lineHits[o.line] += this.opHits[k]; });
 
-      // Marks: frames where a unit starts, for stepping by more than one command.
+      // Marks: frames where a source line or a program section starts.
       const ops = program.ops, n = this.length;
-      const nextOp = (f) => (f < n ? op[f + 1] : ops.length);
-      const bodyStart = new Set(program.blocks.filter((b) => b.kind === "loop").map((b) => b.begin + 1));
-      const marks = { line: [0], pass: [0], input: [0], phase: [0] };
+      const marks = { line: [0], phase: [0] };
       for (let f = 1; f < n; f++) {
         if (flag[f + 1] & 1) continue;                        // a pushed stone's command starts nothing
-        const a = op[f], b = nextOp(f);
+        const a = op[f], b = op[f + 1];
         if (ops[b].line !== ops[a].line || b <= a) marks.line.push(f);
-        if (bodyStart.has(b) && (ops[a].code === "jf" || ops[a].code === "jb")) marks.pass.push(f);
-        if (ops[b].code === "input") marks.input.push(f);
         if (lens && lens.phaseOfOp[b] !== lens.phaseOfOp[a]) marks.phase.push(f);
       }
       this.marks = {};
@@ -75,9 +71,8 @@
       return vm;
     }
 
-    // The nearest mark after (dir > 0) or before (dir < 0) frame f.
+    // The nearest "line" or "phase" mark after (dir > 0) or before (dir < 0) frame f.
     jump(unit, f, dir) {
-      if (unit === "op") return Math.max(0, Math.min(this.length, f + dir));
       const m = this.marks[unit];
       let lo = 0, hi = m.length - 1;
       if (dir > 0) {
