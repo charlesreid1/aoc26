@@ -1,5 +1,5 @@
-// Written by "node tool.js embed --write" from ../solution_comments.stn,
-// ../solution2_comments.stn and ../../example. Edit those files, then run the command again.
+// Written by "node tool.js embed --write" from Day-01/Stones/solution_comments.stn,
+// Day-01/Stones/solution2_comments.stn and Day-01/example. Edit those files, then run the command again.
 (function (root) {
   const S = root.Stones || (root.Stones = {});
   S.DATA = {

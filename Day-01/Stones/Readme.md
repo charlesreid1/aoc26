@@ -55,9 +55,9 @@ stone ever ran into another stone:
 
 ## Glass-box viewer
 
-`viz/index.html` replays either program on the example, one frame per executed command: 180,383
-frames for part 1 and 186,452 for part 2. Open the file in a browser. The page needs no server and
-no build.
+[`html/day1/index.html`](../../html/day1/index.html) at the repo root replays either program on the
+example, one frame per executed command: 180,383 frames for part 1 and 186,452 for part 2. Open the
+file in a browser. The page needs no server and no build.
 
 - **Deck:** play or reverse at 2 to 200,000 commands per second, step by command or by source
   line, jump to a program section, or drag either strip.
@@ -71,26 +71,27 @@ no build.
   `Right` one source line; `1` to `5` jump to a section; `-` `=` speed; `T` other part.
 - **Link:** the address bar keeps the part, frame and speed, so a link reopens the frame.
 
-`viz/stones.js` is a JavaScript port of the interpreter. `viz/tape.js` runs a program once and
-keeps a full snapshot of the machine every 64 frames, so any frame is at most 64 commands from a
-snapshot and the deck plays backward as fast as forward. `viz/lens.js` reads the Day 1 stack:
-which values are the ring, which word is at the head, what each working value is called, and which
-section is running. Each rule in `lens.js` hangs on a comment that `gen.py` writes on a program
-line, and `lens.js` stops with an error naming the comment when that comment is missing. In the
-browser console, `StonesConsole.tape.seek(f)` returns the machine at frame `f`.
+`html/day1/stones.js` is a JavaScript port of the interpreter. `html/day1/tape.js` runs a program
+once and keeps a full snapshot of the machine every 64 frames, so any frame is at most 64 commands
+from a snapshot and the deck plays backward as fast as forward. `html/day1/lens.js` reads the Day 1
+stack: which values are the ring, which word is at the head, what each working value is called, and
+which section is running. Each rule in `lens.js` hangs on a comment that `gen.py` writes on a
+program line, and `lens.js` stops with an error naming the comment when that comment is missing. In
+the browser console, `StonesConsole.tape.seek(f)` returns the machine at frame `f`.
 
-`viz/data.js` embeds `solution_comments.stn`, `solution2_comments.stn` and `../example`, so the
-page works from a `file://` address. After `python3 gen.py` changes a program, rewrite `data.js`:
+`html/day1/data.js` embeds `solution_comments.stn`, `solution2_comments.stn` and `Day-01/example`,
+so the page works from a `file://` address. After `python3 gen.py` changes a program, rewrite
+`data.js`:
 
 ```
-cd viz
+cd ../../html/day1
 node tool.js embed --write
 ```
 
-`node tool.js check` tests the port without the Rust build: `data.js` is current, the collision
-rules give the results that the tests in the interpreter's `src/field.rs` expect, both programs
-print the product that the rule in `../Python/solution.py` gives, a backward seek equals a
-straight run, and the ring counters equal a recount of the input at every frame. With the
+In `html/day1`, `node tool.js check` tests the port without the Rust build: `data.js` is current,
+the collision rules give the results that the tests in the interpreter's `src/field.rs` expect, both
+programs print the product that the rule in `Day-01/Python/solution.py` gives, a backward seek
+equals a straight run, and the ring counters equal a recount of the input at every frame. With the
 interpreter built, `--stones` also compares every frame with the Rust interpreter (commands and
 field), and `--deep` adds the whole stack:
 
@@ -98,6 +99,6 @@ field), and `--deep` adds the whole stack:
 node tool.js check --stones /path/to/stones/target/release/stones --deep
 ```
 
-The page's look follows `prototype3` of the control-panel-aesthetics repo. `viz/fonts.css` embeds
-Michroma, Chakra Petch and Share Tech Mono under the SIL Open Font License; `viz/LICENSE-FONTS.txt`
-has the license text.
+The page's look follows `prototype3` of the control-panel-aesthetics repo. `html/day1/fonts.css`
+embeds Michroma, Chakra Petch and Share Tech Mono under the SIL Open Font License;
+`html/day1/LICENSE-FONTS.txt` has the license text.
