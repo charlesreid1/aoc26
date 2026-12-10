@@ -6,51 +6,78 @@ red up one green down orange up two
 purple left
     red down one green up green down red down one green down yellow down green up red down one green up
     red down one yellow down
-    green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two
+    green down red down two red down two yellow up red up three yellow up orange down two
     purple up
     red up one red down one orange up two purple left purple right orange up one
     purple right
 purple right
 red up one yellow up yellow down
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two
+purple left purple up purple right purple right
 red up one
 red up one green down orange up two
 purple left
     blue down green down red up one orange down two
     purple up
-        red up one yellow up red up three red down two yellow up red down two yellow up red down two yellow up yellow down
+        red up one yellow up red down two red down two yellow up red down two yellow up red up three yellow up yellow down
     purple down
-        green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two
+        green down red down two red down two yellow up red down two yellow up red up three yellow up orange down two
         purple up
         purple down
             blue up
             red up one red down one yellow right
         purple right
     purple right
-    green down red down one green down yellow down green up red down one green up yellow left
-    green down red down one orange down two
+    green down red down two red down one green up yellow right
+    red down one green down yellow down green up red down one green down yellow down green up yellow left
+    green down red up one red down one green up orange down two
     purple up
-        red up three red down two yellow up red down two yellow up red down two yellow up yellow down
+        red down two red down two yellow up red up three yellow up red down one green up yellow left
+        red down one red down one green up yellow right
     purple down
     purple right
-    red down one red down one green up yellow right
-    green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two
+    green down red up one orange down two
     purple left
         red down one green down yellow down green up red down one green down yellow down green up
-        red up three red down two yellow up red down two yellow up red down two yellow up red down one yellow down green up
+        red down two red down three yellow down green down yellow up red down two yellow down green up
         red down one yellow down
-        green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two
+        green down red up one orange down two
         purple up
         red up one red down one orange up two purple left purple right orange up one
         purple right
     purple right
     orange up one
     red up one yellow up yellow down
-    green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two
+    green down red down two red down two yellow up red down two yellow up red up three yellow up orange down two
     purple up
-        red down one green up red down one yellow down red down one green up
+        green down green down red down two red down one green up yellow right red down two yellow up red down one green up yellow left
+        red down one red down one green up
+        green down red up one red down one green up orange down two
+        purple up
+            red down one green up red up three red up three yellow up green down yellow up yellow up red down one green up
+        purple down
+        purple right
+        green down red down one red down one green up orange down two
+        purple up
+            red down one green up red up three red up three yellow up green down yellow up yellow up red down one green up
+        purple down
+        purple right
+        green down red down one red down one yellow down red down one green up orange down two
+        purple up
+            red down one green up red up three red up three yellow up green down yellow up yellow up red down one green up
+        purple down
+        purple right
+        green down red down one red down one yellow down red down one yellow down red down one green up orange down two
+        purple up
+            red down one green up red up three red up three yellow up green down yellow up yellow up red down one green up
+        purple down
+        purple right
+        red up one yellow up yellow down
+        red down one green down yellow down green up red down one green down yellow down green up yellow down red down one green up
     purple down
     purple right
-    green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two
+    red down two red down one green up yellow right red up one red down one green up yellow left
+    green down red down two red down two yellow up red up three yellow up orange down two
     purple up
     purple right
 purple right
@@ -58,8 +85,9 @@ red up one yellow up red up one red up one red up one
 red up one green down orange up two
 purple left
     red up two green up red up two green up red up two green up red up two green up
-    red up three red down two yellow up red down two yellow up red down two yellow up yellow up red down one green up green down red down one green down yellow down green up yellow down
-    red down one green up red up two green up
+    green down red up three red up three yellow up green down yellow up red down one green up yellow right green down red up three red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green down yellow down green up yellow left
+    red up two red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green up green down red down one yellow down
+    red down one red down two yellow down green up red down one green up red down two green up yellow down
     red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two
     purple up
         red down one green up
@@ -78,14 +106,102 @@ purple left
     purple down
     purple right
     red down one green down yellow down green up red down one green down yellow down green up
-    red down one green down green down yellow down yellow down green up red down one green down green down yellow down yellow down green up red down one green down green down yellow down yellow down green up
-    red down one yellow down
-    green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two
+    red up two green up red up two green up red up two green up
+    green down red up three red up three yellow up green down yellow up red down one green up yellow right green down red up three red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green down yellow down green up yellow left
+    red up two red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green up green down red down one yellow down
+    red down one red down two yellow down green up red down one green up red down two green up yellow down
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two
+    purple up
+        red down one green up
+    purple down
+    purple right
+    red up one yellow up yellow down
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two
+    purple up
+        red down one green up
+    purple down
+    purple right
+    red down one green down yellow down green up
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two
+    purple up
+        red down one green up
+    purple down
+    purple right
+    red down one green down yellow down green up red down one green down yellow down green up
+    red up two green up red up two green up red up two green up
+    green down red up three red up three yellow up green down yellow up red down one green up yellow right green down red up three red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green down yellow down green up yellow left
+    red up two red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green up green down red down one yellow down
+    red down one red down two yellow down green up red down one green up red down two green up yellow down
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two
+    purple up
+        red down one green up
+    purple down
+    purple right
+    red up one yellow up yellow down
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two
+    purple up
+        red down one green up
+    purple down
+    purple right
+    red down one green down yellow down green up
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two
+    purple up
+        red down one green up
+    purple down
+    purple right
+    red down one green down yellow down green up red down one green down yellow down green up
+    red up two green up red up two green up red up two green up
+    green down red up three red up three yellow up green down yellow up red down one green up yellow right green down red up three red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green down yellow down green up yellow left
+    red up two red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green up green down red down one yellow down
+    red down one red down two yellow down green up red down one green up red down two green up yellow down
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two
+    purple up
+        red down one green up
+    purple down
+    purple right
+    red up one yellow up yellow down
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two
+    purple up
+        red down one green up
+    purple down
+    purple right
+    red down one green down yellow down green up
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two
+    purple up
+        red down one green up
+    purple down
+    purple right
+    red down one green down yellow down green up red down one green down yellow down green up
+    red up two green up red up two green up red up two green up
+    green down red up three red up three yellow up green down yellow up red down one green up yellow right green down red up three red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green down yellow down green up yellow left
+    red up two red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green up green down red down one yellow down
+    red down one red down two yellow down green up red down one green up red down two green up yellow down
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two
+    purple up
+        red down one green up
+    purple down
+    purple right
+    red up one yellow up yellow down
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two
+    purple up
+        red down one green up
+    purple down
+    purple right
+    red down one green down yellow down green up
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two
+    purple up
+        red down one green up
+    purple down
+    purple right
+    red down one green down yellow down green up red down one green down yellow down green up
+    red up two green up red up two green up red up two green up
+    red up one yellow up yellow down
+    green down red down two red down two yellow up red down two yellow up red up three yellow up orange down two
     purple up
     red up one red down one orange up two purple left purple right orange up one
     purple right
 purple right
 red up one yellow up yellow down
-green down red up three red down two yellow up red down two yellow up red down two yellow up red down one green up yellow right red up three red down two yellow up red down two yellow up red down two yellow up yellow up red down one green up yellow left red down one green up green down red up three red down two yellow up red down two yellow up red down two yellow up red down one green up yellow right red up three red down two yellow up red down two yellow up red down two yellow up yellow up red down one green up yellow left yellow up red down one green up green down red up three red down two yellow up red down two yellow up red down two yellow up red down one green up yellow right red up three red down two yellow up red down two yellow up red down two yellow up yellow up red down one green up yellow left yellow up
+green down red up two red up three yellow up green down yellow up red down one green up yellow right red up two red up three yellow up green down yellow up yellow up red down one green up yellow left red down one green up green down red up two red up three yellow up green down yellow up red down one green up yellow right red up two red up three yellow up green down yellow up yellow up red down one green up yellow left yellow up red down one green up green down red up two red up three yellow up green down yellow up red down one green up yellow right red up two red up three yellow up green down yellow up yellow up red down one green up yellow left yellow up
 blue up red up one green left
 red down three red down one yellow down blue left

@@ -8,12 +8,22 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from stones_lib import (ADD, DIV, DROP, DUP, GT, IN, MUL, NOOP, OVER, P, PRINT, PRINTC, ROLL,
-                        ROLL2, ROLL3, ROLL4, SUB, SWAP, TRUE, Program)
+from stones_lib import (ADD, DIV, DROP, DUP, GT, IN, MUL, NOOP, OVER, P, PRINT, PRINTC, ROLL2,
+                        ROLL4, SUB, SWAP, TRUE, Program, const, roll)
 
-M = [P[8], P[5], MUL, P[5], MUL, P[5], MUL]  # 1000 counters, for IDs 0..999
-BELOW_M = [DUP] + M + [GT]                   # [n] -> [n, 1000 > n]
-MOD_M = [DUP] + M + SWAP + [DIV] + M + [MUL] + SWAP + [SUB]
+# IDs 0..999 live in a ring of 200 words, 5 counters of 12 bits per word: ID x is slot x % 5 of
+# word x / 5. A spin's roll copies the whole ring, so fewer, fuller words make spins cheap.
+WORDS, SLOTS, IDS = 200, 5, 1000
+C_WORDS, C_IDS = list(const(WORDS)), list(const(IDS))
+C_SLOT = list(const(4096))   # one slot's place value
+C_K = list(const(1024))      # count * 1024 + ID packs a counter for sorting
+DIVMOD_SLOT = [DUP] + C_SLOT + SWAP + [DIV, DUP] + C_SLOT + [MUL] + ROLL2 + ROLL2 + [SUB]
+MOD_K = [DUP] + C_K + SWAP + [DIV] + C_K + [MUL] + SWAP + [SUB]
+
+
+def below(c):
+    return [DUP] + c + [GT]  # [n] -> [n, c > n]
+
 
 prog = Program()
 emit = prog.emit
@@ -24,6 +34,16 @@ def cswap():
     prog.if_else("then", lambda: emit(SWAP, "smaller on top"))
 
 
+def insert():
+    """Insert y into sorted A B C: [A B C y] -> [A B C]."""
+    cswap()
+    emit(DROP, "drop the smaller")
+    cswap()
+    emit(ROLL2, "C A B")
+    cswap()
+    emit(ROLL2 + ROLL2, "A B C, sorted")
+
+
 emit("", "Day 1 in stones. Input lines, then -1 as an end marker:")
 emit("", "{ cat ../input; echo -1; } | stones solution.stn")
 emit("", "")
@@ -31,65 +51,75 @@ emit([P[0], "green right", "green right", "green right"], "stone G to column 11;
 emit([P[1], P[0], "orange left two", P[1], "orange left two"], "stone O 4 columns west")
 emit([NOOP, "orange left one"], "stone O to column 1; junk array")
 
-emit([P[0], P[1]], "first counter, k = 1")
+emit([P[0], P[1]], "first word, k = 1")
 emit(TRUE)
-prog.loop("build 1000 zero counters", lambda: (
-    emit(SWAP + [DUP] + ROLL2 + SWAP, "new counter under k"),
+prog.loop("build 200 zero words", lambda: (
+    emit(SWAP + [DUP] + ROLL2 + SWAP, "new word under k"),
     emit([P[1], ADD], "k += 1"),
-), BELOW_M)
+), below(C_WORDS))
 emit(DROP, "drop k")
-emit([P[0]], "p = 0, label of the counter on top")
+prog.east_shift()
+emit([P[0]], "p = 0, label of the word on top")
 
 
 def spin():
-    emit(ROLL2 + ROLL2, "counter to top")
-    emit(M + [P[1], ADD, ROLL], "bury it under the ring")
+    emit(ROLL2 + ROLL2, "word to top")
+    emit(list(const(WORDS + 1)) + ["green up"], "bury it under the ring")
     emit([P[1], ADD], "t += 1")
+
+
+def count_x():
+    emit([DUP, DUP, P[5]] + SWAP + [DIV, P[5], MUL] + SWAP + [SUB], "j = x % 5")
+    emit([P[1]] + SWAP, "pow = 1")
+    for k in range(1, SLOTS):
+        emit([DUP] + list(const(k - 1)) + SWAP + [GT], f"j above {k - 1}?")
+        prog.if_else("then", lambda: emit(SWAP + C_SLOT + [MUL] + SWAP, "pow *= 4096"))
+    emit(DROP, "drop j")
+    emit(ROLL2 + ROLL2 + [ADD] + SWAP, "word += pow")
 
 
 def each_input():
     emit([IN, DUP, P[0], GT], "read x; is x negative?")
     prog.if_else("end marker",
-                 lambda: emit([P[0], MUL] + M + [ADD], "x = 1000: spin to label 0, count nothing"),
-                 lambda: (emit(BELOW_M, "is x below 1000?"),
+                 lambda: emit([P[0], MUL] + C_IDS + [ADD], "x = 1000: spin to word 0, count nothing"),
+                 lambda: (emit(below(C_IDS), "is x below 1000?"),
                           prog.if_else("fine", otherwise=lambda: (emit([PRINT], "print x"),
                                                                   prog.halt()))))
-    emit([DUP] + ROLL2 + SWAP + [SUB], "t = p - x, keep x")
-    emit([DUP, P[1], GT], "t below 1?")
-    prog.if_else("then", lambda: emit(M + [ADD], "t += 1000"))
-    emit([P[1]] + SWAP + [DIV], "t / 1 moves stone Y back east")
-    emit(BELOW_M, "spin the ring while t < 1000")
-    prog.loop("spin", spin, BELOW_M)
+    emit([DUP, P[5]] + SWAP + [DIV], "w = x / 5")
+    emit(ROLL2 + ROLL2 + [SUB], "t = p - w, keep x")
+    emit([DUP, P[0]] + SWAP + [GT], "t above 0?")
+    prog.if_else("then", lambda: (emit(C_WORDS + SWAP + [SUB], "t -= 200"),
+                                  emit([P[1]] + SWAP + [DIV], "t / 1")))
+    emit([DUP, P[0], GT], "spin the ring while t < 0")
+    prog.loop("spin", spin, [DUP, P[0], GT])
     emit([NOOP], "skipped when no spin was needed")
-    emit(DROP, "drop t; x is now the label on top")
-    emit(BELOW_M, "real x?")
-    prog.if_else("then", lambda: emit(SWAP + [P[1], ADD] + SWAP, "count += 1"))
+    emit(DROP, "drop t; the word for x is on top")
+    emit(below(C_IDS), "real x?")
+    prog.if_else("then", count_x)
+    emit([P[5]] + SWAP + [DIV, P[0]] + SWAP + [SUB], "p = x / 5; minus 0 moves stone Y back")
 
 
 emit(TRUE)
-prog.loop("each input line x", each_input, BELOW_M, nudge=False)  # the spin loop moves purple west
+prog.loop("each input line x", each_input, below(C_WORDS), nudge=False)  # the spin moves purple
 
 
-def each_counter():
-    emit(ROLL4 * 4, "A B C v count")
-    emit(M + [MUL] + OVER + [ADD], "y = count * 1000 + v")
-    emit(SWAP + ROLL4, "v A B C y")
-    cswap()
-    emit(DROP, "drop the smaller")
-    cswap()
-    emit(ROLL2, "v C A B")
-    cswap()
-    emit(ROLL2 + ROLL2, "v A B C, sorted")
-    emit(ROLL3 * 3, "A B C v")
-    emit([P[1], ADD], "v += 1")
+def each_word():
+    emit(ROLL4 * 4, "A B C id word")
+    for j in range(SLOTS):
+        emit(DIVMOD_SLOT, f"rest, count of slot {j}")
+        emit(C_K + [MUL] + ROLL2 + SWAP + [DUP, P[1], ADD], "A B C c rest id id+1")
+        emit(roll(6) + SWAP + roll(5) + [ADD], "id+1 rest A B C y, y = c * 1024 + id")
+        insert()
+        emit(ROLL4 * 3, "A B C id+1 rest")
+    emit(DROP, "drop the empty rest")
 
 
-emit([P[0], MUL, P[0], P[0], P[0]], "v = 0; best 3 so far A = B = C = 0")
+emit([P[0], MUL, P[0], P[0], P[0]], "id = 0; best 3 so far A = B = C = 0")
 emit(TRUE)
-prog.loop("each counter, labels v = 0..999", each_counter, BELOW_M)
+prog.loop("each word, IDs id..id+4", each_word, below(C_IDS))
 
-emit(DROP, "drop v")
-emit(MOD_M + SWAP + MOD_M + [MUL] + SWAP + MOD_M + [MUL], "product of the 3 labels")
+emit(DROP, "drop id")
+emit(MOD_K + SWAP + MOD_K + [MUL] + SWAP + MOD_K + [MUL], "product of the 3 IDs")
 emit([PRINT, P[0], "green left"], "print; stone G steps aside")
 emit([P[9], P[1], ADD, PRINTC], "newline")
 

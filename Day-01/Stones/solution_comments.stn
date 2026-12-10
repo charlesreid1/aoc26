@@ -4,65 +4,93 @@
 red up one green right green right green right                          stone G to column 11; junk bool
 red down one red up one orange left two red down one orange left two    stone O 4 columns west
 orange up one orange left one                                           stone O to column 1; junk array
-red up one red down one                                                 first counter, k = 1
+red up one red down one                                                 first word, k = 1
 red up one green down orange up two
-purple left                                                             build 1000 zero counters
-    red down one green up green down red down one green down yellow down green up red down one green up  new counter under k
+purple left                                                             build 200 zero words
+    red down one green up green down red down one green down yellow down green up red down one green up  new word under k
     red down one yellow down                                            k += 1
-    green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two  continue?
+    green down red down two red down two yellow up red up three yellow up orange down two  continue?
     purple up
     red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
     purple right
 purple right                                                            end loop
 red up one yellow up yellow down                                        drop k
-red up one                                                              p = 0, label of the counter on top
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+purple left purple up purple right purple right                         stone P 1 column east
+red up one                                                              p = 0, label of the word on top
 red up one green down orange up two
 purple left                                                             each input line x
     blue down green down red up one orange down two                     read x; is x negative?
     purple up                                                           end marker
-        red up one yellow up red up three red down two yellow up red down two yellow up red down two yellow up yellow down  x = 1000: spin to label 0, count nothing
+        red up one yellow up red down two red down two yellow up red down two yellow up red up three yellow up yellow down  x = 1000: spin to word 0, count nothing
     purple down                                                         else
-        green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two  is x below 1000?
+        green down red down two red down two yellow up red down two yellow up red up three yellow up orange down two  is x below 1000?
         purple up                                                       fine
         purple down                                                     else
             blue up                                                     print x
             red up one red down one yellow right                        halt on divide by zero
         purple right                                                    end if
     purple right                                                        end if
-    green down red down one green down yellow down green up red down one green up yellow left  t = p - x, keep x
-    green down red down one orange down two                             t below 1?
+    green down red down two red down one green up yellow right          w = x / 5
+    red down one green down yellow down green up red down one green down yellow down green up yellow left  t = p - w, keep x
+    green down red up one red down one green up orange down two         t above 0?
     purple up                                                           then
-        red up three red down two yellow up red down two yellow up red down two yellow up yellow down  t += 1000
+        red down two red down two yellow up red up three yellow up red down one green up yellow left  t -= 200
+        red down one red down one green up yellow right                 t / 1
     purple down                                                         else
     purple right                                                        end if
-    red down one red down one green up yellow right                     t / 1 moves stone Y back east
-    green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two  spin the ring while t < 1000
+    green down red up one orange down two                               spin the ring while t < 0
     purple left                                                         spin
-        red down one green down yellow down green up red down one green down yellow down green up  counter to top
-        red up three red down two yellow up red down two yellow up red down two yellow up red down one yellow down green up  bury it under the ring
+        red down one green down yellow down green up red down one green down yellow down green up  word to top
+        red down two red down three yellow down green down yellow up red down two yellow down green up  bury it under the ring
         red down one yellow down                                        t += 1
-        green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two  continue?
+        green down red up one orange down two                           continue?
         purple up
         red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
         purple right
     purple right                                                        end loop
     orange up one                                                       skipped when no spin was needed
-    red up one yellow up yellow down                                    drop t; x is now the label on top
-    green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two  real x?
+    red up one yellow up yellow down                                    drop t; the word for x is on top
+    green down red down two red down two yellow up red down two yellow up red up three yellow up orange down two  real x?
     purple up                                                           then
-        red down one green up red down one yellow down red down one green up  count += 1
+        green down green down red down two red down one green up yellow right red down two yellow up red down one green up yellow left  j = x % 5
+        red down one red down one green up                              pow = 1
+        green down red up one red down one green up orange down two     j above 0?
+        purple up                                                       then
+            red down one green up red up three red up three yellow up green down yellow up yellow up red down one green up  pow *= 4096
+        purple down                                                     else
+        purple right                                                    end if
+        green down red down one red down one green up orange down two   j above 1?
+        purple up                                                       then
+            red down one green up red up three red up three yellow up green down yellow up yellow up red down one green up  pow *= 4096
+        purple down                                                     else
+        purple right                                                    end if
+        green down red down one red down one yellow down red down one green up orange down two  j above 2?
+        purple up                                                       then
+            red down one green up red up three red up three yellow up green down yellow up yellow up red down one green up  pow *= 4096
+        purple down                                                     else
+        purple right                                                    end if
+        green down red down one red down one yellow down red down one yellow down red down one green up orange down two  j above 3?
+        purple up                                                       then
+            red down one green up red up three red up three yellow up green down yellow up yellow up red down one green up  pow *= 4096
+        purple down                                                     else
+        purple right                                                    end if
+        red up one yellow up yellow down                                drop j
+        red down one green down yellow down green up red down one green down yellow down green up yellow down red down one green up  word += pow
     purple down                                                         else
     purple right                                                        end if
-    green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two  continue?
+    red down two red down one green up yellow right red up one red down one green up yellow left  p = x / 5; minus 0 moves stone Y back
+    green down red down two red down two yellow up red up three yellow up orange down two  continue?
     purple up
     purple right
 purple right                                                            end loop
-red up one yellow up red up one red up one red up one                   v = 0; best 3 so far A = B = C = 0
+red up one yellow up red up one red up one red up one                   id = 0; best 3 so far A = B = C = 0
 red up one green down orange up two
-purple left                                                             each counter, labels v = 0..999
-    red up two green up red up two green up red up two green up red up two green up  A B C v count
-    red up three red down two yellow up red down two yellow up red down two yellow up yellow up red down one green up green down red down one green down yellow down green up yellow down  y = count * 1000 + v
-    red down one green up red up two green up                           v A B C y
+purple left                                                             each word, IDs id..id+4
+    red up two green up red up two green up red up two green up red up two green up  A B C id word
+    green down red up three red up three yellow up green down yellow up red down one green up yellow right green down red up three red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green down yellow down green up yellow left  rest, count of slot 0
+    red up two red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green up green down red down one yellow down  A B C c rest id id+1
+    red down one red down two yellow down green up red down one green up red down two green up yellow down  id+1 rest A B C y, y = c * 1024 + id
     red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two  is the top bigger?
     purple up                                                           then
         red down one green up                                           smaller on top
@@ -74,21 +102,109 @@ purple left                                                             each cou
         red down one green up                                           smaller on top
     purple down                                                         else
     purple right                                                        end if
-    red down one green down yellow down green up                        v C A B
+    red down one green down yellow down green up                        C A B
     red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two  is the top bigger?
     purple up                                                           then
         red down one green up                                           smaller on top
     purple down                                                         else
     purple right                                                        end if
-    red down one green down yellow down green up red down one green down yellow down green up  v A B C, sorted
-    red down one green down green down yellow down yellow down green up red down one green down green down yellow down yellow down green up red down one green down green down yellow down yellow down green up  A B C v
-    red down one yellow down                                            v += 1
-    green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two  continue?
+    red down one green down yellow down green up red down one green down yellow down green up  A B C, sorted
+    red up two green up red up two green up red up two green up         A B C id+1 rest
+    green down red up three red up three yellow up green down yellow up red down one green up yellow right green down red up three red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green down yellow down green up yellow left  rest, count of slot 1
+    red up two red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green up green down red down one yellow down  A B C c rest id id+1
+    red down one red down two yellow down green up red down one green up red down two green up yellow down  id+1 rest A B C y, y = c * 1024 + id
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two  is the top bigger?
+    purple up                                                           then
+        red down one green up                                           smaller on top
+    purple down                                                         else
+    purple right                                                        end if
+    red up one yellow up yellow down                                    drop the smaller
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two  is the top bigger?
+    purple up                                                           then
+        red down one green up                                           smaller on top
+    purple down                                                         else
+    purple right                                                        end if
+    red down one green down yellow down green up                        C A B
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two  is the top bigger?
+    purple up                                                           then
+        red down one green up                                           smaller on top
+    purple down                                                         else
+    purple right                                                        end if
+    red down one green down yellow down green up red down one green down yellow down green up  A B C, sorted
+    red up two green up red up two green up red up two green up         A B C id+1 rest
+    green down red up three red up three yellow up green down yellow up red down one green up yellow right green down red up three red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green down yellow down green up yellow left  rest, count of slot 2
+    red up two red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green up green down red down one yellow down  A B C c rest id id+1
+    red down one red down two yellow down green up red down one green up red down two green up yellow down  id+1 rest A B C y, y = c * 1024 + id
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two  is the top bigger?
+    purple up                                                           then
+        red down one green up                                           smaller on top
+    purple down                                                         else
+    purple right                                                        end if
+    red up one yellow up yellow down                                    drop the smaller
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two  is the top bigger?
+    purple up                                                           then
+        red down one green up                                           smaller on top
+    purple down                                                         else
+    purple right                                                        end if
+    red down one green down yellow down green up                        C A B
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two  is the top bigger?
+    purple up                                                           then
+        red down one green up                                           smaller on top
+    purple down                                                         else
+    purple right                                                        end if
+    red down one green down yellow down green up red down one green down yellow down green up  A B C, sorted
+    red up two green up red up two green up red up two green up         A B C id+1 rest
+    green down red up three red up three yellow up green down yellow up red down one green up yellow right green down red up three red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green down yellow down green up yellow left  rest, count of slot 3
+    red up two red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green up green down red down one yellow down  A B C c rest id id+1
+    red down one red down two yellow down green up red down one green up red down two green up yellow down  id+1 rest A B C y, y = c * 1024 + id
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two  is the top bigger?
+    purple up                                                           then
+        red down one green up                                           smaller on top
+    purple down                                                         else
+    purple right                                                        end if
+    red up one yellow up yellow down                                    drop the smaller
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two  is the top bigger?
+    purple up                                                           then
+        red down one green up                                           smaller on top
+    purple down                                                         else
+    purple right                                                        end if
+    red down one green down yellow down green up                        C A B
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two  is the top bigger?
+    purple up                                                           then
+        red down one green up                                           smaller on top
+    purple down                                                         else
+    purple right                                                        end if
+    red down one green down yellow down green up red down one green down yellow down green up  A B C, sorted
+    red up two green up red up two green up red up two green up         A B C id+1 rest
+    green down red up three red up three yellow up green down yellow up red down one green up yellow right green down red up three red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green down yellow down green up yellow left  rest, count of slot 4
+    red up two red up three yellow up green down yellow up yellow up red down one green down yellow down green up red down one green up green down red down one yellow down  A B C c rest id id+1
+    red down one red down two yellow down green up red down one green up red down two green up yellow down  id+1 rest A B C y, y = c * 1024 + id
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two  is the top bigger?
+    purple up                                                           then
+        red down one green up                                           smaller on top
+    purple down                                                         else
+    purple right                                                        end if
+    red up one yellow up yellow down                                    drop the smaller
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two  is the top bigger?
+    purple up                                                           then
+        red down one green up                                           smaller on top
+    purple down                                                         else
+    purple right                                                        end if
+    red down one green down yellow down green up                        C A B
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two  is the top bigger?
+    purple up                                                           then
+        red down one green up                                           smaller on top
+    purple down                                                         else
+    purple right                                                        end if
+    red down one green down yellow down green up red down one green down yellow down green up  A B C, sorted
+    red up two green up red up two green up red up two green up         A B C id+1 rest
+    red up one yellow up yellow down                                    drop the empty rest
+    green down red down two red down two yellow up red down two yellow up red up three yellow up orange down two  continue?
     purple up
     red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
     purple right
 purple right                                                            end loop
-red up one yellow up yellow down                                        drop v
-green down red up three red down two yellow up red down two yellow up red down two yellow up red down one green up yellow right red up three red down two yellow up red down two yellow up red down two yellow up yellow up red down one green up yellow left red down one green up green down red up three red down two yellow up red down two yellow up red down two yellow up red down one green up yellow right red up three red down two yellow up red down two yellow up red down two yellow up yellow up red down one green up yellow left yellow up red down one green up green down red up three red down two yellow up red down two yellow up red down two yellow up red down one green up yellow right red up three red down two yellow up red down two yellow up red down two yellow up yellow up red down one green up yellow left yellow up  product of the 3 labels
+red up one yellow up yellow down                                        drop id
+green down red up two red up three yellow up green down yellow up red down one green up yellow right red up two red up three yellow up green down yellow up yellow up red down one green up yellow left red down one green up green down red up two red up three yellow up green down yellow up red down one green up yellow right red up two red up three yellow up green down yellow up yellow up red down one green up yellow left yellow up red down one green up green down red up two red up three yellow up green down yellow up red down one green up yellow right red up two red up three yellow up green down yellow up yellow up red down one green up yellow left yellow up  product of the 3 IDs
 blue up red up one green left                                           print; stone G steps aside
 red down three red down one yellow down blue left                       newline
