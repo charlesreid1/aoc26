@@ -13,7 +13,7 @@ const S = require("./stones.js");
 require("./tape.js");
 require("./lens.js");
 
-const HERE = __dirname, STONES_DIR = path.join(HERE, ".."), DAY_DIR = path.join(STONES_DIR, "..");
+const HERE = __dirname, DAY_DIR = path.join(HERE, "..", "..", "Day-01"), STONES_DIR = path.join(DAY_DIR, "Stones");
 const TAPES = [
   { id: "part1", part: 1, file: "solution_comments.stn", plain: "solution.stn", title: "Part 1", sub: "three most common IDs" },
   { id: "part2", part: 2, file: "solution2_comments.stn", plain: "solution2.stn", title: "Part 2", sub: "three least common IDs" },
@@ -29,8 +29,8 @@ function dataText() {
     tapes: TAPES.map((t) => ({ id: t.id, part: t.part, file: t.file, title: t.title, sub: t.sub,
       lines: read(path.join(STONES_DIR, t.file)).split("\n") })),
   };
-  return "// Written by \"node tool.js embed --write\" from ../solution_comments.stn,\n" +
-    "// ../solution2_comments.stn and ../../example. Edit those files, then run the command again.\n" +
+  return "// Written by \"node tool.js embed --write\" from Day-01/Stones/solution_comments.stn,\n" +
+    "// Day-01/Stones/solution2_comments.stn and Day-01/example. Edit those files, then run the command again.\n" +
     "(function (root) {\n  const S = root.Stones || (root.Stones = {});\n  S.DATA = " +
     JSON.stringify(data, null, 1).replace(/\n/g, "\n  ") +
     ";\n  if (typeof module !== \"undefined\") module.exports = S;\n})(typeof globalThis !== \"undefined\" ? globalThis : this);\n";
@@ -229,7 +229,7 @@ function lensRun(label, t, source, input, everyFrame) {
 
 async function check(args) {
   if (!dataCurrent()) {
-    console.log("COMMIT BLOCKED: Day-01/Stones/viz/data.js is out of date.");
+    console.log("COMMIT BLOCKED: html/day1/data.js is out of date.");
     console.log("Why: data.js embeds solution_comments.stn, solution2_comments.stn and the example, and one of those files changed.");
     console.log(`Fix: cd ${HERE} && node tool.js embed --write`);
     console.log("Then: run \"node tool.js check\" again and commit data.js together with the changed file.");
