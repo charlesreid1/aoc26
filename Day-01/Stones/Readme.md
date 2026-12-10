@@ -75,3 +75,52 @@ run for stone collisions, count the push and block messages:
 ```
 
 A count of 0 means no stone ever ran into another.
+
+## Glass-box viewer
+
+`viz/index.html` shows a whole run of either program on the example, one frame per executed
+command: 180,383 frames for part 1 and 186,452 for part 2. Open the file in a browser; nothing
+needs installing, building or serving.
+
+The page runs a JavaScript port of the interpreter (`viz/stones.js`) and records the run as a tape
+(`viz/tape.js`). The tape keeps a full snapshot of the machine every 64 frames, so any frame is at
+most 64 commands from a snapshot, and the deck plays backward as easily as forward. The deck runs
+at 2 to 200,000 commands per second and steps by one command, source line, loop pass, input line
+or phase. The panels show the six stones on the field, the stack, the counter ring drawn as a
+circle of 200 words, the names of the working values, the loops and branches around the current
+command, the input and output, and the program listing.
+
+- **Colors:** each stone has one color, used for its commands and for every stack value the stone
+  computed. Rose marks what the operator drives: the deck and the head. Aqua marks the lens.
+- **Lens:** `viz/lens.js` says which stack values are the ring, which word is at the head, what
+  each working value is called, and which of five phases is running. Every rule hangs on a comment
+  in `solution_comments.stn` or `solution2_comments.stn`, so after a comment changes in `gen.py`,
+  the lens stops with an error that names the missing comment.
+- **Keys:** `Space` play or pause; `J` `K` `L` reverse, pause, forward; `,` `.` one command;
+  `Left` `Right` one step unit; `1` to `5` pick the step unit; `-` `=` speed; `T` other tape.
+- **Link:** the address bar keeps the tape, frame, step unit and speed, so a link reopens the frame.
+- **Console:** in the browser console, `StonesConsole.tape.seek(f)` returns the machine at frame
+  `f` (`stack`, `maker`, `sym`, `pos`, `ip`, `out`), and `StonesConsole.go(f)` moves the head.
+
+`viz/data.js` embeds `solution_comments.stn`, `solution2_comments.stn` and `../example`, so the
+page works from a `file://` address. After `python3 gen.py` changes a program, rewrite `data.js`:
+
+```
+cd viz
+node tool.js embed --write
+```
+
+`node tool.js check` tests the port without the Rust build: `data.js` is current, the collision
+rules give the results that the tests in the interpreter's `src/field.rs` expect, both programs
+print the product that the rule in `../Python/solution.py` gives, a backward seek equals a
+straight run, and the ring as the lens reads it equals a plain count of the input at every frame.
+With the interpreter built, `--stones` also compares every frame with the Rust interpreter
+(commands and field), and `--deep` adds the whole stack:
+
+```
+node tool.js check --stones /path/to/stones/target/release/stones --deep
+```
+
+The page's look follows `prototype3` of the control-panel-aesthetics repo. `viz/fonts.css` embeds
+Michroma, Chakra Petch and Share Tech Mono under the SIL Open Font License; `viz/LICENSE-FONTS.txt`
+has the license text.
