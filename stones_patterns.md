@@ -2,8 +2,9 @@
 
 Patterns for writing [stones](https://github.com/zphixon/stones) programs, for the interpreter at
 commit 5bbcf39. The facts below come from reading `src/lib.rs`, `src/vm.rs` and `src/field.rs`,
-and from small test programs run on a release build. `Day-01/Stones/gen.py` uses every pattern
-on this page.
+and from small test programs run on a release build. `stones_lib.py` implements most patterns as
+Python helpers, and `Day-01/Stones/gen.py` builds the Day 1 solution from those helpers. The
+last section lists separately the strategies that no stones program here has tested.
 
 Stack pictures list values bottom to top, so in `a b` the value `b` is on top.
 
@@ -20,7 +21,7 @@ Stack pictures list values bottom to top, so in `a b` the value `b` is on top.
   bool is a type error.
 - **Input:** `blue down` reads one line and parses it as a 64-bit integer, then as `true` or
   `false`. Any other line, an empty line, or end of input crashes the interpreter, so text input
-  has to become one number per line before stones sees it.
+  has to become one number per line before stones reads the input.
 - **Numbers:** 64-bit integers. Division truncates toward zero, and overflow wraps without an
   error in the release build.
 - **Exits:** stack underflow, a type mismatch, or division by zero stops the program with exit
@@ -72,16 +73,20 @@ so no stone can reach another stone's cell, whatever path the program took.
   where the order of moves is fixed. Day 1's setup sends green east to column 11 with three nots
   and orange west to column 1 with two `<` comparisons plus a start and finish of an empty array.
   The leftover bools and array stay at the bottom of the stack and are never popped.
-- **Day 1 layout:** blue in column 0, orange 1, red 2, yellow 3 and 4, purple 5 to 10, green 11.
+- **Day 1 layout:** blue in column 0, orange 1, red 2, yellow 3 to 5, purple 6 to 10, green 11.
 - **Paired horizontal moves:** a horizontal command is safe inside a loop when an empty column sits
-  next to the lane and every branch undoes the move. Inside loops, Day 1 follows each `-` with a
-  `/` (`t / 1`), so yellow steps into column 3 and straight back to column 4. The mods after the
-  last loop step yellow into column 5, which purple has left by then.
+  next to the lane and every branch undoes the move. Day 1 pairs each `-` with a `/` (`t / 1`
+  or `w - 0` when the arithmetic needs only one of the two), so yellow steps one column east or
+  west and straight back to column 4.
+- **Lane check:** `Program.check_lanes` in `stones_lib.py` runs on every `write`. It fails if red,
+  orange, green or blue moves horizontally inside an `if` or loop, if yellow strays more than one
+  column from home, or if a branch or loop body leaves yellow away from where the block started.
+  A branch that ends in `Program.halt` is exempt.
 
 ## Purple drift
 
 Purple's vertical moves never matter, because no other stone enters purple's columns. Purple's
-horizontal moves do:
+horizontal moves need tracking:
 
 - **West moves:** a loop's `purple left` moves purple one column west, once, on entry.
 - **East moves:** a loop's `purple right` moves purple one column east each time the loop goes
@@ -95,17 +100,23 @@ horizontal moves do:
 - **Nesting:** an outer loop whose body runs exactly one nudged inner loop per pass leaves out its
   own nudge, since the inner loop's step west cancels the outer loop's step east. Day 1's main
   loop works this way around the ring-spinning loop.
+- **East shift:** `Program.east_shift` moves purple one column east: four bools (false, then
+  three trues) feed a loop with an empty body that goes around twice without a nudge. A nudged
+  loop followed by an east shift leaves purple in the column where the loop started; a test with `stones -f`
+  showed purple back in its starting column.
 - **Column budget:** every nudged loop leaves purple one column west of where the loop started,
   and purple visits one more column west while the loop goes around. Day 1 runs three loops in a
-  row, with the spin loop nested inside the main loop, and purple uses columns 5 to 10.
+  row, with the spin loop nested inside the main loop, and an east shift after the first loop, so
+  purple uses columns 6 to 10.
 
 ## Stack idioms
 
 Costs are in commands.
 
 - **Constants:** 0, 1, 4, 5, 8 and 9 cost 1 command each. Others combine those with `+`, `*` and
-  dup: 2 is `1 dup +` (3), 3 is `1 dup dup + +` (5), 10 is `9 1 +` (3), 1000 is `8 5 * 5 * 5 *`
-  (7), 1024 is `4 dup * dup * 4 *` (7). A negative number needs a `-`, paired with a `/`.
+  dup: 2 is `1 1 +` (3), 3 is `1 1 + 1 +` (5), 10 is `1 9 +` (3), 1000 is `5 5 * 5 * 8 *` (7),
+  1024 is `4 8 * dup *` (5). `const(n)` in `stones_lib.py` finds the shortest chain of this kind
+  by breadth-first search. A negative number needs a `-`, paired with a `/`.
 - **Swap:** `1 roll` (2).
 - **Roll 2:** `1 dup + roll` (4), turning `a b c` into `c a b`.
 - **Dig:** k rolls of depth k bring the value at depth k to the top. Depths 1, 4 and 5 are cheap
@@ -117,15 +128,19 @@ Costs are in commands.
 
 ## Data structures
 
-- **Counter ring:** Day 1 keeps 1000 counters on the stack as a circle, with a few state values
-  above the top counter. One spin digs the top counter out from under the 2 state values and
-  buries it at the bottom of the ring with a roll of depth 1001 (999 other counters plus the 2
-  state values). The program tracks the
-  label p of the counter on top; reaching label x takes (x - p) mod 1000 spins.
-- **Spin counter:** Day 1 counts spins with t, which climbs to 1000, and the loop runs while
-  1000 > t.
-- **Pair encoding:** count * 1000 + label packs two numbers into one, so a single comparison
-  orders by count, then by label. A mod at the end recovers the label.
+- **Counter ring:** Day 1 keeps its counters on the stack as a circle of 200 values, with 2 state
+  values above the top of the circle. One spin digs the top value out from under the state and
+  buries it at the bottom with a roll of depth 201 (199 other values plus the 2 state values).
+  The program tracks the label p of the value on top; reaching label w takes (w - p) mod 200
+  spins.
+- **Packed words:** each circle value holds 5 counters of 12 bits, so counter j of a word is
+  (word / 4096^j) mod 4096, and adding 4096^j adds 1 to counter j. An if-chain builds 4096^j
+  (`if j > k` for k from 0 to 3, each multiplying by 4096), so no loop is needed. The final pass peels
+  counters off with a divide-and-mod macro (`DIVMOD_SLOT` in `Day-01/Stones/gen.py`).
+- **Spin counter:** Day 1 starts t at minus the number of spins needed and adds 1 per spin, so the
+  loop test is `0 > t` (3 commands).
+- **Pair encoding:** count * 1024 + ID packs two numbers into one, so a single comparison orders
+  by count, then by ID. A mod at the end recovers the ID.
 - **Top three:** a compare-and-swap (`over over >`, then an if that swaps) puts the larger of the
   top two values underneath. Inserting y into sorted `A B C` takes three compare-and-swaps, one
   number drop and three roll 2s.
@@ -140,6 +155,46 @@ Costs are in commands.
 - **Syntax:** `stones -v program.stn` parses and compiles without running.
 - **Collisions:** `stones -o` logs `pushed` or `blocked` whenever stones meet; counting those
   lines with `grep -c -E 'pushed|blocked'` on a full run should give 0.
-- **Comments:** stones runs every whitespace-separated keyword, comments included, so `gen.py`
-  asserts that no comment contains one (`one`, `up` and color names are the usual slips). A
-  comment glued to a command also breaks it: `green upnew` loses its `up`.
+- **Comments:** stones runs every whitespace-separated keyword, comments included, so
+  `Program.emit` rejects any comment that contains a keyword (`one`, `up` and color names are the
+  usual slips). A comment glued to a command also breaks the command: `green upnew` loses its
+  `up`, so `Program.write` puts two spaces before every comment.
+- **Reference answers:** a random test that feeds the same input to the stones program and to a
+  Python version catches arithmetic slips the trace check misses. Day 1 passed 25 random cases,
+  including IDs 0 to 4 (a single packed word) and 999.
+
+## Composing algorithms
+
+- **Cost model:** a roll of depth d copies d values. With a circle of 1000 values, one Day 1 spin
+  took about 6.5 microseconds (6.6 seconds over about 1 million spins). Trimming a spin from 35
+  commands to 25, while the circle grew from 1000 to 1023 values, made the run 9% slower, so the
+  copying outweighs the commands around the roll. Packing the circle down to 200 values cut the run to
+  0.44 seconds. Total roll depth (spins times depth) is the number to shrink.
+- **Balanced loops:** a nudged loop plus an east shift moves purple nowhere, so balanced loops
+  nest and repeat freely, including several inner loops in one outer pass. Each nesting level
+  takes purple about 1 column further west.
+- **Working set:** macros such as the top-three insert touch only the top 4 values, so state parked
+  deeper survives the insert. Day 1's final pass parks the next ID and the rest of the current word
+  under `A B C` with rolls of depth 5 and 6, runs the insert, then rotates them back up with three
+  rolls of depth 4.
+- **Several structures on one stack:** only the top structure is cheap to reach, because digging
+  a value out from depth k takes k rolls of depth k. The structure the program spins on goes on
+  top, with scalars parked directly above the spinning structure.
+- **Small lookups:** an if-chain on a small index replaces a lookup table; Day 1 builds 4096^j
+  with an if-chain.
+
+No stones program here has tested these strategies:
+
+- **Input shaping:** stones reads one integer or bool per line, so text puzzles need converting
+  outside stones (with `awk` or `tr`) into one number per line: character codes, grid cells as 0
+  or 1, and sizes first so the program can build its structures before the data arrives.
+- **Several passes over the input:** store the input in a second circle and spin through it once
+  per pass, at N spins of depth N per pass.
+- **Arrays:** appending to an array in progress (`orange down one`) is vertical, but finishing the
+  array (`orange left one`) and reading an element (`orange right one`) are horizontal. Random
+  reads need orange in a lane with a free column on each side, with every read balanced by a move
+  west inside the same branch.
+- **Counting sort:** after counting, walk the labels in order and print each label as many times as
+  its count, with a balanced inner loop per label.
+- **Insertion sort:** spin a sorted circle to the insertion point, bury the new value there, and
+  keep spinning to the starting point, at about N spins per insertion.
