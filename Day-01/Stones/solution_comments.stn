@@ -1,4 +1,4 @@
-                                                                        Day 1 in stones. Input lines, then -1 as an end marker:
+                                                                        Day 1 part 1 in stones. Input lines, then -1 as an end marker:
                                                                         { cat ../input; echo -1; } | stones solution.stn
 
 red up one green right green right green right                          stone G to column 11; junk bool
