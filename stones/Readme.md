@@ -1,0 +1,71 @@
+# Stones
+
+[Stones](https://github.com/zphixon/stones) is an esoteric language whose commands move six
+colored stones around a 12 by 6 field. Each move runs one stack command. A day with a `Stones/`
+folder solves that day's puzzle in stones, and the programs there come from Python generators
+built on the files in this folder.
+
+The work in this folder is crafting patterns: small recipes for control flow, stone movement and
+stack handling that each day's programs combine.
+
+- **[`stones_patterns.md`](stones_patterns.md):** the patterns so far: interpreter facts, control flow, column lanes
+  that keep stones from colliding, stack idioms, data structures, program checks, and ways to
+  compose algorithms.
+- **[`stones_lib.py`](stones_lib.py):** Python helpers that implement most of the patterns. Each day's
+  `Stones/gen.py` imports the helpers and writes that day's `.stn` programs.
+
+## Building the interpreter
+
+The interpreter is a Rust program. With `cargo` installed, clone and build it anywhere outside
+this repo:
+
+```
+git clone https://github.com/zphixon/stones.git
+cd stones
+cargo build --release
+```
+
+The binary lands at `stones/target/release/stones`. The commands below call it `stones`; use the
+full path or put `target/release` on your `PATH`. `stones_patterns.md` describes interpreter
+commit 5bbcf39.
+
+## Generating a program
+
+Each day's `gen.py` builds its programs with the helpers in `stones_lib.py` and writes every
+program twice, as plain commands and with a comment on each line. Run `gen.py` from the day's
+`Stones/` folder, then check each `.stn` file with `stones -v`:
+
+```
+python3 gen.py
+stones -v solution.stn
+```
+
+`Program.emit` stops with an error if a comment contains a stones keyword, and `Program.write`
+runs `Program.check_lanes`, which stops with an error if a stone other than purple could leave its
+column inside an `if` or loop. `stones -v` parses and compiles a program without running it, so it
+catches syntax errors.
+
+## Running a program
+
+Stones reads one integer per line, and the interpreter crashes if a program reads past the last
+line. The programs in this repo stop reading when they see a negative number, so feed the input
+followed by a `-1` line:
+
+```
+{ cat ../input; echo -1; } | stones solution.stn
+```
+
+## Debugging flags
+
+- **`-c`:** prints the compiled bytecode.
+- **`-o`:** prints each operation as it runs, and every time one stone pushes or blocks another.
+- **`-f`:** prints the field after every operation.
+- **`-s`:** prints the stack after every operation.
+
+To check a run for stone collisions, count the push and block messages:
+
+```
+{ cat ../example; echo -1; } | stones -o solution.stn | grep -c -E 'pushed|blocked'
+```
+
+A count of 0 means no stone ever ran into another stone.
