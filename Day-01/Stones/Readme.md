@@ -1,8 +1,9 @@
 # Day 1 in Stones
 
 `solution.stn` solves Day 1 in [stones](https://github.com/zphixon/stones), an esoteric language
-whose commands move colored stones around a 12 by 6 field. `gen.py` writes `solution.stn` from
-named macros; edit `gen.py`, then regenerate the `.stn` file.
+whose commands move colored stones around a 12 by 6 field. `solution_comments.stn` is the same
+program with a comment on each line. `gen.py` writes both `.stn` files from named macros; edit
+`gen.py`, then run `gen.py` to regenerate both `.stn` files.
 
 ## Building the interpreter
 
@@ -23,7 +24,7 @@ full path or put `target/release` on your `PATH`.
 From this folder:
 
 ```
-python3 gen.py > solution.stn
+python3 gen.py
 stones -v solution.stn
 ```
 

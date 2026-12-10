@@ -1,6 +1,7 @@
-"""Writes solution.stn, the Day 1 solution in stones (https://github.com/zphixon/stones).
+"""Writes the Day 1 solution in stones (https://github.com/zphixon/stones):
+solution.stn has the commands only, solution_comments.stn adds a comment per line.
 
-Run: python3 gen.py > solution.stn
+Run: python3 gen.py
 """
 
 KEYWORDS = set("red orange yellow green blue purple up down left right one two three".split())
@@ -33,7 +34,7 @@ depth = 0
 def emit(cmds, note=""):
     assert not set(note.split()) & KEYWORDS, note
     text = cmds if isinstance(cmds, str) else " ".join(cmds)
-    out.append(("    " * depth + text).ljust(70) + "  " + note)
+    out.append(("    " * depth + text, note))
 
 
 def if_else(note, then=lambda: None, otherwise=lambda: None):
@@ -133,4 +134,7 @@ emit(MOD_M + SWAP + MOD_M + [MUL] + SWAP + MOD_M + [MUL], "product of the 3 labe
 emit([PRINT, P[0], "green left"], "print; stone G steps aside")
 emit([P[9], P[1], ADD, PRINTC], "newline")
 
-print("\n".join(line.rstrip() for line in out))
+with open("solution.stn", "w") as f:
+    f.write("".join(text + "\n" for text, _ in out if text))
+with open("solution_comments.stn", "w") as f:
+    f.write("".join((text.ljust(70) + "  " + note).rstrip() + "\n" for text, note in out))

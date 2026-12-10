@@ -1,0 +1,93 @@
+                                                                        Day 1 in stones. Input lines, then -1 as an end marker:
+                                                                        { cat ../input; echo -1; } | stones solution.stn
+
+red up one green right green right green right                          stone G to column 11; junk bool
+red down one red up one orange left two red down one orange left two    stone O 4 columns west
+orange up one orange left one                                           stone O to column 1; junk array
+red up one red down one                                                 first counter, k = 1
+red up one green down orange up two
+purple left                                                             build 1000 zero counters
+    red down one green up green down red down one green down yellow down green up red down one green up  new counter under k
+    red down one yellow down                                            k += 1
+    green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two  continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up one yellow up yellow down                                        drop k
+red up one                                                              p = 0, label of the counter on top
+red up one green down orange up two
+purple left                                                             each input line x
+    blue down green down red up one orange down two                     read x; is x negative?
+    purple up                                                           end marker
+        red up one yellow up red up three red down two yellow up red down two yellow up red down two yellow up yellow down  x = 1000: spin to label 0, count nothing
+    purple down                                                         else
+        green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two  is x below 1000?
+        purple up                                                       fine
+        purple down                                                     else
+            blue up red up one red down one yellow right                print x, halt on divide by zero
+        purple right                                                    end if
+    purple right                                                        end if
+    green down red down one green down yellow down green up red down one green up yellow left  t = p - x, keep x
+    green down red down one orange down two                             t below 1?
+    purple up                                                           then
+        red up three red down two yellow up red down two yellow up red down two yellow up yellow down  t += 1000
+    purple down                                                         else
+    purple right                                                        end if
+    red down one red down one green up yellow right                     t / 1 moves stone Y back east
+    green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two  spin the ring while t < 1000
+    purple left                                                         spin
+        red down one green down yellow down green up red down one green down yellow down green up  counter to top
+        red up three red down two yellow up red down two yellow up red down two yellow up red down one yellow down green up  bury it under the ring
+        red down one yellow down                                        t += 1
+        green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two  continue?
+        purple up
+        red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+        purple right
+    purple right                                                        end loop
+    orange up one                                                       skipped when no spin was needed
+    red up one yellow up yellow down                                    drop t; x is now the label on top
+    green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two  real x?
+    purple up                                                           then
+        red down one green up red down one yellow down red down one green up  count += 1
+    purple down                                                         else
+    purple right                                                        end if
+    green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two  continue?
+    purple up
+    purple right
+purple right                                                            end loop
+red up one yellow up red up one red up one red up one                   v = 0; best 3 so far A = B = C = 0
+red up one green down orange up two
+purple left                                                             each counter, labels v = 0..999
+    red up two green up red up two green up red up two green up red up two green up  A B C v count
+    red up three red down two yellow up red down two yellow up red down two yellow up yellow up red down one green up green down red down one green down yellow down green up yellow down  y = count * 1000 + v
+    red down one green up red up two green up                           v A B C y
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two  is the top bigger?
+    purple up                                                           then
+        red down one green up                                           smaller on top
+    purple down                                                         else
+    purple right                                                        end if
+    red up one yellow up yellow down                                    drop the smaller
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two  is the top bigger?
+    purple up                                                           then
+        red down one green up                                           smaller on top
+    purple down                                                         else
+    purple right                                                        end if
+    red down one green down yellow down green up                        v C A B
+    red down one green up green down red down one green down yellow down green up red down one green up green down red down one green down yellow down green up orange down two  is the top bigger?
+    purple up                                                           then
+        red down one green up                                           smaller on top
+    purple down                                                         else
+    purple right                                                        end if
+    red down one green down yellow down green up red down one green down yellow down green up  v A B C, sorted
+    red down one green down green down yellow down yellow down green up red down one green down green down yellow down yellow down green up red down one green down green down yellow down yellow down green up  A B C v
+    red down one yellow down                                            v += 1
+    green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two  continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up one yellow up yellow down                                        drop v
+green down red up three red down two yellow up red down two yellow up red down two yellow up red down one green up yellow right red up three red down two yellow up red down two yellow up red down two yellow up yellow up red down one green up yellow left red down one green up green down red up three red down two yellow up red down two yellow up red down two yellow up red down one green up yellow right red up three red down two yellow up red down two yellow up red down two yellow up yellow up red down one green up yellow left yellow up red down one green up green down red up three red down two yellow up red down two yellow up red down two yellow up red down one green up yellow right red up three red down two yellow up red down two yellow up red down two yellow up yellow up red down one green up yellow left yellow up  product of the 3 labels
+blue up red up one green left                                           print; stone G steps aside
+red down three red down one yellow down blue left                       newline
