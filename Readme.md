@@ -71,6 +71,14 @@ cargo run
 cargo run --release
 ```
 
+## Stones
+
+To run, go to the folder for the corresponding day,
+go to the `Stones/` subfolder, and follow the Readme
+there. [`stones/Readme.md`](stones/Readme.md) covers
+building the stones interpreter and the patterns and
+helpers that the stones solutions share.
+
 ## Java
 
 To run, go to the folder for the corresponding day,
