@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1]))
+sys.path.insert(0, str(HERE.parents[1] / "stones"))
 from stones_lib import (ADD, DIV, DROP, DUP, GT, IN, MUL, NOOP, OVER, P, PRINT, PRINTC, ROLL2,
                         ROLL4, SUB, SWAP, TRUE, Program, const, roll)
 

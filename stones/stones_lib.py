@@ -2,7 +2,7 @@
 
 stones_patterns.md explains the pattern behind each helper. A day's gen.py imports this module:
 
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "stones"))
     from stones_lib import ...
 """
 from collections import deque
