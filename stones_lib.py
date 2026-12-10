@@ -56,6 +56,7 @@ def const(n):
 
 
 def roll(d):
+    """Bury the top value at depth d."""
     return list(const(d)) + [ROLL]
 
 
@@ -64,15 +65,29 @@ def dig(d):
     return roll(d) * d
 
 
+def commands(text):
+    """Split stones source into (color, direction) pairs."""
+    tokens = [t for t in text.split() if t in KEYWORDS]
+    out, i = [], 0
+    while i < len(tokens):
+        color, direction = tokens[i], tokens[i + 1]
+        i += 3 if color in ("red", "orange") else 2
+        out.append((color, direction))
+    return out
+
+
 class Program:
     def __init__(self):
-        self.lines = []  # (indented commands, comment)
+        self.lines = []  # (indented commands, comment, halts)
         self.depth = 0
 
-    def emit(self, cmds, note=""):
+    def emit(self, cmds, note="", halts=False):
         assert not set(note.split()) & KEYWORDS, f"comment would run as code: {note}"
         text = cmds if isinstance(cmds, str) else " ".join(cmds)
-        self.lines.append(("    " * self.depth + text, note))
+        self.lines.append(("    " * self.depth + text, note, halts))
+
+    def halt(self, note="halt on divide by zero"):
+        self.emit([P[0], P[1], DIV], note, halts=True)
 
     def _body(self, fn):
         self.depth += 1
@@ -107,11 +122,39 @@ class Program:
     def east_shift(self):
         """Move purple one column east: a loop that goes around twice with no nudge."""
         self.emit(FALSE + TRUE * 3, "exit bools for the shift east")
-        self.emit(["purple left", "purple up", "purple right", "purple right"], "stone P one column east")
+        self.emit(["purple left", "purple up", "purple right", "purple right"], "stone P 1 column east")
+
+    def check_lanes(self, yellow=(-1, 1)):
+        """Inside any if or loop, only purple and yellow move horizontally, and every branch and
+        loop body returns yellow to the column it started in, staying within `yellow` of home."""
+        frames, x, halted = [], 0, False  # frame: [kind, start x, then-branch end x or None]
+        for text, _, halts in self.lines:
+            for cmd in commands(text):
+                if cmd in (("purple", "up"), ("purple", "left")):
+                    frames.append(["if" if cmd[1] == "up" else "loop", x, False])
+                elif cmd == ("purple", "down"):
+                    frames[-1][2] = None if halted else x
+                    x, halted = frames[-1][1], False
+                elif cmd == ("purple", "right"):
+                    kind, start, then_end = frames.pop()
+                    if kind == "if" and then_end is not False:  # if with an else branch
+                        ends = [e for e in (then_end, None if halted else x) if e is not None]
+                        assert len(set(ends)) <= 1, f"branches leave yellow at {ends}: {text}"
+                        x, halted = (ends[0], False) if ends else (start, True)
+                    else:
+                        assert halted or x == start, f"yellow moved {x - start} in a body: {text}"
+                elif cmd[0] == "yellow" and cmd[1] in ("left", "right"):
+                    x += 1 if cmd[1] == "right" else -1
+                    assert yellow[0] <= x <= yellow[1], f"yellow {x} columns from home: {text}"
+                elif cmd[1] in ("left", "right") and cmd[0] != "purple":
+                    assert not frames, f"{cmd[0]} moves horizontally inside a block: {text}"
+            halted = halted or halts
+        assert not frames
 
     def write(self, plain_path, commented_path):
+        self.check_lanes()
         with open(plain_path, "w") as f:
-            f.write("".join(text + "\n" for text, _ in self.lines if text))
+            f.write("".join(text + "\n" for text, _, _ in self.lines if text))
         with open(commented_path, "w") as f:
             f.write("".join((text.ljust(70) + "  " + note).rstrip() + "\n"
-                            for text, note in self.lines))
+                            for text, note, _ in self.lines))

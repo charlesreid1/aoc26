@@ -52,8 +52,8 @@ def each_input():
     prog.if_else("end marker",
                  lambda: emit([P[0], MUL] + M + [ADD], "x = 1000: spin to label 0, count nothing"),
                  lambda: (emit(BELOW_M, "is x below 1000?"),
-                          prog.if_else("fine", otherwise=lambda: emit(
-                              [PRINT, P[0], P[1], DIV], "print x, halt on divide by zero"))))
+                          prog.if_else("fine", otherwise=lambda: (emit([PRINT], "print x"),
+                                                                  prog.halt()))))
     emit([DUP] + ROLL2 + SWAP + [SUB], "t = p - x, keep x")
     emit([DUP, P[1], GT], "t below 1?")
     prog.if_else("then", lambda: emit(M + [ADD], "t += 1000"))

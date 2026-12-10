@@ -25,7 +25,8 @@ purple left                                                             each inp
         green down red up three red down two yellow up red down two yellow up red down two yellow up orange down two  is x below 1000?
         purple up                                                       fine
         purple down                                                     else
-            blue up red up one red down one yellow right                print x, halt on divide by zero
+            blue up                                                     print x
+            red up one red down one yellow right                        halt on divide by zero
         purple right                                                    end if
     purple right                                                        end if
     green down red down one green down yellow down green up red down one green up yellow left  t = p - x, keep x
