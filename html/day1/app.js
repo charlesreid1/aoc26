@@ -559,11 +559,10 @@
     if (T && state.view !== "problem") memo[T.inputId] = { tape: T.id, f: state.f };
     state.view = v;
     const ticket = ++viewTicket;
-    VIEWS.forEach((k, i) => {
+    VIEWS.forEach((k) => {
       const tab = $("tab-" + k);
       tab.setAttribute("aria-selected", String(k === v));
       tab.tabIndex = k === v ? 0 : -1;
-      if (k === v) $("sheetNo").textContent = String(i + 1).padStart(2, "0");
     });
     $("bay-problem").hidden = v !== "problem";
     $("bay").hidden = v === "problem";
