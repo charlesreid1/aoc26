@@ -3,6 +3,9 @@
 //
 //   node tool.js embed            report whether data.js matches the files it embeds
 //   node tool.js embed --write    rewrite data.js
+//   node tool.js larger [--ids N] report the larger input list that N distinct IDs give (default 100)
+//   node tool.js larger [--ids N] --write
+//                                 write that list to Day-01/larger-input
 //   node tool.js check            data.js is current, the port passes its own tests
 //   node tool.js check --stones /path/to/stones [--deep]
 //                                 also compare every frame with the Rust interpreter:
@@ -18,19 +21,26 @@ const TAPES = [
   { id: "part1", part: 1, file: "solution_comments.stn", plain: "solution.stn", title: "Part 1", sub: "three most common IDs" },
   { id: "part2", part: 2, file: "solution2_comments.stn", plain: "solution2.stn", title: "Part 2", sub: "three least common IDs" },
 ];
+const INPUTS = [
+  { id: "example", file: "example", title: "Example" },
+  { id: "larger", file: "larger-input", title: "Larger input" },
+];
 const read = (p) => fs.readFileSync(p, "utf8");
-const inputLines = (text) => text.split("\n").filter((l) => l.trim() !== "").concat(["-1"]);
+const idLines = (text) => text.split("\n").filter((l) => l.trim() !== "");
+const inputLines = (text) => idLines(text).concat(["-1"]);
+const EMBEDS = INPUTS.map((i) => i.file).map((f) => "Day-01/" + f)
+  .concat(TAPES.map((t) => "Day-01/Stones/" + t.file));
 
 // ---- embed ----------------------------------------------------------------------------------
 
 function dataText() {
   const data = {
-    example: read(path.join(DAY_DIR, "example")).split("\n").filter((l) => l.trim() !== ""),
+    inputs: Object.fromEntries(INPUTS.map((i) => [i.id, idLines(read(path.join(DAY_DIR, i.file)))])),
     tapes: TAPES.map((t) => ({ id: t.id, part: t.part, file: t.file, title: t.title, sub: t.sub,
       lines: read(path.join(STONES_DIR, t.file)).split("\n") })),
   };
-  return "// Written by \"node tool.js embed --write\" from Day-01/Stones/solution_comments.stn,\n" +
-    "// Day-01/Stones/solution2_comments.stn and Day-01/example. Edit those files, then run the command again.\n" +
+  return "// Written by \"node tool.js embed --write\" from these files. Edit them, then run the command again.\n" +
+    EMBEDS.map((f) => "//   " + f + "\n").join("") +
     "(function (root) {\n  const S = root.Stones || (root.Stones = {});\n  S.DATA = " +
     JSON.stringify(data, null, 1).replace(/\n/g, "\n  ") +
     ";\n  if (typeof module !== \"undefined\") module.exports = S;\n})(typeof globalThis !== \"undefined\" ? globalThis : this);\n";
@@ -43,6 +53,35 @@ function embed(write) {
   if (!write) { console.log("data.js is out of date. Run: node tool.js embed --write"); return; }
   fs.writeFileSync(DATA_PATH, dataText());
   console.log("wrote " + DATA_PATH);
+}
+
+// ---- larger input -----------------------------------------------------------------------------
+
+// A seeded list: n distinct IDs from 1 to 999, each in its own ring word (IDs 5w to 5w+4).
+// Three IDs appear once and three appear 8, 7 and 6 times; every other ID appears 2 or 3 times,
+// so neither part has a tie for third place. The lines come in shuffled order.
+function largerLines(n) {
+  let seed = 20261211;
+  const rand = (k) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * k); };
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const ids = shuffle([...Array(200).keys()]).slice(0, n).map((w) => 5 * w + (w === 0 ? 1 + rand(4) : rand(5)));
+  const counts = ids.map((_, k) => (k < 3 ? 1 : k < 6 ? 11 - k :2 + (rand(5) < 2 ? 1 : 0)));
+  return shuffle(ids.flatMap((id, k) => Array(counts[k]).fill(String(id))));
+}
+
+function larger(args) {
+  const at = args.indexOf("--ids"), n = at >= 0 ? Number(args[at + 1]) : 100;
+  if (!Number.isInteger(n) || n < 6 || n > 200) { console.log("--ids takes a whole number from 6 to 200, one ID per ring word."); process.exit(1); }
+  const lines = largerLines(n), file = path.join(DAY_DIR, "larger-input");
+  const [p1, p2] = [1, 2].map((part) => S.day01Expected(lines, part));
+  console.log(`${lines.length} lines, ${n} distinct IDs in ${n} of the 200 ring words`);
+  console.log(`part 1: ${p1.ids.join(" x ")} = ${p1.product} (counts ${p1.counts.join(", ")})`);
+  console.log(`part 2: ${p2.ids.join(" x ")} = ${p2.product} (counts ${p2.counts.join(", ")})`);
+  const text = lines.join("\n") + "\n";
+  if (fs.existsSync(file) && read(file) === text) { console.log("Day-01/larger-input is current."); return; }
+  if (!args.includes("--write")) { console.log("Day-01/larger-input differs. Run: node tool.js larger" + (at >= 0 ? ` --ids ${n}` : "") + " --write"); return; }
+  fs.writeFileSync(file, text);
+  console.log(`wrote ${file}. Then run: node tool.js embed --write`);
 }
 
 // ---- check ----------------------------------------------------------------------------------
@@ -230,7 +269,7 @@ function lensRun(label, t, source, input, everyFrame) {
 async function check(args) {
   if (!dataCurrent()) {
     console.log("COMMIT BLOCKED: html/day1/data.js is out of date.");
-    console.log("Why: data.js embeds solution_comments.stn, solution2_comments.stn and the example, and one of those files changed.");
+    console.log(`Why: data.js embeds ${EMBEDS.join(", ")}, and one of those files changed.`);
     console.log(`Fix: cd ${HERE} && node tool.js embed --write`);
     console.log("Then: run \"node tool.js check\" again and commit data.js together with the changed file.");
     process.exit(1);
@@ -238,36 +277,38 @@ async function check(args) {
   require("./data.js");
   console.log("data.js is current.");
   console.log(`field rules: ${fieldTests()} collision cases after src/field.rs`);
-  const example = inputLines(read(path.join(DAY_DIR, "example")));
   const bin = args.includes("--stones") ? args[args.indexOf("--stones") + 1] : null;
   const deep = args.includes("--deep");
 
   for (const t of TAPES) {
-    console.log(`${t.title} (${t.file}), example:`);
     const source = read(path.join(STONES_DIR, t.file));
-    const frames = lensRun("lens", t, source, example, true);
-    const data = S.DATA.tapes.find((d) => d.id === t.id);
-    const tape = new S.Tape(S.compile(data.lines.join("\n")), S.DATA.example.concat(["-1"]), S.day01Lens(S.compile(data.lines.join("\n"))));
-    ok(tape.length === frames && tape.out === S.day01Expected(example, t.part).product + "\n", "tape from data.js differs from the run on the files");
-    // Seeking: every 997th frame, backward, must equal a straight run to that frame.
-    const straight = new S.VM(tape.program, tape.input, tape.lens.after);
-    tape.lens.init(straight);
-    const want = new Map();
-    for (let f = 0; f <= tape.length; f++) {
-      if (f % 997 === 0 || f === tape.length) want.set(f, JSON.stringify([straight.stack.map(String), straight.sym, straight.maker, [...straight.pos], straight.ip, straight.out, straight.aux]));
-      straight.step();
-    }
-    let seekBad = 0;
-    for (const f of [...want.keys()].reverse()) {
-      const vm = tape.seek(f);
-      if (JSON.stringify([vm.stack.map(String), vm.sym, vm.maker, [...vm.pos], vm.ip, vm.out, vm.aux]) !== want.get(f)) seekBad++;
-    }
-    ok(seekBad === 0, `${seekBad} seeks differ from a straight run`);
-    console.log(`  tape: ${tape.length} frames, ${tape.keys.length} snapshots, ${want.size} backward seeks equal a straight run`);
-    if (bin) {
-      await compareWithRust(bin, path.join(STONES_DIR, t.file), example, deep, "commented program");
-      const n = (await compareWithRust(bin, path.join(STONES_DIR, t.plain), example, false, "plain program")).frames;
-      ok(n === frames, `${t.plain} runs ${n} commands, ${t.file} runs ${frames}`);
+    for (const inp of INPUTS) {
+      console.log(`${t.title} (${t.file}), ${inp.title.toLowerCase()} (Day-01/${inp.file}):`);
+      const input = inputLines(read(path.join(DAY_DIR, inp.file)));
+      const frames = lensRun("lens", t, source, input, inp.id === "example");
+      const data = S.DATA.tapes.find((d) => d.id === t.id);
+      const tape = new S.Tape(S.compile(data.lines.join("\n")), S.DATA.inputs[inp.id].concat(["-1"]), S.day01Lens(S.compile(data.lines.join("\n"))));
+      ok(tape.length === frames && tape.out === S.day01Expected(input, t.part).product + "\n", "tape from data.js differs from the run on the files");
+      // Seeking: every 997th frame, backward, must equal a straight run to that frame.
+      const straight = new S.VM(tape.program, tape.input, tape.lens.after);
+      tape.lens.init(straight);
+      const want = new Map();
+      for (let f = 0; f <= tape.length; f++) {
+        if (f % 997 === 0 || f === tape.length) want.set(f, JSON.stringify([straight.stack.map(String), straight.sym, straight.maker, [...straight.pos], straight.ip, straight.out, straight.aux]));
+        straight.step();
+      }
+      let seekBad = 0;
+      for (const f of [...want.keys()].reverse()) {
+        const vm = tape.seek(f);
+        if (JSON.stringify([vm.stack.map(String), vm.sym, vm.maker, [...vm.pos], vm.ip, vm.out, vm.aux]) !== want.get(f)) seekBad++;
+      }
+      ok(seekBad === 0, `${seekBad} seeks differ from a straight run`);
+      console.log(`  tape: ${tape.length} frames, ${tape.keys.length} snapshots, ${want.size} backward seeks equal a straight run`);
+      if (bin && inp.id === "example") {
+        await compareWithRust(bin, path.join(STONES_DIR, t.file), input, deep, "commented program");
+        const n = (await compareWithRust(bin, path.join(STONES_DIR, t.plain), input, false, "plain program")).frames;
+        ok(n === frames, `${t.plain} runs ${n} commands, ${t.file} runs ${frames}`);
+      }
     }
     const real = path.join(DAY_DIR, "input");
     if (fs.existsSync(real)) lensRun("puzzle input", t, source, inputLines(read(real)), false);
@@ -289,5 +330,6 @@ async function check(args) {
 
 const [cmd, ...rest] = process.argv.slice(2);
 if (cmd === "embed") embed(rest.includes("--write"));
+else if (cmd === "larger") larger(rest);
 else if (cmd === "check") check(rest);
-else console.log(read(__filename).split("\n").slice(1, 10).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
+else console.log(read(__filename).split("\n").slice(1, 12).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));

@@ -41,7 +41,7 @@
       const program = S.compile(meta.lines.join("\n"));
       let lens = null;
       try { lens = S.day01Lens(program); } catch (e) { console.warn(e.message); }
-      const input = S.DATA.example.concat(["-1"]);
+      const input = S.DATA.inputs.example.concat(["-1"]);
       const tape = new S.Tape(program, input, lens);
       const lineStart = new Uint8Array(tape.length + 2);   // 1 where the command that makes frame g starts a source line
       tape.marks.line.forEach((f) => { if (f < tape.length) lineStart[f + 1] = 1; });
@@ -55,7 +55,7 @@
     $("incells").innerHTML = T.input.map((line) => `<span>${esc(line)}</span>`).join("");
     $("jumps").innerHTML = T.lens ? T.lens.phases.map((name, k) => `<button data-phase="${k}"><kbd>${k + 1}</kbd>${name}</button>`).join("") : "";
     $("nz").style.minHeight = clamp(T.ids, 1, 12) * 21 - 4 + "px";
-    $("bay-sub").textContent = `Example, ${S.DATA.example.length} lines · ${T.meta.title}: ${T.meta.sub}`;
+    $("bay-sub").textContent = `Example, ${S.DATA.inputs.example.length} lines · ${T.meta.title}: ${T.meta.sub}`;
     $("deck-sub").textContent = `${fmt(T.tape.length)} frames, one per command`;
     $("list-sub").textContent = `${T.meta.file} · ${fmt(T.program.ops.length)} commands`;
     $("vfd-total").textContent = "/ " + fmt(T.tape.length);
@@ -366,7 +366,7 @@
       return;
     }
     const lens = T.lens, { r, words } = ring, has = r.n > 0 || r.out;
-    const rc = lens.recount(vm), read = Math.min(vm.inPos, S.DATA.example.length);
+    const rc = lens.recount(vm), read = Math.min(vm.inPos, S.DATA.inputs.example.length);
     if (!rc.words) {
       led.className = "led dark";
       note.textContent = vm.inPos ? "The ring is unpacked." : "No ring on the stack yet.";
