@@ -172,16 +172,16 @@
           <div class="lab"><span>Starting values per acc</span><span class="sub" id="ring-sub"></span></div>
           <div class="well chart-well"><canvas id="ring" aria-label="How many starting values reach each acc"></canvas></div>
           <ul class="key">
-            <li><i class="sw ramp"></i>bar: starting values that reach each acc after the instructions so far</li>
+            <li><i class="sw ramp"></i>bar: starting values that reach each acc so far</li>
             <li><i class="sw dash"></i>count after the instruction in progress</li>
-            <li><i class="sw shade"></i>acc values that the instruction moves; the cut is the dashed edge</li>
-            <li><i class="sw up"></i><i class="sw down"></i>ring pair d p: the count steps up or down by d at acc p</li>
+            <li><i class="sw shade"></i>acc values the instruction moves, up to the cut</li>
+            <li><i class="sw up"></i><i class="sw down"></i>ring pair d p: the count steps by d at acc p</li>
             <li><i class="sw up hand"></i>pair in hand; a hollow mark waits for its turn</li>
-            <li><i class="sw gap"></i>axis: one stretch per step, long stretches compressed</li>
+            <li><i class="sw gap"></i>axes fit each instruction; long stretches compressed</li>
           </ul>
           <div class="check"><i class="led dark" id="ring-led"></i><span id="ring-note"></span></div>
           <div class="lab tight"><span>Pair in hand</span><span class="sub" id="hand-sub"></span></div>
-          <div class="kv five" id="hand"></div>
+          <div class="kv four" id="hand"></div>
           <div class="lab tight"><span>Counts</span><span class="sub" id="nz-sub"></span></div>
           <div class="nz" id="nz"></div>
         </div>
