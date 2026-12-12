@@ -96,3 +96,70 @@ stone ever ran into another stone:
 ```
 awk -f shape.awk ../example | stones -o solution2.stn | grep -c -E 'pushed|blocked'
 ```
+
+## Glass-box viewer
+
+[`html/day11/index.html`](../../html/day11/index.html) at the repo root has three tabs. The problem
+tab summarizes both parts of the puzzle. The example input tab replays either program on
+`../example`, one frame per executed command: 476 frames for part 1 and 14,741 for part 2. The
+larger input tab replays either program on `../larger-input`, 60 instructions of which 38 have a
+condition: 2,215 frames for part 1 and 229,363 for part 2. Open the file in a browser. The page
+needs no server and no build.
+
+From `html/day11/`, `node tool.js larger --lines N --write` rewrites `Day-11/larger-input` with N
+instructions, and `node tool.js embed --write` then copies the new program into `data.js`.
+
+- **Deck:** play or reverse at 2 to 200,000 commands per second, step by command, by source line
+  or by instruction, jump to a program section, or drag either strip.
+- **Panels:** the command and the stone that ran it, the six stones on the field, the instruction
+  list with the four numbers of the instruction in progress, the output, one chart for the part,
+  the stack, the loops and branches around the command, and the program listing.
+- **Part 1 chart:** one row per instruction. A band covers the `acc` values for which the
+  instruction runs, and a line follows `acc` from the item number down the rows.
+- **Part 2 chart:** the number of starting values that reach each `acc` after the instructions
+  done so far, a dashed outline of that number after the instruction in progress, the cut, and one
+  mark per ring pair. Both axes fit the instruction in progress, and the `acc` axis compresses
+  long stretches that hold no step. In the last turn each counted pair becomes `0 0`, because that
+  turn's `sign` is the end marker.
+- **Colors:** each stone has one color, used for its commands and for every stack value the stone
+  computed. Rose is the deck and the playhead. Aqua is the reading of the program: sections, value
+  names and both charts.
+- **Keys:** `Space` play or pause; `J` `K` `L` reverse, pause, play; `,` `.` one command; `Left`
+  `Right` one source line; `[` `]` one instruction; `1` to `4` jump to a section; `-` `=` speed;
+  `T` other part.
+- **Link:** the address bar keeps the tab, part, frame and speed, so a link reopens the frame.
+
+`html/day11/stones.js` is a JavaScript port of the interpreter, and `html/day11/tape.js` runs a
+program once and keeps a full snapshot of the machine every 256 frames, so the deck plays backward
+as fast as forward; both files match the files of the same name in `html/day1/`.
+`html/day11/lens.js` reads the Day 11 stack: what each value is called, where each ring pair sits
+while a turn is under way, and what the stack held after each instruction. Each rule in `lens.js`
+hangs on a comment that `gen.py` writes on a program line, and `lens.js` stops with an error naming
+the comment when that comment is missing. `lens.js` also turns the puzzle text into numbers the way
+`shape.awk` turns the text into numbers. In the browser console, `StonesConsole.tape.seek(f)`
+returns the machine at frame `f`.
+
+`html/day11/data.js` embeds `solution_comments.stn`, `solution2_comments.stn`, `Day-11/example` and
+`Day-11/larger-input`, so the page works from a `file://` address. After `python3 gen.py` changes a
+program, rewrite `data.js`:
+
+```
+cd ../../html/day11
+node tool.js embed --write
+```
+
+In `html/day11`, `node tool.js check` tests the port without the Rust build: `data.js` is current,
+the collision rules give the results that the tests in the interpreter's `src/field.rs` expect,
+`lens.js` and `shape.awk` print the same numbers, both programs print the answer that the rule in
+`Day-11/Python/solution.py` gives, a backward seek equals a straight run, `acc` in part 1 and every
+ring pair in part 2 equal that rule at every frame, and the final ring gives the counts that a run
+of every starting value gives. With the interpreter built, `--stones` also compares every frame
+with the Rust interpreter (commands and field), and `--deep` adds the whole stack:
+
+```
+node tool.js check --stones /path/to/stones/target/release/stones --deep
+```
+
+The page's look follows `prototype3` of the control-panel-aesthetics repo. `html/day11/fonts.css`
+embeds Michroma, Chakra Petch and Share Tech Mono under the SIL Open Font License;
+`html/day11/LICENSE-FONTS.txt` has the license text.
