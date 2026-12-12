@@ -65,6 +65,68 @@ def dig(d):
     return roll(d) * d
 
 
+def lift(d):
+    """Bring the value at depth d to the top by the shorter of two routes: d rolls of depth d, or
+    d rolls of depth d + 1, a swap and one more roll. The second route needs a value below."""
+    direct = roll(d) * d
+    detour = roll(d + 1) * d + SWAP + roll(d + 1)
+    return direct if len(direct) <= len(detour) else detour
+
+
+class Frame:
+    """Names for the values on top of the stack, bottom to top. Each method returns commands and
+    updates the names, so every roll depth comes from the names."""
+
+    def __init__(self, names):
+        self.names = list(names)
+
+    def depth(self, name):
+        return self.names[::-1].index(name)
+
+    def push(self, name, cmds):
+        """Commands that leave a new value on top."""
+        self.names.append(name)
+        return list(cmds)
+
+    def pop(self, count=1):
+        """A command already in the line took values off the top."""
+        del self.names[-count:]
+        return []
+
+    def op(self, cmd, name):
+        """A command that takes the top two values and leaves a new value."""
+        self.names[-2:] = [name]
+        return [cmd]
+
+    def dup(self):
+        self.names.append(self.names[-1])
+        return [DUP]
+
+    def bury(self, d):
+        """The top value goes d deep."""
+        top = self.names.pop()
+        self.names.insert(len(self.names) - d, top)
+        return roll(d) if d else []
+
+    def swap(self):
+        return self.bury(1)
+
+    def sink(self):
+        """The top value goes under every other name."""
+        return self.bury(len(self.names) - 1)
+
+    def lift(self, name):
+        """The named value comes to the top."""
+        d = self.depth(name)
+        self.names.append(self.names.pop(len(self.names) - 1 - d))
+        return lift(d)
+
+    def copy(self, name):
+        """A copy of the named value lands on top."""
+        d = self.depth(name)
+        return self.lift(name) + self.dup() + self.bury(d + 1)
+
+
 def commands(text):
     """Split stones source into (color, direction) pairs."""
     tokens = [t for t in text.split() if t in KEYWORDS]
