@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stones · Advent of Code 2026, Day 11</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="frame">
+
+<header class="head">
+  <div class="plate">
+    <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+    <div class="seal" aria-hidden="true"><svg viewBox="0 0 48 24"><rect width="48" height="24" fill="#0b100e"/><g><rect x="0" y="0" width="4" height="4" fill="#4C9EF5"/><rect x="24" y="0" width="4" height="4" fill="#FF9A2E"/><rect x="8" y="8" width="4" height="4" fill="#F2463A"/><rect x="32" y="8" width="4" height="4" fill="#34CF85"/><rect x="16" y="16" width="4" height="4" fill="#FFE44D"/><rect x="40" y="16" width="4" height="4" fill="#9A5CFF"/></g></svg></div>
+    <div>
+      <h1 class="plate-main">Stones</h1>
+      <div class="plate-sub">Advent of Code 2026, Day 11</div>
+    </div>
+    <span class="led idle" id="masterLed" title="Deck lamp"></span>
+  </div>
+  <div class="titleblock" aria-label="Title block">
+    <div><span>SHEET</span><b><span id="sheetNo">02</span> OF 03</b></div>
+    <div><span>TAPE SIDE</span><b>B</b></div>
+    <div><span>DRAWN</span><b>2026-12-11</b></div>
+    <div><span>REPO</span><b><a href="https://github.com/charlesreid1/aoc26" target="_blank" rel="noopener">aoc26</a></b></div>
+  </div>
+</header>
+
+<p class="brief">A stones program is a list of moves for six colored stones on a 12 x 6 grid. Each move is one stack command. Play the Day 11 solution on the example or on a larger program, forward or backward, one command per frame.</p>
+
+<nav class="tabs" role="tablist" aria-label="Sheets">
+  <button class="tab" role="tab" id="tab-problem" data-view="problem" aria-controls="bay-problem"><i class="lamp"></i><span class="kn">1</span><span class="kl">Problem</span></button>
+  <button class="tab" role="tab" id="tab-example" data-view="example" aria-controls="bay"><i class="lamp"></i><span class="kn">2</span><span class="kl">Example input</span></button>
+  <button class="tab" role="tab" id="tab-larger" data-view="larger" aria-controls="bay"><i class="lamp"></i><span class="kn">3</span><span class="kl">Larger input</span></button>
+</nav>
+
+<section class="bay" id="bay-problem" role="tabpanel" aria-labelledby="tab-problem" hidden>
+  <div class="bay-head"><h2 class="bay-title">Problem Statement</h2></div>
+  <div class="bay-body">
+    <div class="mod summary">
+      <div class="lab"><span>Summary</span></div>
+      <div class="slate">
+        <h3>Part 1</h3>
+        <p>The warehouse software runs on a computer with one register, the accumulator <b>acc</b>. Each line of the software is one instruction: <b>acc = acc + X</b> adds X to acc, and <b>acc = X - acc</b> subtracts acc from X. A line can end with a condition, <b>if acc &lt; Y</b> or <b>if acc &gt; Y</b>, and a line with a condition runs only while the condition holds. Set acc to item number 2026, run every line from top to bottom, and report the final acc, the ID of the location that stores the item.</p>
+        <h3>Part 2</h3>
+        <p>Count the starting values of acc, over every whole number, that the same software turns into 2026.</p>
+        <h3>Example</h3>
+        <p>The 12-line example takes acc from 2026 to 3545:</p>
+        <ol class="steps">
+          <li class="skip"><b>acc = acc + 48 if acc &lt; 460</b><span>2026</span></li>
+          <li><b>acc = 1538 - acc</b><span>-488</span></li>
+          <li class="skip"><b>acc = 2109 - acc if acc &gt; 1055</b><span>-488</span></li>
+          <li><b>acc = acc + 513</b><span>25</span></li>
+          <li class="skip"><b>acc = acc + -8 if acc &gt; 1554</b><span>25</span></li>
+          <li><b>acc = 3937 - acc</b><span>3912</span></li>
+          <li><b>acc = 4773 - acc if acc &gt; 2385</b><span>861</span></li>
+          <li class="skip"><b>acc = acc + 1 if acc &gt; 2380</b><span>861</span></li>
+          <li><b>acc = 4765 - acc if acc &lt; 2382</b><span>3904</span></li>
+          <li class="skip"><b>acc = acc + -1 if acc &lt; 2384</b><span>3904</span></li>
+          <li class="skip"><b>acc = 4769 - acc if acc &lt; 2385</b><span>3904</span></li>
+          <li><b>acc = acc + -359</b><span>3545</span></li>
+        </ol>
+        <p>Part 1 reports location <b>3545</b>. Six of the twelve lines have a false condition and leave acc alone.<br>Part 2 counts <b>40</b> starting values that end at 2026.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bay" id="bay" role="tabpanel">
+  <div class="bay-head"><span class="bay-no">DAY 11</span><h2 class="bay-title">Glass box</h2><span class="bay-sub" id="bay-sub"></span></div>
+  <div class="bay-body">
+
+    <div class="mod deck">
+      <div class="lab"><span class="name"><span class="led" id="deck-led"></span>Tape deck</span><span class="sub" id="deck-sub"></span></div>
+      <div class="deck-top">
+        <div class="well vfd" aria-live="off">
+          <div class="vfd-mode" id="vfd-mode">PAUSE</div>
+          <div class="vfd-count"><span id="vfd-frame">000,000</span><small id="vfd-total">/ 000,000</small></div>
+          <div class="vfd-where" id="vfd-where"></div>
+        </div>
+        <div class="cassettes" id="cassettes" role="radiogroup" aria-label="Tape"></div>
+      </div>
+      <div class="well strip"><canvas id="tape" height="96" role="slider" tabindex="0" aria-label="Tape position" aria-valuemin="0"></canvas></div>
+      <div class="well strip"><canvas id="film" height="46" aria-label="Commands around the playhead"></canvas></div>
+      <div class="keys">
+        <div class="ctl">
+          <span class="klab">Transport</span>
+          <div class="btn-row" id="transport">
+            <button class="btn tk" data-act="start" title="Start of tape"><svg viewBox="0 0 20 12"><rect x="1" y="1" width="2.5" height="10"/><path d="M11 1v10L4.5 6zM18 1v10l-6.5-5z"/></svg><kbd>Home</kbd></button>
+            <button class="btn tk" data-act="seg-back" title="Back one instruction"><svg viewBox="0 0 20 12"><path d="M7 1v10L1 6zM13 1v10L7 6zM19 1v10l-6-5z"/></svg><kbd>[</kbd></button>
+            <button class="btn tk" data-act="line-back" title="Back one source line"><svg viewBox="0 0 20 12"><path d="M10 1v10L3 6zM17 1v10l-7-5z"/></svg><kbd>Left</kbd></button>
+            <button class="btn tk" data-act="op-back" title="Back one command"><svg viewBox="0 0 20 12"><rect x="13.5" y="1" width="2.5" height="10"/><path d="M12 1v10L5 6z"/></svg><kbd>,</kbd></button>
+            <button class="btn tk" data-act="rev" id="k-rev" title="Play backward"><svg viewBox="0 0 20 12"><path d="M14 1v10L5 6z"/></svg><kbd>J</kbd></button>
+            <button class="btn tk" data-act="pause" id="k-pause" title="Pause"><svg viewBox="0 0 20 12"><rect x="6" y="1" width="3" height="10"/><rect x="11" y="1" width="3" height="10"/></svg><kbd>K</kbd></button>
+            <button class="btn tk" data-act="play" id="k-play" title="Play forward"><svg viewBox="0 0 20 12"><path d="M6 1v10l9-5z"/></svg><kbd>L</kbd></button>
+            <button class="btn tk" data-act="op-fwd" title="Forward one command"><svg viewBox="0 0 20 12"><rect x="4" y="1" width="2.5" height="10"/><path d="M8 1v10l7-5z"/></svg><kbd>.</kbd></button>
+            <button class="btn tk" data-act="line-fwd" title="Forward one source line"><svg viewBox="0 0 20 12"><path d="M3 1v10l7-5zM10 1v10l7-5z"/></svg><kbd>Right</kbd></button>
+            <button class="btn tk" data-act="seg-fwd" title="Forward one instruction"><svg viewBox="0 0 20 12"><path d="M1 1v10l6-5zM7 1v10l6-5zM13 1v10l6-5z"/></svg><kbd>]</kbd></button>
+            <button class="btn tk" data-act="end" title="End of tape"><svg viewBox="0 0 20 12"><path d="M2 1v10l6.5-5zM9 1v10l6.5-5z"/><rect x="16.5" y="1" width="2.5" height="10"/></svg><kbd>End</kbd></button>
+          </div>
+        </div>
+        <div class="ctl">
+          <span class="klab">Commands per second <kbd>-</kbd> <kbd>=</kbd></span>
+          <div class="seg" id="speeds" role="radiogroup" aria-label="Speed in commands per second"></div>
+        </div>
+        <div class="ctl">
+          <span class="klab">Jump to</span>
+          <div class="seg" id="jumps" aria-label="Jump to a program section"></div>
+        </div>
+      </div>
+      <div class="keys2">
+        <ul class="key">
+          <li class="kh">Upper strip: the whole run</li>
+          <li><i class="sw lens"></i>setup, one band per instruction, print</li>
+          <li><i class="sw mix"></i>which stones are moving</li>
+          <li><i class="sw depth"></i>stack depth</li>
+          <li><i class="sw tick s5"></i>input number read</li>
+        </ul>
+        <ul class="key">
+          <li class="kh">Lower strip: commands near the playhead</li>
+          <li><i class="sw cell"></i>one command; the bright edge is the side the stone moved to</li>
+          <li><i class="sw under"></i>a new source line starts</li>
+          <li><i class="sw head"></i>playhead; click or drag either strip to move it</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="g3">
+      <div class="col">
+        <div class="mod">
+          <div class="lab"><span>Field</span><span class="sub">periodic 12 x 6 grid</span></div>
+          <div class="well field-well"><canvas id="field" aria-label="The six stones on the field"></canvas></div>
+          <ul class="key row">
+            <li><i class="sw dots"></i>cells a stone has visited</li>
+            <li><i class="sw dashed"></i>previous stone position</li>
+          </ul>
+        </div>
+        <div class="mod">
+          <div class="lab"><span>Input and output</span><span class="sub" id="io-sub"></span></div>
+          <div class="instrs" id="instrs" aria-label="Instructions"></div>
+          <div class="lab tight"><span>Numbers read</span><span class="sub" id="nums-sub"></span></div>
+          <div class="kv four" id="nums"></div>
+          <div class="printout"><div class="sheet" id="sheet"></div></div>
+          <ul class="key row">
+            <li><i class="sw sq s5"></i>instruction read</li>
+            <li><i class="sw box s5"></i>instruction in progress</li>
+            <li>each instruction is 4 numbers; a 0 ends the input</li>
+            <li>click an instruction to jump to its first command</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="mod" id="mod-acc">
+          <div class="lab"><span>Accumulator</span><span class="sub" id="acc-sub"></span></div>
+          <div class="well chart-well"><canvas id="acc" aria-label="The value of acc after each instruction"></canvas></div>
+          <ul class="key">
+            <li><i class="sw rowsw"></i>one row per instruction, from the item number at the top</li>
+            <li><i class="sw band"></i>band: acc values for which the instruction runs</li>
+            <li><i class="sw dot"></i>acc after an instruction that ran</li>
+            <li><i class="sw dot hollow"></i>acc after an instruction that left acc alone</li>
+            <li><i class="sw dia"></i>new: the value acc takes if the instruction runs</li>
+          </ul>
+          <div class="check"><i class="led dark" id="acc-led"></i><span id="acc-note"></span></div>
+          <div class="lab tight"><span>Instruction in progress</span><span class="sub" id="now-sub"></span></div>
+          <div class="kv four" id="now"></div>
+        </div>
+        <div class="mod" id="mod-ring" hidden>
+          <div class="lab"><span>Starting values per acc</span><span class="sub" id="ring-sub"></span></div>
+          <div class="well chart-well"><canvas id="ring" aria-label="How many starting values reach each acc"></canvas></div>
+          <ul class="key">
+            <li><i class="sw ramp"></i>bar: starting values that reach each acc after the instructions so far</li>
+            <li><i class="sw dash"></i>count after the instruction in progress</li>
+            <li><i class="sw shade"></i>acc values that the instruction moves; the cut is the dashed edge</li>
+            <li><i class="sw up"></i><i class="sw down"></i>ring pair d p: the count steps up or down by d at acc p</li>
+            <li><i class="sw up hand"></i>pair in hand; a hollow mark waits for its turn</li>
+            <li><i class="sw gap"></i>axis: one stretch per step, long stretches compressed</li>
+          </ul>
+          <div class="check"><i class="led dark" id="ring-led"></i><span id="ring-note"></span></div>
+          <div class="lab tight"><span>Pair in hand</span><span class="sub" id="hand-sub"></span></div>
+          <div class="kv five" id="hand"></div>
+          <div class="lab tight"><span>Counts</span><span class="sub" id="nz-sub"></span></div>
+          <div class="nz" id="nz"></div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="mod">
+          <div class="lab"><span>Command</span><span class="sub" id="cmd-sub"></span></div>
+          <div class="cmd-panel">
+            <div class="lamps" id="lamps" aria-label="Stone that ran the command"></div>
+            <div class="cmd-lines">
+              <div class="cmd-name" id="cmd-text">start</div>
+              <div class="cmd-kind" id="cmd-kind"></div>
+              <div class="cmd-section" id="cmd-section"></div>
+              <div class="cmd-line" id="cmd-effect"></div>
+              <div class="cmd-line src" id="cmd-note"></div>
+              <div class="cmd-line next" id="cmd-next"></div>
+            </div>
+          </div>
+        </div>
+        <div class="mod">
+          <div class="lab"><span>Stack</span><span class="sub" id="stack-sub"></span></div>
+          <div class="stack" id="stack"></div>
+          <ul class="key row">
+            <li><i class="sw sq s3"></i>stone that computed the value</li>
+            <li><b class="nm">acc</b>name from the program's comments</li>
+            <li><i class="ex">side * acc</i>how the value was computed</li>
+          </ul>
+        </div>
+        <div class="mod">
+          <div class="lab"><span>Loops and branches</span><span class="sub">around this command</span></div>
+          <div class="blocks" id="blocks"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mod">
+      <div class="lab"><span>Program listing</span><span class="sub" id="list-sub"></span></div>
+      <div class="well listing" id="listing" tabindex="0" aria-label="Program listing"></div>
+      <ul class="key row">
+        <li><i class="sw fill s3"></i>command that made this frame</li>
+        <li><i class="sw nxt s3"></i>next command</li>
+        <li><span class="num">1,800</span>times the line ran</li>
+        <li><s class="ex">purple right</s>compiles to nothing</li>
+        <li>click a command to jump to its next run</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<footer class="foot">
+  <span><kbd>Space</kbd> play, pause · <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> reverse, pause, play · <kbd>,</kbd> <kbd>.</kbd> one command · <kbd>Left</kbd> <kbd>Right</kbd> one line · <kbd>[</kbd> <kbd>]</kbd> one instruction · <kbd>1</kbd>-<kbd>4</kbd> jump to a section · <kbd>-</kbd> <kbd>=</kbd> speed · <kbd>T</kbd> other part</span>
+  <span>Stones · Tape side B</span>
+</footer>
+
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="stones.js"></script>
+<script src="tape.js"></script>
+<script src="lens.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
