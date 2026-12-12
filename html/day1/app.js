@@ -417,6 +417,8 @@
     for (const lamp of $("lamps").children) lamp.classList.toggle("on", !!last && +lamp.dataset.stone === last.color);
     $("cmd-text").textContent = last ? S.commandText(last) : "start";
     $("cmd-text").className = "cmd-name" + (last ? " s" + last.color : "");
+    $("cmd-kind").textContent = last ? DOMAIN[last.color] : "";
+    $("cmd-kind").className = "cmd-kind" + (last ? " s" + last.color : "");
     $("cmd-section").textContent = sec >= 0 ? T.lens.phases[sec].toLowerCase() : "";
     $("cmd-effect").textContent = !last ? "no command has run yet"
       : (last.side ? "pushed by a heavier stone: " : last.partial ? "stopped short by a heavier stone: " : "") + last.text;

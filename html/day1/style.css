@@ -248,7 +248,7 @@ kbd { font: 10.5px/1.4 var(--mono); color: var(--ink); border: 1px solid var(--h
 .seg button[aria-current="true"] { color: var(--cyan); background: #0b100e; box-shadow: inset 0 -2px 0 var(--cyan), inset 0 0 12px rgba(127,240,234,.1); }
 .seg button kbd { margin-right: 7px; font-size: 9px; }
 
-/* ---------- command: six lamps, then five lines of fixed height ---------- */
+/* ---------- command: six lamps, then six lines of fixed height ---------- */
 .cmd-panel { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 0 16px; align-items: start; }
 .lamps { display: grid; gap: 5px; padding: 3px 14px 3px 2px; border-right: 1px solid var(--hair); }
 .lamp { display: flex; align-items: center; gap: 8px; height: 16px; font: 11.5px/1 var(--mono); color: var(--faint); }
@@ -258,6 +258,7 @@ kbd { font: 10.5px/1.4 var(--mono); color: var(--ink); border: 1px solid var(--h
 .cmd-lines { min-width: 0; }
 .cmd-lines > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cmd-name { height: 36px; font: 400 clamp(20px,1.9vw,29px)/36px var(--mono); color: var(--c, var(--ink)); text-shadow: 0 0 14px color-mix(in srgb, var(--c, transparent) 45%, transparent); }
+.cmd-kind { height: 20px; margin-bottom: 2px; font: 400 13px/20px var(--mono); color: var(--c, var(--ink)); text-shadow: 0 0 10px color-mix(in srgb, var(--c, transparent) 35%, transparent); }
 .cmd-section { height: 25px; margin-bottom: 5px; font: 400 clamp(14px,1.25vw,18px)/25px var(--mono); color: var(--cyan); text-shadow: 0 0 10px rgba(127,240,234,.3); }
 .cmd-line { height: 20px; font: 13px/20px var(--mono); color: var(--ink); }
 .cmd-line.src, .cmd-line.next { color: var(--dim); }
