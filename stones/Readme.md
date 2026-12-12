@@ -48,7 +48,7 @@ catches syntax errors.
 ## Running a program
 
 Stones reads one integer per line, and the interpreter crashes if a program reads past the last
-line, so every program in this repo reads until an end marker. Day 1's programs stop reading when
+line, so every program in this repo knows when to stop reading. Day 1's programs stop reading when
 they see a negative number, so feed the input followed by a `-1` line:
 
 ```
@@ -60,6 +60,13 @@ numbers with a `0`, the end marker for Day 11's programs:
 
 ```
 awk -f shape.awk ../input | stones solution.stn
+```
+
+Day 12's input is a schematic of grids, so `Day-12/Stones/shape.py` turns the schematic into
+numbers with the counts first, and the Day 12 program reads exactly that many numbers:
+
+```
+python3 shape.py input | stones solution.stn
 ```
 
 ## Debugging flags

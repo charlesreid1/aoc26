@@ -3,8 +3,9 @@
 Patterns for writing [stones](https://github.com/zphixon/stones) programs, for the interpreter at
 commit 5bbcf39. The facts below come from reading `src/lib.rs`, `src/vm.rs` and `src/field.rs`,
 and from small test programs run on a release build. `stones_lib.py` implements most patterns as
-Python helpers. `Day-01/Stones/gen.py` builds the Day 1 solution from those helpers, and
-`Day-11/Stones/gen.py` builds the Day 11 solution. The last section lists separately the
+Python helpers. `Day-01/Stones/gen.py` builds the Day 1 solution from those helpers,
+`Day-11/Stones/gen.py` builds the Day 11 solution, and `Day-12/Stones/gen.py` builds the Day 12
+solution. The last section lists separately the
 strategies that no stones program here has tested.
 
 Stack pictures list values bottom to top, so in `a b` the value `b` is on top.
@@ -27,6 +28,12 @@ Stack pictures list values bottom to top, so in `a b` the value `b` is on top.
   error in the release build.
 - **Exits:** stack underflow, a type mismatch, or division by zero stops the program with exit
   code 101. Running past the last command exits with code 0.
+- **Arrays:** `orange up one` starts an array in progress, `orange down one` pops the top value
+  and appends it to the array in progress, and `orange left one` pushes the finished array. Only
+  one array is in progress at a time, and starting an array drops the one in progress.
+  `orange right one` pops an index and pushes that element, leaving the array under the element;
+  an index out of range crashes the interpreter. A roll moves an array without copying it, while
+  `dup` copies the whole array.
 - **Quine:** `orange right two` prints the source and restarts the program. Stones programs for
   puzzles never use `orange right two`.
 
@@ -83,6 +90,10 @@ so no stone can reach another stone's cell, whatever path the program took.
   west and straight back to column 4.
 - **Day 11 layout:** blue in column 0, orange 1, red 2, yellow 3 to 4, purple 7 to 10, green 11.
   Every `-` in Day 11 comes before the `/` paired with that `-`, so yellow never enters column 5.
+- **Day 12 layout:** blue in column 0, red 1, yellow 2 to 3, orange 4 to 6, purple 7 to 10, green
+  11. Day 12 reads arrays inside loops: every two reads (`orange right one`, one column east each)
+  come before a `<` (`orange left two`), either a real comparison or a dummy `0 < 0`, so orange
+  stays in columns 4 to 6. Finishing INFO and the first table moves orange from column 6 to 4.
 - **Lane check:** `Program.check_lanes` in `stones_lib.py` runs on every `write`. It fails if red,
   orange, green or blue moves horizontally inside an `if` or loop, if yellow strays more than one
   column from home, or if a branch or loop body leaves yellow away from where the block started.
@@ -177,6 +188,18 @@ Costs are in commands.
 - **Last pass as an instruction:** on the end marker Day 11 part 2 runs one more turn with a
   made-up instruction (`side = 1`, `limit = 2027`), and the count that turn produces is the
   answer, so the program needs no second loop over the ring.
+- **Read-only arrays:** Day 12 keeps INFO (8 entries per cell of every grid) and the current table
+  of distances as arrays on top of the stack, and reads them with `orange right one`. Each level's
+  new table builds up as the array in progress, one `orange down one` per entry, while the walks
+  read the previous table.
+- **Frame stack:** a Day 12 walk keeps its frames, two values each, directly under INFO and the
+  table. Taking up a frame needs a roll of depth 2 and a swap, and pushing a child frame sinks its
+  two values under at most 8 working values.
+- **Sentinel frames:** each Day 12 walk starts with a bottom frame and a sentinel frame whose INFO
+  entry matches the walk's target, so the walk loop needs a single stopping test, and a drain loop
+  that stops at the bottom frame always runs at least once.
+- **Zero for no link:** Day 12 stores each distance plus 1 and uses 0 for "no passage", so the test
+  for a passage is `> 0` with a 1-command constant, and the final answer subtracts the 1.
 - **Bad input:** printing the value, then `0 1 /`, stops the program with a divide-by-zero error.
 - **Newline:** `blue left` prints a character but moves blue horizontally. Day 1 prints the answer
   with `blue up`, moves green one column west, then prints character 10.
@@ -192,7 +215,9 @@ Costs are in commands.
   `up`, so `Program.write` puts two spaces before every comment.
 - **Reference answers:** a random test that feeds the same input to the stones program and to a
   Python version catches arithmetic slips the trace check misses. Both Day 1 programs passed 29
-  random cases, including IDs 0 to 4 (a single packed word) and 999. Both Day 11 programs matched
+  random cases, including IDs 0 to 4 (a single packed word) and 999. The Day 12 program matched
+  `Day-12/Python/solution_stones.py` with each of the 36 rooms as the start room after 2, 5 and 10
+  levels. Both Day 11 programs matched
   `Day-11/Python/solution.py` on 1,500 random programs of 1 to 60 lines.
 - **Named values:** `Frame` in `stones_lib.py` keeps a name for each value near the top of the
   stack. Each `Frame` method returns commands and updates the names, so `gen.py` asks for a value
@@ -222,21 +247,22 @@ Costs are in commands.
   each puzzle line into four numbers before stones reads the input. Signs and comparison
   directions become 1, -1 and 0, so the program multiplies where the puzzle text branches:
   `acc = sign * acc + add if side * acc < limit` covers every instruction.
+- **Grid input:** `Day-12/Stones/shape.py` checks the Day 12 input with
+  `Day-12/Python/solution_stones.py`, pads every grid with a ring of border cells, and prints the
+  counts first, so the program reads exactly that many numbers and needs no end marker.
+- **Unrolled levels:** `Day-12/Stones/gen.py` writes its 10 levels one after another, which saves
+  purple a column of drift and lets each level use its own constants. The program is 5,746 lines.
+- **Work per frame:** a Day 12 walk spends about 70 commands on a border cell's frame, and about
+  170 commands plus about 40 per child frame on a frame with four table reads. The real input takes
+  864 walks, 18.7 million commands and about 1.5 seconds.
 - **Work per pair:** Day 11 part 2 spends 100 to 115 commands on each pair, whatever the ring's
   length, and rolls a value under the whole ring twice per pair. A 167-line input with a ring of
   up to 172 pairs takes 1.8 million commands and 0.14 seconds.
 
 No stones program here has tested these strategies:
 
-- **Character and grid input:** text puzzles need converting outside stones (with `awk` or `tr`)
-  into one number per line: character codes, grid cells as 0 or 1, and sizes first so the program
-  can build its structures before the data arrives.
 - **Several passes over the input:** store the input in a second circle and spin through it once
   per pass, at N spins of depth N per pass.
-- **Arrays:** appending to an array in progress (`orange down one`) is vertical, but finishing the
-  array (`orange left one`) and reading an element (`orange right one`) are horizontal. Random
-  reads need orange in a lane with a free column on each side, with every read balanced by a move
-  west inside the same branch.
 - **Counting sort:** after counting, walk the labels in order and print each label as many times as
   its count, with a balanced inner loop per label.
 - **Insertion sort:** spin a sorted circle to the insertion point, bury the new value there, and
