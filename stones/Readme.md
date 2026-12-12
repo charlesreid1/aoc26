@@ -48,12 +48,22 @@ catches syntax errors.
 ## Running a program
 
 Stones reads one integer per line, and the interpreter crashes if a program reads past the last
-line, so every program in this repo knows when to stop reading. Day 1's programs stop reading when
-they see a negative number, so feed the input followed by a `-1` line:
+line, so every program in this repo knows when to stop reading. 
+
+Day 1's programs stop reading when they see a negative number, so feed the input followed by a `-1` line:
 
 ```
 { cat ../input; echo -1; } | stones solution.stn
 ```
+
+Day 2's input is a string of color letters, so `Day-02/Stones/shape.awk` turns each letter into a
+number from 0 to 5 and ends the numbers with a `-1`, the end marker for Day 2's program:
+
+```
+awk -f shape.awk ../input | stones solution.stn
+```
+
+...
 
 Day 11's input is text, so `Day-11/Stones/shape.awk` turns each line into numbers and ends the
 numbers with a `0`, the end marker for Day 11's programs:
@@ -68,6 +78,7 @@ numbers with the counts first, and the Day 12 program reads exactly that many nu
 ```
 python3 shape.py input | stones solution.stn
 ```
+
 
 ## Debugging flags
 
