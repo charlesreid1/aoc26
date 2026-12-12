@@ -38,32 +38,15 @@
 </nav>
 
 <section class="bay" id="bay-problem" role="tabpanel" aria-labelledby="tab-problem" hidden>
-  <div class="bay-head"><h2 class="bay-title">Problem Statement</h2></div>
+  <div class="bay-head"><h2 class="bay-title">Problem Summary</h2></div>
   <div class="bay-body">
     <div class="mod summary">
       <div class="lab"><span>Summary</span></div>
       <div class="slate">
         <h3>Part 1</h3>
-        <p>The warehouse software runs on a computer with one register, the accumulator <b>acc</b>. Each line of the software is one instruction: <b>acc = acc + X</b> adds X to acc, and <b>acc = X - acc</b> subtracts acc from X. A line can end with a condition, <b>if acc &lt; Y</b> or <b>if acc &gt; Y</b>, and a line with a condition runs only while the condition holds. Set acc to item number 2026, run every line from top to bottom, and report the final acc, the ID of the location that stores the item.</p>
+        <p>The input is a program for a machine with one register, <b>acc</b>. Each line either adds a constant to acc or sets acc to a constant minus acc, and a line can carry a less-than or greater-than guard that skips the line when the guard is false. Start acc at a given value, run each line once from top to bottom, and report the final acc.</p>
         <h3>Part 2</h3>
-        <p>Count the starting values of acc, over every whole number, that the same software turns into 2026.</p>
-        <h3>Example</h3>
-        <p>The 12-line example takes acc from 2026 to 3545:</p>
-        <ol class="steps">
-          <li class="skip"><b>acc = acc + 48 if acc &lt; 460</b><span>2026</span></li>
-          <li><b>acc = 1538 - acc</b><span>-488</span></li>
-          <li class="skip"><b>acc = 2109 - acc if acc &gt; 1055</b><span>-488</span></li>
-          <li><b>acc = acc + 513</b><span>25</span></li>
-          <li class="skip"><b>acc = acc + -8 if acc &gt; 1554</b><span>25</span></li>
-          <li><b>acc = 3937 - acc</b><span>3912</span></li>
-          <li><b>acc = 4773 - acc if acc &gt; 2385</b><span>861</span></li>
-          <li class="skip"><b>acc = acc + 1 if acc &gt; 2380</b><span>861</span></li>
-          <li><b>acc = 4765 - acc if acc &lt; 2382</b><span>3904</span></li>
-          <li class="skip"><b>acc = acc + -1 if acc &lt; 2384</b><span>3904</span></li>
-          <li class="skip"><b>acc = 4769 - acc if acc &lt; 2385</b><span>3904</span></li>
-          <li><b>acc = acc + -359</b><span>3545</span></li>
-        </ol>
-        <p>Part 1 reports location <b>3545</b>. Six of the twelve lines have a false condition and leave acc alone.<br>Part 2 counts <b>40</b> starting values that end at 2026.</p>
+        <p>Count the whole-number starting values that the program sends to that same given value.</p>
       </div>
     </div>
   </div>

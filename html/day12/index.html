@@ -37,29 +37,14 @@
 </nav>
 
 <section class="bay" id="bay-problem" role="tabpanel" aria-labelledby="tab-problem" hidden>
-  <div class="bay-head"><h2 class="bay-title">Problem Statement</h2></div>
+  <div class="bay-head"><h2 class="bay-title">Problem Summary</h2></div>
   <div class="bay-body">
     <div class="mod summary">
       <div class="lab"><span>Summary</span></div>
       <div class="slate">
         <h3>Puzzle</h3>
-        <p>An Elf hands over a schematic of Santa's workshop. The schematic lists room types, and each room type has a one-character name and two square grids. The first grid is a diagram: each character names the room to deploy in that cell, so a room deployed in recursive mode is filled with other rooms. The second grid is the room deployed in mundane mode: walls (<b>#</b>), open cells (<b>.</b>), and one doorway in each outer wall.</p>
-        <p>The workshop starts as one room <b>T</b> in recursive mode. One recursive expansion replaces every room name on the map with the diagram of the named room. After eight expansions, every room on the map is deployed in mundane mode. Report the fewest steps from any open cell in the leftmost column to any open cell in the rightmost column, moving up, down, left or right.</p>
-        <h3>Example</h3>
-        <p>The example has four rooms, <b>T</b>, <b>t</b>, <b>9</b> and <b>2</b>, each 5 x 5. The two grids of room T:</p>
-        <div class="grids">
-          <pre>92tt9
-2929t
-TTt2T
-ttt29
-99t9t</pre>
-          <pre>##.##
-##..#
-..#..
-#...#
-##.##</pre>
-        </div>
-        <p>With no expansion the map is 25 x 25 and the crossing takes <b>40</b> steps.<br>After eight expansions the map is 9,765,625 cells on a side and the crossing takes <b>19472200</b> steps.</p>
+        <p>The input lists room types. Each room type has a one-character name and two square grids: a diagram, whose cells name other rooms, and a mundane grid of walls (<b>#</b>) and open cells (<b>.</b>) with one doorway in each outer wall.</p>
+        <p>Start from room <b>T</b>, replace every room name with that room's diagram eight times over, then replace every room name with that room's mundane grid. Report the fewest up, down, left or right steps from the leftmost column to the rightmost column.</p>
         <h3>Input for the stones program</h3>
         <p>The stones program never builds the map. The program keeps, for each room, a table of the steps between the middles of the four walls, and each level rebuilds every table from the tables of the level before. That method needs 19 x 19 grids, as in the puzzle input, and a diagram that joins the same doorways as the mundane grid of the same room. The example's rooms are 5 x 5, and the example's room T joins all four doorways as a mundane room and only one pair of doorways as a diagram, so the program cannot run on the example.</p>
         <p>The small input tab plays the program on a schematic of three 19 x 19 rooms. Room <b>T</b> joins its left and right doorways, room <b>4</b> joins all four doorways, and room <b>0</b> joins no doorways. The crossing takes <b>1046482837985864</b> steps.</p>
