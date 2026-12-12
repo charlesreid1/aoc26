@@ -1,0 +1,79 @@
+                                                                        Day 11 part 2 in stones. The numbers come from shape.awk:
+                                                                        awk -f shape.awk ../input | stones solution2.stn
+
+red up one green right green right green right                          stone G to column 11; junk bool
+red down one red up one orange left two red down one orange left two    stone O 4 columns west
+orange up one orange left one                                           stone O to column 1; junk array
+red up one red up one red up one red up one red down one red down three yellow down  ring of 2 pairs d p of zeros; D = 10
+red up one green down orange up two
+purple left                                                             each instruction
+    green down red down one red down two yellow down yellow left red down one red down one yellow down red down one green up yellow right  k = (6 - D) / 2, minus the number of pairs
+    red down one red down one yellow down red down one yellow down green up red down one red down one yellow down green up  k and D go under the top pair
+    red up one red down one red down one yellow down green up           bal = 0
+    blue down green down red up one orange up two                       read sign; is sign 0, the end marker?
+    purple up                                                           end of the list: count the starting values that reach 2026
+        red up one red down one red down two red down three yellow up green down yellow up red down one yellow down red down one yellow down  add = 0, side = 1, limit = 2027
+    purple down                                                         else
+        blue down blue down blue down                                   read add, side, limit
+    purple right                                                        end if
+    red down two green up red up two green up                           limit and side go under the pair
+    red down one green up green down red down one red down two yellow down green up  a copy of sign goes under limit
+    green down red down one yellow left red down one red down one yellow down red down one green up yellow right  h = (1 - sign) / 2
+    red down one green up red down one red down one yellow down green up yellow down yellow up red up two green up  u = sign * (add + h) goes under limit
+    red up one green down orange up two
+    purple left                                                         each pair
+        red down one green up red down two green up                     d waits under sign
+        green down red up two green up                                  a copy of p waits under u
+        red down one green up green down red up two red up three yellow down green up yellow up  t = side * p; side sinks under the next pair
+        red down one green up green down red up two red up three yellow down green up orange down two  limit sinks; is limit above t?
+        purple up                                                       then p is on the side that moves
+            green down red down one red down one yellow down red down three yellow down green up yellow down  u sinks; q = p + u
+            red down one green up green down red down one red down one yellow down red down three yellow down green up  sign sinks
+            green down red down one red down one yellow down green up yellow up  p = sign * q
+            red down one red down one yellow down red down one yellow down green up red down one green up green down red down one red down one yellow down green up yellow up  p waits under bal; new d = sign * d
+            red down one red down one yellow down green up yellow down  bal += d
+            red down one red down three yellow down green up red down one green up  bal sinks; d p
+        purple down                                                     else
+            red down one red down three yellow down green up red down one green up red down one red down three yellow down green up  u and sign sink
+            red down one red down one yellow down green up green down red down one red down one yellow down green up red down one green up yellow left  p waits under bal; bal -= d
+            red down one red down one green up yellow right             bal / 1 moves stone Y back
+            red down one red down three yellow down green up red down one green up  bal sinks; d p
+        purple right                                                    end if
+        red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down green up green down red up two green up  k D d D p D
+        red down one yellow down green up green up                      p goes under the ring, D + 1 deep, then d, D deep
+        red down one green up red down one yellow down red down one green up red up three green up  k += 1; D sinks
+        green down red down three green up                              k sinks; a copy stays for the test
+        red up one orange down two                                      continue?
+        purple up
+        red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+        purple right
+    purple right                                                        end loop
+    red up three green up red up three green up                         the top pair goes under the scalars
+    red up two green up red up two green up red up two green up red up two green up red down one green up green down red down one red down one yellow down green up yellow up  side * bal
+    red up one red down one green up yellow left red down one red down one yellow down red down one green up yellow right red down one yellow down  c = 1 + side * bal / 2 starting values reach the acc below the cut
+    red up two green up red up two green up red up two green up red up two green up green down red down two green up red up one orange up two  was sign the end marker?
+    purple up                                                           then c is the answer
+        red up one                                                      flag 0: stop
+    purple down                                                         else
+        red down one green up green down red down one red down one yellow down green up yellow up  dA = side * c
+        green down red up one orange up two                             is dA 0?
+        purple up                                                       no new pairs
+            yellow down yellow down yellow down yellow down red up one yellow up yellow down yellow down  drop the scalars; k is 0, so D + k = D
+        purple down                                                     else
+            red down one red down one yellow down green up              dA waits under limit
+            green down red down one red down one yellow down green up yellow up red down one green up  side * limit, side
+            red down one yellow left red down one red down one yellow down red down one green up yellow right yellow down  cut = side * limit + (1 - side) / 2, the lowest acc above the cut
+            green down red up two green up red up two green up red up two green up red down one green up red up two green up yellow down  dA cut, cut + u
+            red up two green up red up two green up red up two green up red down one green up red up two green up green down red down one red down one yellow down green up yellow up  pB = sign * (cut + u)
+            red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one red down one yellow down green up red down one red down one yellow down green up yellow up  dA cut pB, sign * dA
+            red up one yellow left red down one red down one green up yellow right red down one green up  dB = 0 - sign * dA; the ring gains dA cut dB pB
+            red up two green up red up two green up red up two green up red up two green up red up two yellow down red down two green up red down two green up red down two green up red down two green up red down two green up yellow down  D += 4; k is 0, so D + k = D
+        purple right                                                    end if
+        red down one                                                    flag 1: more to read
+    purple right                                                        end if
+    red down one orange up two                                          continue?
+    purple up
+    purple right
+purple right                                                            end loop
+blue up red up one green left                                           print; stone G steps aside
+red down three red down one yellow down blue left                       newline

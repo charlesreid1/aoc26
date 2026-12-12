@@ -1,0 +1,28 @@
+                                                                        Day 11 part 1 in stones. The numbers come from shape.awk:
+                                                                        awk -f shape.awk ../input | stones solution.stn
+
+red up one green right green right green right                          stone G to column 11; junk bool
+red down one red up one orange left two red down one orange left two    stone O 4 columns west
+orange up one orange left one                                           stone O to column 1; junk array
+red down two red down three yellow up green down yellow up red down one yellow down  acc = 2026, the item number
+red up one green down orange up two
+purple left                                                             each instruction
+    blue down green down red up one orange up two                       read sign; is sign 0, the end marker?
+    purple up                                                           end of the list; the 0 stays as the flag
+    purple down                                                         else
+        red down one green up green down red down one green down yellow down green up yellow up blue down yellow down  acc, new = sign * acc + add
+        red down one green up green down blue down yellow up blue down orange down two  new, acc, is limit above side * acc?
+        purple up                                                       the instruction runs
+            red up one yellow up yellow down                            keep new
+        purple down                                                     else
+            red down one green up red up one yellow up yellow down      keep acc
+        purple right                                                    end if
+        red down one                                                    flag 1: more to read
+    purple right                                                        end if
+    red down one orange up two                                          continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+blue up red up one green left                                           print; stone G steps aside
+red down three red down one yellow down blue left                       newline
