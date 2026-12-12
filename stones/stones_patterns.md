@@ -3,8 +3,9 @@
 Patterns for writing [stones](https://github.com/zphixon/stones) programs, for the interpreter at
 commit 5bbcf39. The facts below come from reading `src/lib.rs`, `src/vm.rs` and `src/field.rs`,
 and from small test programs run on a release build. `stones_lib.py` implements most patterns as
-Python helpers, and `Day-01/Stones/gen.py` builds the Day 1 solution from those helpers. The
-last section lists separately the strategies that no stones program here has tested.
+Python helpers. `Day-01/Stones/gen.py` builds the Day 1 solution from those helpers, and
+`Day-11/Stones/gen.py` builds the Day 11 solution. The last section lists separately the
+strategies that no stones program here has tested.
 
 Stack pictures list values bottom to top, so in `a b` the value `b` is on top.
 
@@ -44,6 +45,8 @@ Stack pictures list values bottom to top, so in `a b` the value `b` is on top.
   holds.
 - **Bool drop:** an if/else with empty branches (`purple up purple down purple right`) pops a bool
   and nothing else.
+- **Number flags:** Day 11 has each branch leave 1 or 0 on the stack, and the loop's continue test
+  is `1 ==` (2 commands), so no branch has to build a bool.
 
 ## Field lanes
 
@@ -78,6 +81,8 @@ so no stone can reach another stone's cell, whatever path the program took.
   next to the lane and every branch undoes the move. Day 1 pairs each `-` with a `/` (`t / 1`
   or `w - 0` when the arithmetic needs only one of the two), so yellow steps one column east or
   west and straight back to column 4.
+- **Day 11 layout:** blue in column 0, orange 1, red 2, yellow 3 to 4, purple 7 to 10, green 11.
+  Every `-` in Day 11 comes before the `/` paired with that `-`, so yellow never enters column 5.
 - **Lane check:** `Program.check_lanes` in `stones_lib.py` runs on every `write`. It fails if red,
   orange, green or blue moves horizontally inside an `if` or loop, if yellow strays more than one
   column from home, or if a branch or loop body leaves yellow away from where the block started.
@@ -107,7 +112,8 @@ horizontal moves need tracking:
 - **Column budget:** every nudged loop leaves purple one column west of where the loop started,
   and purple visits one more column west while the loop goes around. Day 1 runs three loops in a
   row, with the spin loop nested inside the main loop, and an east shift after the first loop, so
-  purple uses columns 6 to 10.
+  purple uses columns 6 to 10. Day 11 part 1 runs a single nudged loop in columns 8 to 10, and
+  part 2 runs a main loop around a nudged loop over the ring in columns 7 to 10.
 
 ## Stack idioms
 
@@ -121,9 +127,16 @@ Costs are in commands.
 - **Roll 2:** `1 dup + roll` (4), turning `a b c` into `c a b`.
 - **Dig:** k rolls of depth k bring the value at depth k to the top. Depths 1, 4 and 5 are cheap
   because their constants cost 1 command; depth 3 costs 18 commands.
+- **Lift:** `lift(d)` in `stones_lib.py` brings the value at depth d to the top by the shorter of
+  two routes: the dig, or d rolls of depth d + 1, a swap, and another roll of depth d + 1. The
+  second route needs a value below depth d. Depth 3 costs 10 commands and depth 7 costs 18.
 - **Over:** swap, dup, roll 2 (7), turning `a b` into `a b a`.
+- **Copy:** a lift, a dup and a roll of depth d + 1 put a copy of the value at depth d on top.
+  Depth 4 costs 11 commands.
 - **Number drop:** `0 * +` (3) adds `top * 0` to the value below. Bools need the bool drop from
   the control flow section.
+- **Zero drop:** a value known to be 0 goes away with a single `+` into the number below. Day 11
+  drops the pair counter with a `+` after the counter reaches 0.
 - **True and false:** `0 dup ==` and `0 1 ==` (3 each).
 
 ## Data structures
@@ -147,8 +160,23 @@ Costs are in commands.
 - **Top three:** a compare-and-swap (`over over >`, then an if that swaps) puts the larger of the
   top two values underneath. Inserting y into sorted `A B C` takes three compare-and-swaps, one
   number drop and three roll 2s.
-- **End marker:** the shell appends a `-1` line, and the program treats a negative number as the
-  end of input.
+- **End marker:** for Day 1 the shell appends a `-1` line, and the program treats a negative number
+  as the end of input. Day 11's numbers end with a 0 where the next instruction's sign would be,
+  and a sign is 1 or -1.
+- **Growing ring:** Day 11 part 2 keeps a ring of pairs whose length changes. The stack holds
+  D = 2 * pairs + 6, the roll depth that puts a value under the whole ring. The program hands D to
+  `green up` and adds 4 to D when the ring gains two pairs.
+- **Sinking scalars:** while Day 11 part 2 turns the ring, the pair in hand sits on top, the 7
+  scalars of the turn sit under the pair, and the next pair sits under the scalars. Each pair uses
+  each scalar once, in a fixed order, and then rolls the scalar under the next pair (depth 8 to
+  12). After the pair in hand goes to the bottom of the ring, the next pair is on top with the
+  scalars under that pair, so no dig crosses the scalars.
+- **Spare pairs:** the Day 11 ring starts with two pairs of zeros. A pair of zeros changes no
+  count, the ring always has a next pair for the scalars to sink under, and the loop over the ring
+  runs at least once.
+- **Last pass as an instruction:** on the end marker Day 11 part 2 runs one more turn with a
+  made-up instruction (`side = 1`, `limit = 2027`), and the count that turn produces is the
+  answer, so the program needs no second loop over the ring.
 - **Bad input:** printing the value, then `0 1 /`, stops the program with a divide-by-zero error.
 - **Newline:** `blue left` prints a character but moves blue horizontally. Day 1 prints the answer
   with `blue up`, moves green one column west, then prints character 10.
@@ -164,7 +192,12 @@ Costs are in commands.
   `up`, so `Program.write` puts two spaces before every comment.
 - **Reference answers:** a random test that feeds the same input to the stones program and to a
   Python version catches arithmetic slips the trace check misses. Both Day 1 programs passed 29
-  random cases, including IDs 0 to 4 (a single packed word) and 999.
+  random cases, including IDs 0 to 4 (a single packed word) and 999. Both Day 11 programs matched
+  `Day-11/Python/solution.py` on 1,500 random programs of 1 to 60 lines.
+- **Named values:** `Frame` in `stones_lib.py` keeps a name for each value near the top of the
+  stack. Each `Frame` method returns commands and updates the names, so `gen.py` asks for a value
+  by name and `Frame` works out the roll depth. `Day-11/Stones/gen.py` asserts that both branches
+  of an `if` leave the same names.
 
 ## Composing algorithms
 
@@ -185,12 +218,19 @@ Costs are in commands.
   top, with scalars parked directly above the spinning structure.
 - **Small lookups:** an if-chain on a small index replaces a lookup table; Day 1 builds 4096^j
   with an if-chain.
+- **Input shaping:** stones reads one integer or bool per line, so `Day-11/Stones/shape.awk` turns
+  each puzzle line into four numbers before stones reads the input. Signs and comparison
+  directions become 1, -1 and 0, so the program multiplies where the puzzle text branches:
+  `acc = sign * acc + add if side * acc < limit` covers every instruction.
+- **Work per pair:** Day 11 part 2 spends 100 to 115 commands on each pair, whatever the ring's
+  length, and rolls a value under the whole ring twice per pair. A 167-line input with a ring of
+  up to 172 pairs takes 1.8 million commands and 0.14 seconds.
 
 No stones program here has tested these strategies:
 
-- **Input shaping:** stones reads one integer or bool per line, so text puzzles need converting
-  outside stones (with `awk` or `tr`) into one number per line: character codes, grid cells as 0
-  or 1, and sizes first so the program can build its structures before the data arrives.
+- **Character and grid input:** text puzzles need converting outside stones (with `awk` or `tr`)
+  into one number per line: character codes, grid cells as 0 or 1, and sizes first so the program
+  can build its structures before the data arrives.
 - **Several passes over the input:** store the input in a second circle and spin through it once
   per pass, at N spins of depth N per pass.
 - **Arrays:** appending to an array in progress (`orange down one`) is vertical, but finishing the
