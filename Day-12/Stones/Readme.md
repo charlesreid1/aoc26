@@ -81,7 +81,7 @@ Run from this folder:
 python3 shape.py input | stones solution.stn
 ```
 
-The program prints 834239268979600 in about 1.5 seconds and runs 18.7 million commands. The
+The program prints 834239268979600 in about 1.5 seconds and runs 22.6 million commands. The
 example input does not suit the walk, and `shape.py` stops with an error on the example.
 
 ## Collision check

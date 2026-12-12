@@ -271,7 +271,7 @@ Costs are in commands.
   purple a column of drift and lets each level use its own constants. The program is 5,746 lines.
 - **Work per frame:** a Day 12 walk spends about 70 commands on a border cell's frame, and about
   170 commands plus about 40 per child frame on a frame with four table reads. The real input takes
-  864 walks, 18.7 million commands and about 1.5 seconds.
+  864 walks, 22.6 million commands and about 1.5 seconds.
 =======
   `acc = sign * acc + add if side * acc < limit` covers every instruction. `Day-02/Stones/shape.awk`
   turns each character of the input into a number, one per line: the character's place in
