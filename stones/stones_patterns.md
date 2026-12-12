@@ -3,9 +3,9 @@
 Patterns for writing [stones](https://github.com/zphixon/stones) programs, for the interpreter at
 commit 5bbcf39. The facts below come from reading `src/lib.rs`, `src/vm.rs` and `src/field.rs`,
 and from small test programs run on a release build. `stones_lib.py` implements most patterns as
-Python helpers. `Day-01/Stones/gen.py` builds the Day 1 solution from those helpers,
-`Day-11/Stones/gen.py` builds the Day 11 solution, and `Day-12/Stones/gen.py` builds the Day 12
-solution. The last section lists separately the
+
+Python helpers. `Day-01/Stones/gen.py`, `Day-02/Stones/gen.py` and `Day-11/Stones/gen.py` build
+the Day 1, Day 2 and Day 11 solutions from those helpers. The last section lists separately the
 strategies that no stones program here has tested.
 
 Stack pictures list values bottom to top, so in `a b` the value `b` is on top.
@@ -54,6 +54,10 @@ Stack pictures list values bottom to top, so in `a b` the value `b` is on top.
   and nothing else.
 - **Number flags:** Day 11 has each branch leave 1 or 0 on the stack, and the loop's continue test
   is `1 ==` (2 commands), so no branch has to build a bool.
+- **Read-ahead loop:** Day 2 reads the first number before the loop and tests the number for the
+  entry condition, then reads the next number at the end of the body and runs the same test as
+  the continue test. An input with only the end marker skips the body, and the `orange up one`
+  after the loop is the command the false entry condition skips.
 
 ## Field lanes
 
@@ -84,6 +88,8 @@ so no stone can reach another stone's cell, whatever path the program took.
   and orange west to column 1 with two `<` comparisons plus a start and finish of an empty array.
   The leftover bools and array stay at the bottom of the stack and are never popped.
 - **Day 1 layout:** blue in column 0, orange 1, red 2, yellow 3 to 5, purple 6 to 10, green 11.
+- **Day 2 layout:** the same columns as Day 11 part 1: blue in column 0, orange 1, red 2,
+  yellow 3 to 4, purple 8 to 10, green 11. Each color runs one `-` and then one `/`.
 - **Paired horizontal moves:** a horizontal command is safe inside a loop when an empty column sits
   next to the lane and every branch undoes the move. Day 1 pairs each `-` with a `/` (`t / 1`
   or `w - 0` when the arithmetic needs only one of the two), so yellow steps one column east or
@@ -149,6 +155,8 @@ Costs are in commands.
 - **Zero drop:** a value known to be 0 goes away with a single `+` into the number below. Day 11
   drops the pair counter with a `+` after the counter reaches 0.
 - **True and false:** `0 dup ==` and `0 1 ==` (3 each).
+- **At least 0:** `dup 0 swap 1 + >` (7) leaves `c` and the bool `c + 1 > 0`, using only vertical
+  commands, since `<` and not are horizontal. Day 2 uses this test for the `-1` end marker.
 
 ## Data structures
 
@@ -173,7 +181,8 @@ Costs are in commands.
   number drop and three roll 2s.
 - **End marker:** for Day 1 the shell appends a `-1` line, and the program treats a negative number
   as the end of input. Day 11's numbers end with a 0 where the next instruction's sign would be,
-  and a sign is 1 or -1.
+  and a sign is 1 or -1. `Day-02/Stones/shape.awk` prints a `-1` after the last color, and colors
+  are 0 to 5.
 - **Growing ring:** Day 11 part 2 keeps a ring of pairs whose length changes. The stack holds
   D = 2 * pairs + 6, the roll depth that puts a value under the whole ring. The program hands D to
   `green up` and adds 4 to D when the ring gains two pairs.
@@ -215,10 +224,17 @@ Costs are in commands.
   `up`, so `Program.write` puts two spaces before every comment.
 - **Reference answers:** a random test that feeds the same input to the stones program and to a
   Python version catches arithmetic slips the trace check misses. Both Day 1 programs passed 29
+<<<<<<< HEAD
   random cases, including IDs 0 to 4 (a single packed word) and 999. The Day 12 program matched
   `Day-12/Python/solution_stones.py` with each of the 36 rooms as the start room after 2, 5 and 10
   levels. Both Day 11 programs matched
   `Day-11/Python/solution.py` on 1,500 random programs of 1 to 60 lines.
+=======
+  random cases, including IDs 0 to 4 (a single packed word) and 999. Both Day 11 programs matched
+  `Day-11/Python/solution.py` on 1,500 random programs of 1 to 60 lines. The Day 2 program
+  matched `Day-02/Python/solution_stones.py` on 400 random programs of 0 to 1,000 colors, some of
+  them split across lines.
+>>>>>>> 9a58b30 (add notes on day 2 and day 11 to stones patterns)
 - **Named values:** `Frame` in `stones_lib.py` keeps a name for each value near the top of the
   stack. Each `Frame` method returns commands and updates the names, so `gen.py` asks for a value
   by name and `Frame` works out the roll depth. `Day-11/Stones/gen.py` asserts that both branches
@@ -246,6 +262,7 @@ Costs are in commands.
 - **Input shaping:** stones reads one integer or bool per line, so `Day-11/Stones/shape.awk` turns
   each puzzle line into four numbers before stones reads the input. Signs and comparison
   directions become 1, -1 and 0, so the program multiplies where the puzzle text branches:
+<<<<<<< HEAD
   `acc = sign * acc + add if side * acc < limit` covers every instruction.
 - **Grid input:** `Day-12/Stones/shape.py` checks the Day 12 input with
   `Day-12/Python/solution_stones.py`, pads every grid with a ring of border cells, and prints the
@@ -255,12 +272,27 @@ Costs are in commands.
 - **Work per frame:** a Day 12 walk spends about 70 commands on a border cell's frame, and about
   170 commands plus about 40 per child frame on a frame with four table reads. The real input takes
   864 walks, 18.7 million commands and about 1.5 seconds.
+=======
+  `acc = sign * acc + add if side * acc < limit` covers every instruction. `Day-02/Stones/shape.awk`
+  turns each character of the input into a number, one per line: the character's place in
+  `roygbv`.
+- **Next multiple:** Day 2's robot moves from waypoint p to the next waypoint of color c, the
+  smallest number above p that is c more than a multiple of 6: `c + 6 * ((p + 6 - c) / 6)`. Adding
+  6 before the division keeps the dividend above 0, so the truncating division rounds down, and
+  the one `-` pairs with the one `/`. The robot starts on waypoint 0, so p is also the distance.
+>>>>>>> 9a58b30 (add notes on day 2 and day 11 to stones patterns)
 - **Work per pair:** Day 11 part 2 spends 100 to 115 commands on each pair, whatever the ring's
   length, and rolls a value under the whole ring twice per pair. A 167-line input with a ring of
   up to 172 pairs takes 1.8 million commands and 0.14 seconds.
 
 No stones program here has tested these strategies:
 
+<<<<<<< HEAD
+=======
+- **Grid input:** grid puzzles need converting outside stones (with `awk` or `tr`) into one
+  number per line: grid cells as 0 or 1, with sizes first so the program can build its structures
+  before the data arrives.
+>>>>>>> 9a58b30 (add notes on day 2 and day 11 to stones patterns)
 - **Several passes over the input:** store the input in a second circle and spin through it once
   per pass, at N spins of depth N per pass.
 - **Counting sort:** after counting, walk the labels in order and print each label as many times as
