@@ -278,11 +278,11 @@ kbd { font: 10.5px/1.4 var(--mono); color: var(--ink); border: 1px solid var(--h
   background-size: 23px 22px; background-repeat: repeat-y; }
 .printout::before { left: 0; border-right: 1px dashed var(--paper-strip); }
 .printout::after { right: 0; border-left: 1px dashed var(--paper-strip); }
-.printout .sheet { margin: 0 23px; padding: 11px 16px; height: 88px; overflow: hidden; font: 12.5px/22px var(--type); color: var(--paper-ink);
+.printout .sheet { margin: 0 23px; padding: 11px 16px; height: 132px; overflow: hidden; font: 12.5px/22px var(--type); color: var(--paper-ink);
   background-image: repeating-linear-gradient(180deg, rgba(111,169,203,.07) 0 22px, transparent 22px 44px); }
 .printout .sheet div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .printout .hd { color: var(--paper-soft); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
-.printout .out { font-size: 15px; letter-spacing: .08em; }
+.printout .sheet .out { margin: 22px 0; overflow: visible; font-size: 15px; letter-spacing: .08em; }
 .printout .blank { color: var(--paper-soft); }
 .rstamp { display: inline-block; margin-left: 2ch; padding: 1px 7px; border: 2px solid currentColor; border-radius: 3px; font: bold 11px/14px var(--type); letter-spacing: .12em; color: var(--blue-ink); transform: rotate(-3deg); }
 
