@@ -21,10 +21,15 @@
   const STRIDE = 9;             // lower strip: pixels per frame
   const WORK_ROWS = 10;         // stack panel: row slots for the values above the ring
 
-  const state = { tape: "part1", f: 0, pos: 0, dir: 0, speed: 200 };
+  const INPUTS = { example: { title: "Example", file: "Day-01/example" }, larger: { title: "Larger input", file: "Day-01/larger-input" } };
+  const VIEWS = ["problem", "example", "larger"];   // one per tab; the last two play a tape on that input
+  const MANY = 48;              // input panel: with more lines than this, the cells scroll
+
+  const state = { view: "example", tape: "part1", f: 0, pos: 0, dir: 0, speed: 200 };
   const loaded = {};
   let T = null;                 // the loaded tape and what was built for it
-  let raf = 0, lastTick = 0, hashTimer = 0;
+  const memo = {};              // per input: the part and frame its tab last showed
+  let raf = 0, lastTick = 0, hashTimer = 0, viewTicket = 0;
 
   function hex(c) { return [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)); }
   function mix(a, b, t) {
@@ -35,27 +40,31 @@
 
   // ---- loading a tape ----------------------------------------------------------------------
 
-  function load(id) {
-    if (!loaded[id]) {
+  // The tape of program id (part1, part2) on input inputId (example, larger), run once and kept.
+  function load(inputId, id) {
+    const key = inputId + ":" + id;
+    if (!loaded[key]) {
       const meta = S.DATA.tapes.find((t) => t.id === id);
       const program = S.compile(meta.lines.join("\n"));
       let lens = null;
       try { lens = S.day01Lens(program); } catch (e) { console.warn(e.message); }
-      const input = S.DATA.inputs.example.concat(["-1"]);
+      const lines = S.DATA.inputs[inputId].length, input = S.DATA.inputs[inputId].concat(["-1"]);
       const tape = new S.Tape(program, input, lens);
       const lineStart = new Uint8Array(tape.length + 2);   // 1 where the command that makes frame g starts a source line
       tape.marks.line.forEach((f) => { if (f < tape.length) lineStart[f + 1] = 1; });
       const final = S.day01Tally(input, input.length);
-      loaded[id] = { id, meta, program, lens, input, tape, lineStart, want: S.day01Expected(input, meta.part),
+      loaded[key] = { key, inputId, id, meta, program, lens, input, lines, tape, lineStart, want: S.day01Expected(input, meta.part),
         maxCount: Math.max(1, ...final), ids: final.reduce((n, c) => n + (c ? 1 : 0), 0), strip: null };
     }
-    T = loaded[id];
+    T = loaded[key];
     state.tape = id;
     buildListing();
     $("incells").innerHTML = T.input.map((line) => `<span>${esc(line)}</span>`).join("");
+    $("incells").classList.toggle("many", T.input.length > MANY);
+    $("incells").scrollTop = 0;
     $("jumps").innerHTML = T.lens ? T.lens.phases.map((name, k) => `<button data-phase="${k}"><kbd>${k + 1}</kbd>${name}</button>`).join("") : "";
     $("nz").style.minHeight = clamp(T.ids, 1, 12) * 21 - 4 + "px";
-    $("bay-sub").textContent = `Example, ${S.DATA.inputs.example.length} lines · ${T.meta.title}: ${T.meta.sub}`;
+    $("bay-sub").textContent = `${INPUTS[inputId].title}, ${fmt(T.lines)} lines · ${T.meta.title}: ${T.meta.sub}`;
     $("deck-sub").textContent = `${fmt(T.tape.length)} frames, one per command`;
     $("list-sub").textContent = `${T.meta.file} · ${fmt(T.program.ops.length)} commands`;
     $("vfd-total").textContent = "/ " + fmt(T.tape.length);
@@ -366,7 +375,7 @@
       return;
     }
     const lens = T.lens, { r, words } = ring, has = r.n > 0 || r.out;
-    const rc = lens.recount(vm), read = Math.min(vm.inPos, S.DATA.inputs.example.length);
+    const rc = lens.recount(vm), read = Math.min(vm.inPos, T.lines);
     if (!rc.words) {
       led.className = "led dark";
       note.textContent = vm.inPos ? "The ring is unpacked." : "No ring on the stack yet.";
@@ -441,14 +450,18 @@
   }
 
   function drawIO(vm) {
-    const cells = $("incells").children;
+    const box = $("incells"), cells = box.children;
     for (let k = 0; k < cells.length; k++) cells[k].className = k < vm.inPos ? (k === vm.inPos - 1 ? "read newest" : "read") : "";
+    if (cells.length > MANY) {     // keep the newest line read in view, one whole row below the top
+      const el = cells[Math.max(0, vm.inPos - 1)];
+      if (el.offsetTop < box.scrollTop || el.offsetTop + el.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = el.offsetTop - el.offsetHeight - 7;
+    }
     $("io-sub").textContent = `${vm.inPos} of ${T.input.length} lines read`;
     const out = vm.out.replace(/\n$/, ""), done = vm.out.endsWith("\n"), want = T.want;
     const good = done && want && out === String(want.product);
     $("sheet").innerHTML = '<div class="hd">Output</div>' +
       (vm.out ? `<div class="out">${esc(out)}${good ? '<span class="rstamp">Checked</span>' : ""}</div>` : '<div class="blank">nothing printed yet</div>') +
-      (done && want ? `<div class="blank">${good ? `${want.ids.join(" x ")}, same as Python/solution.py` : `Python/solution.py gives ${want.product}`}</div>` : "");
+      (done && want ? `<div class="blank">${good ? `${want.ids.join(" x ")}, same as solution.py` : `solution.py gives ${want.product}`}</div>` : "");
   }
 
   function drawListing(vm) {
@@ -482,6 +495,7 @@
   }
 
   function render() {
+    if (!T || state.view === "problem") return;
     const vm = T.tape.seek(state.f), ring = T.lens ? ringWords(vm) : null;
     drawDeck(vm); drawTape(); drawFilm();
     drawCommand(vm); drawField(vm); drawIO(vm);
@@ -531,9 +545,40 @@
   function setTape(id) {
     state.dir = 0; cancelAnimationFrame(raf);
     const part = T ? state.f / T.tape.length : 0;
-    load(id);
+    load(T.inputId, id);
     state.pos = state.f = Math.round(part * T.tape.length);
     show(state.f);
+  }
+
+  // A tab: the problem sheet, or the console on one input at the part and frame that tab last showed.
+  function setView(v) {
+    if (!VIEWS.includes(v)) v = "example";
+    state.dir = 0; cancelAnimationFrame(raf);
+    if (T && state.view !== "problem") memo[T.inputId] = { tape: T.id, f: state.f };
+    state.view = v;
+    const ticket = ++viewTicket;
+    VIEWS.forEach((k, i) => {
+      const tab = $("tab-" + k);
+      tab.setAttribute("aria-selected", String(k === v));
+      tab.tabIndex = k === v ? 0 : -1;
+      if (k === v) $("sheetNo").textContent = String(i + 1).padStart(2, "0");
+    });
+    $("bay-problem").hidden = v !== "problem";
+    $("bay").hidden = v === "problem";
+    hideTip();
+    if (v === "problem") { writeHash(); return; }
+    const m = memo[v] || { tape: state.tape, f: 0 };
+    const enter = () => {
+      if (ticket !== viewTicket) return;
+      if (!T || T.key !== v + ":" + m.tape) load(v, m.tape);
+      state.pos = state.f = clamp(m.f, 0, T.tape.length);
+      show(state.f);
+    };
+    if (loaded[v + ":" + m.tape] || !T) { enter(); return; }
+    // A first run of a long tape takes a moment; let the deck say so before it starts.
+    $("vfd-mode").textContent = "LOADING";
+    $("bay-sub").textContent = `${INPUTS[v].title}, ${fmt(S.DATA.inputs[v].length)} lines · running ${S.DATA.tapes.find((t) => t.id === m.tape).title}`;
+    requestAnimationFrame(() => setTimeout(enter, 0));
   }
 
   const ACTIONS = {
@@ -549,11 +594,12 @@
   };
 
   function writeHash() {
-    const h = `#tape=${state.tape}&f=${state.f}&speed=${state.speed}`;
+    const h = state.view === "problem" ? "#view=problem" : `#view=${state.view}&tape=${state.tape}&f=${state.f}&speed=${state.speed}`;
     if (location.hash !== h) history.replaceState(null, "", h);
   }
   function readHash() {
     const q = new URLSearchParams(location.hash.slice(1));
+    if (VIEWS.includes(q.get("view"))) state.view = q.get("view");
     if (S.DATA.tapes.some((t) => t.id === q.get("tape"))) state.tape = q.get("tape");
     if (SPEEDS.includes(+q.get("speed"))) state.speed = +q.get("speed");
     return /^\d+$/.test(q.get("f") || "") ? +q.get("f") : 0;
@@ -615,6 +661,7 @@
     $("transport").addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (b) ACTIONS[b.dataset.act](); });
     $("speeds").addEventListener("click", (e) => { const b = e.target.closest("[data-speed]"); if (b) setSpeed(+b.dataset.speed); });
     $("jumps").addEventListener("click", (e) => { const b = e.target.closest("[data-phase]"); if (b) jumpTo(+b.dataset.phase); });
+    document.querySelector(".tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-view]"); if (b && b.dataset.view !== state.view) setView(b.dataset.view); });
     $("cassettes").addEventListener("click", (e) => { const b = e.target.closest("[data-tape]"); if (b && b.dataset.tape !== state.tape) setTape(b.dataset.tape); });
     $("listing").addEventListener("click", (e) => {
       const el = e.target.closest(".cmd[data-op]");
@@ -629,7 +676,7 @@
     });
 
     window.addEventListener("keydown", (e) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || state.view === "problem" || !T) return;
       const k = e.key;
       const act = { " ": state.dir ? "pause" : "play", k: "pause", K: "pause", j: "rev", J: "rev", l: "play", L: "play",
         ",": "op-back", ".": "op-fwd", ArrowLeft: "line-back", ArrowRight: "line-fwd", Home: "start", End: "end" }[k];
@@ -652,11 +699,13 @@
 
   buildStatic();
   const f0 = readHash();
-  load(state.tape);
-  state.pos = state.f = clamp(f0, 0, T.tape.length);
-  setSpeed(state.speed);
+  if (state.view !== "problem") {
+    load(state.view, state.tape);
+    state.pos = state.f = clamp(f0, 0, T.tape.length);
+  }
   wire();
-  render();
+  setView(state.view);
+  setSpeed(state.speed);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { Object.values(loaded).forEach((t) => { t.strip = null; }); render(); });
   // For the browser console: StonesConsole.tape.seek(f) is the machine at frame f.
   window.StonesConsole = { state, go, get tape() { return T.tape; }, get lens() { return T.lens; } };

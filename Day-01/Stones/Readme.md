@@ -55,9 +55,15 @@ stone ever ran into another stone:
 
 ## Glass-box viewer
 
-[`html/day1/index.html`](../../html/day1/index.html) at the repo root replays either program on the
-example, one frame per executed command: 180,383 frames for part 1 and 186,452 for part 2. Open the
-file in a browser. The page needs no server and no build.
+[`html/day1/index.html`](../../html/day1/index.html) at the repo root has three tabs. The problem
+tab summarizes both parts of the puzzle. The example input tab replays either program
+on `../example`, one frame per executed command: 180,383 frames for part 1 and 186,452 for part 2.
+The larger input tab replays either program on `../larger-input`, 260 lines with 100 distinct IDs in
+100 of the 200 ring words: 896,945 frames for part 1 and 903,898 for part 2. Open the file in a
+browser. The page needs no server and no build.
+
+From `html/day1/`, `node tool.js larger --ids N --write` rewrites `Day-01/larger-input` with N
+distinct IDs, and `node tool.js embed --write` then copies the new list into `data.js`.
 
 - **Deck:** play or reverse at 2 to 200,000 commands per second, step by command or by source
   line, jump to a program section, or drag either strip.

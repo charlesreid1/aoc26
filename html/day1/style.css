@@ -94,6 +94,7 @@ kbd { font: 10.5px/1.4 var(--mono); color: var(--ink); border: 1px solid var(--h
 .titleblock div:nth-last-child(-n+2) { border-bottom: 0; }
 .titleblock span { font-size: 9.5px; letter-spacing: .18em; color: var(--faint); }
 .titleblock b { font-weight: 400; font-size: 13px; color: var(--ink); letter-spacing: .06em; }
+.titleblock b span { font-size: inherit; letter-spacing: inherit; color: inherit; }
 .titleblock a { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--dim); }
 .titleblock a:hover { border-bottom-color: var(--ink); }
 .titleblock a:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
@@ -106,6 +107,36 @@ kbd { font: 10.5px/1.4 var(--mono); color: var(--ink); border: 1px solid var(--h
   .seal { display: none; }
 }
 .brief { margin: 0; color: var(--dim); max-width: 96ch; font-size: 15px; }
+
+/* ---------- sheet tabs ---------- */
+.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)); gap: 8px; }
+@media (max-width: 680px) { .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tab .kl { letter-spacing: .07em; } }
+.tab { appearance: none; font: inherit; color: var(--dim); cursor: pointer; text-align: left;
+  display: grid; grid-template-columns: auto 1fr; gap: 5px 8px; align-items: center;
+  padding: 9px 10px 8px; border-radius: 3px; border: 1px solid var(--hair-2);
+  background: linear-gradient(180deg, var(--enamel-3), var(--enamel));
+  box-shadow: 0 3px 0 #020302, inset 0 1px 0 rgba(255,255,255,.06);
+  transition: transform .08s, box-shadow .08s, color .15s; }
+.tab .lamp { width: 8px; height: 8px; border-radius: 50%; background: #1d2421; box-shadow: inset 0 0 2px #000; }
+.tab .kn { font: 12px var(--mono); color: var(--dim); justify-self: end; }
+.tab .kl { grid-column: 1 / -1; font: 600 10.5px/1.2 var(--ui); letter-spacing: .15em; text-transform: uppercase; white-space: nowrap; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--ink); transform: translateY(2px); box-shadow: 0 1px 0 #020302, inset 0 2px 6px rgba(0,0,0,.55); background: linear-gradient(180deg, var(--enamel), var(--enamel-2)); }
+.tab[aria-selected="true"] .lamp { background: radial-gradient(circle at 38% 32%, #ffd6f0, var(--rose) 60%, #8a1f63); box-shadow: 0 0 7px 1px rgba(255,82,192,.6); }
+.tab:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+
+/* ---------- problem statement: the summary on a slate ---------- */
+.summary { max-width: 760px; }
+.slate { padding: 20px 24px 22px; border-radius: 3px; background: #2A3136; box-shadow: inset 0 0 0 1px rgba(0,0,0,.55); font: 15px/1.6 var(--ui); color: var(--ink); }
+.slate h3 { margin: 20px 0 6px; font: 600 11px/1.35 var(--ui); letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+.slate h3:first-child { margin-top: 0; }
+.slate p { margin: 0 0 10px; }
+.slate p b { font: 400 15px var(--mono); }
+.slate .aside { margin: 18px 0 0; font-size: 13.5px; color: var(--dim); }
+.tally { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, max-content)); gap: 4px 28px; font: 14px/1.5 var(--mono); }
+.tally li { display: flex; gap: 10px; }
+.tally b { font-weight: 400; color: var(--ink); }
+.tally span { color: var(--dim); }
 
 /* ---------- LEDs ---------- */
 .led { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none;
@@ -268,6 +299,7 @@ kbd { font: 10.5px/1.4 var(--mono); color: var(--ink); border: 1px solid var(--h
 .incells { display: flex; flex-wrap: wrap; gap: 4px; }
 .incells span { min-width: 30px; padding: 4px 5px; text-align: center; font: 12.5px/1.2 var(--mono); border-radius: 2px; color: var(--dim); background: #0b100e; box-shadow: inset 0 0 0 1px var(--hair-2); font-variant-numeric: tabular-nums; }
 .incells .read { color: #06101c; background: var(--blue); box-shadow: none; }
+.incells.many { max-height: 110px; padding: 3px; margin: -3px; overflow-y: auto; position: relative; scrollbar-width: thin; scrollbar-color: var(--hair-2) transparent; }
 .incells .newest { box-shadow: 0 0 0 2px var(--enamel-2), 0 0 0 3px var(--blue), 0 0 12px rgba(76,158,245,.6); }
 .printout { position: relative; margin-top: 12px; background: var(--form);
   border-top: 1px dashed var(--paper-dark); border-bottom: 1px dashed var(--paper-dark);

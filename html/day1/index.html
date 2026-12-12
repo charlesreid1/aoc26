@@ -22,16 +22,49 @@
     <span class="led idle" id="masterLed" title="Deck lamp"></span>
   </div>
   <div class="titleblock" aria-label="Title block">
-    <div><span>SHEET</span><b>01 OF 01</b></div>
+    <div><span>SHEET</span><b><span id="sheetNo">02</span> OF 03</b></div>
     <div><span>TAPE SIDE</span><b>B</b></div>
     <div><span>DRAWN</span><b>2026-12-10</b></div>
     <div><span>REPO</span><b><a href="https://github.com/charlesreid1/aoc26" target="_blank" rel="noopener">aoc26</a></b></div>
   </div>
 </header>
 
-<p class="brief">A stones program is a list of moves for six colored stones on a 12 x 6 grid. Each move is one stack command. Play the Day 1 solution on the 21-line example forward or backward, one command per frame.</p>
+<p class="brief">A stones program is a list of moves for six colored stones on a 12 x 6 grid. Each move is one stack command. Play the Day 1 solution on the example or on a larger input list, forward or backward, one command per frame.</p>
 
-<section class="bay" id="bay">
+<nav class="tabs" role="tablist" aria-label="Sheets">
+  <button class="tab" role="tab" id="tab-problem" data-view="problem" aria-controls="bay-problem"><i class="lamp"></i><span class="kn">1</span><span class="kl">Problem</span></button>
+  <button class="tab" role="tab" id="tab-example" data-view="example" aria-controls="bay"><i class="lamp"></i><span class="kn">2</span><span class="kl">Example input</span></button>
+  <button class="tab" role="tab" id="tab-larger" data-view="larger" aria-controls="bay"><i class="lamp"></i><span class="kn">3</span><span class="kl">Larger input</span></button>
+</nav>
+
+<section class="bay" id="bay-problem" role="tabpanel" aria-labelledby="tab-problem" hidden>
+  <div class="bay-head"><h2 class="bay-title">Problem Statement</h2></div>
+  <div class="bay-body">
+    <div class="mod summary">
+      <div class="lab"><span>Summary</span></div>
+      <div class="slate">
+        <h3>Part 1</h3>
+        <p>Given this list of identification numbers (positive integers), count how many times each number appears. Find the three numbers that appear most often and multiply those three numbers together.</p>
+        <h3>Part 2</h3>
+        <p>Using the same counts, find the three numbers that appear least often, among the numbers that appear at least once, and multiply those three numbers together.</p>
+        <h3>Example</h3>
+        <p>The 21-line example has six distinct numbers:</p>
+        <ul class="tally">
+          <li><b>57</b><span>6 times</span></li>
+          <li><b>43</b><span>5 times</span></li>
+          <li><b>76</b><span>4 times</span></li>
+          <li><b>78</b><span>3 times</span></li>
+          <li><b>45</b><span>2 times</span></li>
+          <li><b>55</b><span>1 time</span></li>
+        </ul>
+        <p>Part 1 multiplies the top three: 57 x 43 x 76 = <b>186276</b>.<br>Part 2 multiplies the bottom three: 55 x 45 x 78 = <b>193050</b>.</p>
+        <p class="aside">The puzzle leaves a tie for third place undefined. Neither the example nor the larger input list has a tie for third place in either part.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bay" id="bay" role="tabpanel">
   <div class="bay-head"><span class="bay-no">DAY 01</span><h2 class="bay-title">Glass box</h2><span class="bay-sub" id="bay-sub"></span></div>
   <div class="bay-body">
 
