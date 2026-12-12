@@ -1,78 +1,84 @@
-from pathlib import Path
-
 ITEM = 2026  # item number of the official North Pole hard copy of pi
 
-def parse(filename):
-    # Each line is "acc = acc + X" or "acc = X - acc", optionally followed by "if acc < Y" or "if acc > Y".
-    program = []
-    with open(Path(__file__).resolve().parent.parent / filename) as f:
+def shape(filename):
+    # Turns each line into four numbers (sign, add, side, limit) that mean
+    # "acc = sign * acc + add if side * acc < limit". A single 0 ends the list.
+    numbers = []
+    with open('../' + filename) as f:
         for line in f:
             words = line.split()
             if not words:
                 continue
             assert len(words) in (5, 9) and words[:2] == ['acc', '='], f"bad line: {line!r}"
             if words[2] == 'acc':
-                sign, constant = 1, int(words[4])   # acc = acc + X
+                numbers += [1, int(words[4])]    # acc = acc + X
             else:
-                sign, constant = -1, int(words[2])  # acc = X - acc
-            if len(words) == 9:
-                test, threshold = words[7], int(words[8])
+                numbers += [-1, int(words[2])]   # acc = X - acc
+            if len(words) == 5:
+                numbers += [0, 1]                # no condition: 0 < 1 always holds
+            elif words[7] == '<':
+                numbers += [1, int(words[8])]    # if acc < Y
             else:
-                test, threshold = '', 0             # no condition: always runs
-            program.append((sign, constant, test, threshold))
-    return program
-
-def run(program, acc):
-    for sign, constant, test, threshold in program:
-        if test == '' or (test == '<' and acc < threshold) or (test == '>' and acc > threshold):
-            acc = sign * acc + constant
-    return acc
-
-INF = float('inf')
-
-def merge(intervals):
-    # Sum overlapping (lo, hi, n) intervals into sorted disjoint intervals, dropping zero counts.
-    deltas = {}
-    for lo, hi, n in intervals:
-        deltas[lo] = deltas.get(lo, 0) + n
-        deltas[hi + 1] = deltas.get(hi + 1, 0) - n
-    merged, total = [], 0
-    points = sorted(deltas)
-    for start, end in zip(points, points[1:]):
-        total += deltas[start]
-        if not total:
-            continue
-        if merged and merged[-1][2] == total and merged[-1][1] == start - 1:
-            merged[-1] = (merged[-1][0], end - 1, total)
-        else:
-            merged.append((start, end - 1, total))
-    return merged
-
-def count_inputs(program, target):
-    # counts holds (lo, hi, n): every acc value in lo..hi is reached from exactly n starting values.
-    counts = [(-INF, INF, 1)]
-    for sign, constant, test, threshold in program:
-        pieces = []
-        for lo, hi, n in counts:
-            if test == '<':
-                runs, skips = (lo, min(hi, threshold - 1)), (max(lo, threshold), hi)
-            elif test == '>':
-                runs, skips = (max(lo, threshold + 1), hi), (lo, min(hi, threshold))
-            else:
-                runs, skips = (lo, hi), (1, 0)
-            if runs[0] <= runs[1]:
-                a, b = sign * runs[0] + constant, sign * runs[1] + constant
-                pieces.append((min(a, b), max(a, b), n))
-            if skips[0] <= skips[1]:
-                pieces.append((skips[0], skips[1], n))
-        counts = merge(pieces)
-    return next((n for lo, hi, n in counts if lo <= target <= hi), 0)
+                assert words[7] == '>', f"bad line: {line!r}"
+                numbers += [-1, -int(words[8])]  # if acc > Y, as -acc < -Y
+    numbers.append(0)
+    return numbers
 
 def part1(filename):
-    return run(parse(filename), ITEM)
+    read = iter(shape(filename))
+    acc = ITEM
+    sign = next(read)
+    while sign != 0:
+        add = next(read)
+        side = next(read)
+        limit = next(read)
+        if side * acc < limit:
+            acc = sign * acc + add
+        sign = next(read)
+    return acc
+
+def turn(ring, size, sign, add, side, limit):
+    # Applies one instruction to every step in the ring: each pair p, d comes off the top and goes
+    # back on the bottom. Returns how many starting values reach the acc just left of the cut.
+    shift = add + (1 - sign) // 2  # a mirrored step lands one place higher
+    balance = 0                    # d of the steps that move, minus d of the steps that stay
+    k = size
+    while k > 0:
+        p = ring.pop(0)
+        d = ring.pop(0)
+        if side * p < limit:
+            balance += d
+            p = sign * p + shift
+            d = sign * d
+        else:
+            balance -= d
+        ring.append(p)
+        ring.append(d)
+        k -= 1
+    return 1 + side * balance // 2
 
 def part2(filename):
-    return count_inputs(parse(filename), ITEM)
+    # A step p, d in the ring says that d more starting values reach acc = p than reach acc = p - 1.
+    # The far left and the far right always hold 2 starting values per acc between them, so
+    # the count at acc is 1 + (sum of d for p <= acc, minus sum of d for p > acc) / 2.
+    read = iter(shape(filename))
+    ring = []
+    size = 0  # steps in the ring
+    sign = next(read)
+    while sign != 0:
+        add = next(read)
+        side = next(read)
+        limit = next(read)
+        count = turn(ring, size, sign, add, side, limit)
+        if side != 0:
+            cut = side * limit + (1 - side) // 2  # lowest acc right of the cut
+            ring.append(cut)                      # edge of the values that stay
+            ring.append(side * count)
+            ring.append(sign * cut + add + (1 - sign) // 2)  # edge of the values that move
+            ring.append(-sign * side * count)
+            size += 2
+        sign = next(read)
+    return turn(ring, size, 1, 0, 1, ITEM + 1)
 
 if __name__ == "__main__":
     assert part1('example') == 3545
