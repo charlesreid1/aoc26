@@ -3,10 +3,9 @@
 Patterns for writing [stones](https://github.com/zphixon/stones) programs, for the interpreter at
 commit 5bbcf39. The facts below come from reading `src/lib.rs`, `src/vm.rs` and `src/field.rs`,
 and from small test programs run on a release build. `stones_lib.py` implements most patterns as
-
-Python helpers. `Day-01/Stones/gen.py`, `Day-02/Stones/gen.py` and `Day-11/Stones/gen.py` build
-the Day 1, Day 2 and Day 11 solutions from those helpers. The last section lists separately the
-strategies that no stones program here has tested.
+Python helpers. `Day-01/Stones/gen.py`, `Day-02/Stones/gen.py`, `Day-11/Stones/gen.py` and
+`Day-12/Stones/gen.py` build the Day 1, Day 2, Day 11 and Day 12 solutions from those helpers. The
+last section lists separately the strategies that no stones program here has tested.
 
 Stack pictures list values bottom to top, so in `a b` the value `b` is on top.
 
@@ -224,17 +223,11 @@ Costs are in commands.
   `up`, so `Program.write` puts two spaces before every comment.
 - **Reference answers:** a random test that feeds the same input to the stones program and to a
   Python version catches arithmetic slips the trace check misses. Both Day 1 programs passed 29
-<<<<<<< HEAD
-  random cases, including IDs 0 to 4 (a single packed word) and 999. The Day 12 program matched
-  `Day-12/Python/solution_stones.py` with each of the 36 rooms as the start room after 2, 5 and 10
-  levels. Both Day 11 programs matched
-  `Day-11/Python/solution.py` on 1,500 random programs of 1 to 60 lines.
-=======
   random cases, including IDs 0 to 4 (a single packed word) and 999. Both Day 11 programs matched
   `Day-11/Python/solution.py` on 1,500 random programs of 1 to 60 lines. The Day 2 program
   matched `Day-02/Python/solution_stones.py` on 400 random programs of 0 to 1,000 colors, some of
-  them split across lines.
->>>>>>> 9a58b30 (add notes on day 2 and day 11 to stones patterns)
+  them split across lines. The Day 12 program matched `Day-12/Python/solution_stones.py` with each
+  of the 36 rooms as the start room after 2, 5 and 10 levels.
 - **Named values:** `Frame` in `stones_lib.py` keeps a name for each value near the top of the
   stack. Each `Frame` method returns commands and updates the names, so `gen.py` asks for a value
   by name and `Frame` works out the roll depth. `Day-11/Stones/gen.py` asserts that both branches
@@ -262,37 +255,27 @@ Costs are in commands.
 - **Input shaping:** stones reads one integer or bool per line, so `Day-11/Stones/shape.awk` turns
   each puzzle line into four numbers before stones reads the input. Signs and comparison
   directions become 1, -1 and 0, so the program multiplies where the puzzle text branches:
-<<<<<<< HEAD
-  `acc = sign * acc + add if side * acc < limit` covers every instruction.
+  `acc = sign * acc + add if side * acc < limit` covers every instruction. `Day-02/Stones/shape.awk`
+  turns each character of the input into a number, one per line: the character's place in
+  `roygbv`.
 - **Grid input:** `Day-12/Stones/shape.py` checks the Day 12 input with
   `Day-12/Python/solution_stones.py`, pads every grid with a ring of border cells, and prints the
   counts first, so the program reads exactly that many numbers and needs no end marker.
+- **Next multiple:** Day 2's robot moves from waypoint p to the next waypoint of color c, the
+  smallest number above p that is c more than a multiple of 6: `c + 6 * ((p + 6 - c) / 6)`. Adding
+  6 before the division keeps the dividend above 0, so the truncating division rounds down, and
+  the one `-` pairs with the one `/`. The robot starts on waypoint 0, so p is also the distance.
 - **Unrolled levels:** `Day-12/Stones/gen.py` writes its 10 levels one after another, which saves
   purple a column of drift and lets each level use its own constants. The program is 5,746 lines.
 - **Work per frame:** a Day 12 walk spends about 70 commands on a border cell's frame, and about
   170 commands plus about 40 per child frame on a frame with four table reads. The real input takes
   864 walks, 22.6 million commands and about 1.5 seconds.
-=======
-  `acc = sign * acc + add if side * acc < limit` covers every instruction. `Day-02/Stones/shape.awk`
-  turns each character of the input into a number, one per line: the character's place in
-  `roygbv`.
-- **Next multiple:** Day 2's robot moves from waypoint p to the next waypoint of color c, the
-  smallest number above p that is c more than a multiple of 6: `c + 6 * ((p + 6 - c) / 6)`. Adding
-  6 before the division keeps the dividend above 0, so the truncating division rounds down, and
-  the one `-` pairs with the one `/`. The robot starts on waypoint 0, so p is also the distance.
->>>>>>> 9a58b30 (add notes on day 2 and day 11 to stones patterns)
 - **Work per pair:** Day 11 part 2 spends 100 to 115 commands on each pair, whatever the ring's
   length, and rolls a value under the whole ring twice per pair. A 167-line input with a ring of
   up to 172 pairs takes 1.8 million commands and 0.14 seconds.
 
 No stones program here has tested these strategies:
 
-<<<<<<< HEAD
-=======
-- **Grid input:** grid puzzles need converting outside stones (with `awk` or `tr`) into one
-  number per line: grid cells as 0 or 1, with sizes first so the program can build its structures
-  before the data arrives.
->>>>>>> 9a58b30 (add notes on day 2 and day 11 to stones patterns)
 - **Several passes over the input:** store the input in a second circle and spin through it once
   per pass, at N spins of depth N per pass.
 - **Counting sort:** after counting, walk the labels in order and print each label as many times as
