@@ -92,3 +92,96 @@ stone ever ran into another stone:
 ```
 python3 shape.py input | stones -o solution.stn | grep -c -E 'pushed|blocked'
 ```
+
+## Glass-box viewer
+
+[`html/day12/index.html`](../../html/day12/index.html) at the repo root has two tabs. The problem
+tab summarizes the puzzle and says why the program cannot run on the example. The small input tab
+replays `solution_comments.stn` on `../small-input`, one frame per executed command: 860,589
+frames. Open the file in a browser. The page needs no server and no build.
+
+`../small-input` is a schematic of three 19 by 19 rooms that suits the walk. Room `T` joins its
+left and right doorways, room `4` joins all four doorways, and room `0` joins no doorways. The
+program prints 1046482837985864 for the small input:
+
+```
+python3 shape.py small-input | stones solution.stn
+```
+
+From `html/day12/`, `node tool.js schematic --write` rewrites `Day-12/small-input` from the room
+drawings in `tool.js`, and `node tool.js embed --write` then copies the schematic into `data.js`.
+
+- **Deck:** play or reverse at 2 to 2,000,000 commands per second, step by command, by source line
+  or by walk, jump to the input, to a level or to the print, or drag either strip.
+- **Panels:** the command and the stone that ran it, the six stones on the field, the numbers
+  read, the level list, the output, the room grid, the walk, the doorway table, the stack, the
+  loops and branches around the command, and the program listing.
+- **Level list:** one row per level, with the steps from the left doorway of room `T` to its right
+  doorway once the level is done.
+- **Room grid:** the 21 by 21 padded grid the program works on. While the program reads, the grid
+  fills cell by cell. In level 0 the grid is the mundane grid of the room in progress, and in
+  levels 1 to 9 the grid is that room's diagram. During a walk the grid marks the cell of each
+  frame a pass took, of each frame that waits and of the frame in hand, the route from the first
+  doorway, and the border cell where the walk ends.
+- **Doorway table:** the six pairs of sides of the room in progress, with the steps in the table
+  of the level before and the walk results of the level in progress.
+- **Stack:** the values the program works on, then one bar for the walk's frames, the room loop's
+  counters and walk results, `ROOMS` and `T16`, one bar for the tables of the levels done, and the
+  two values the stone setup leaves.
+- **Colors:** each stone has one color, used for its commands and for every stack value the stone
+  computed. Rose is the deck and the playhead. Aqua is the reading of the program: sections, value
+  names and the walk on the room grid.
+- **Keys:** `Space` play or pause; `J` `K` `L` reverse, pause, play; `,` `.` one command; `Left`
+  `Right` one source line; `[` `]` one walk; `0` to `9` jump to a level; `-` `=` speed.
+- **Link:** the address bar keeps the tab, frame and speed, so a link reopens the frame.
+
+`html/day12/stones.js` is a JavaScript port of the interpreter, and `html/day12/tape.js` runs a
+program once and keeps a full snapshot of the machine every 256 frames, so the deck plays backward
+as fast as forward. `tape.js` matches the file of the same name in `html/day1/`. `stones.js`
+differs from `html/day1/stones.js` in two places: an append writes into the array in progress in
+place, so the 21,176 appends that build `INFO` cost one write each, and a line of panel text shows
+an array longer than 8 values as its first 4 values and its length.
+
+`html/day12/lens.js` reads the Day 12 stack: what each value is called, which part of the stack
+holds the frames of a walk, and what each walk took and found. Each rule in `lens.js` hangs on a
+comment that `gen.py` writes on a program line, and `lens.js` stops with an error naming the
+comment when that comment is missing. `lens.js` also checks a schematic and turns the schematic
+into numbers the way `shape.py` checks and turns a schematic, and computes every table by the rule
+in `Day-12/Python/solution_stones.py`. In the browser console, `StonesConsole.tape.seek(f)`
+returns the machine at frame `f`.
+
+`html/day12/data.js` embeds `solution_comments.stn` and `Day-12/small-input`, so the page works
+from a `file://` address. After `python3 gen.py` changes the program, rewrite `data.js`:
+
+```
+cd ../../html/day12
+node tool.js embed --write
+```
+
+In `html/day12`, `node tool.js check` tests the port without the Rust build. The check needs
+`python3` for `shape.py` and `solution_stones.py`. The check passes when:
+
+- `data.js` is current, and `Day-12/small-input` equals the schematic that the room drawings give.
+- The collision rules give the results that the tests in the interpreter's `src/field.rs` expect.
+- `lens.js` and `shape.py` print the same numbers, and the table rule in `lens.js` gives the
+  answer that `solution_stones.py` gives, for the small input and for `../input` when that file
+  exists.
+- The program prints the answer of that rule, and every table, every walk result and the distance
+  of every walk frame equal that rule.
+- The frames in each walk's record equal the frames on the stack after every program line.
+- A backward seek equals a straight run.
+
+With the interpreter built, `--stones` also compares every frame with the Rust interpreter
+(commands and field), and `--deep` adds the whole stack for the 198,566 frames before `INFO`
+reaches the stack:
+
+```
+node tool.js check --stones /path/to/stones/target/release/stones --deep
+```
+
+After `INFO` reaches the stack, the interpreter's `-s` flag prints all 21,176 values of `INFO`
+after every command, so `--deep` stops comparing stacks at that frame.
+
+The page's look follows `prototype3` of the control-panel-aesthetics repo. `html/day12/fonts.css`
+embeds Michroma, Chakra Petch and Share Tech Mono under the SIL Open Font License;
+`html/day12/LICENSE-FONTS.txt` has the license text.
