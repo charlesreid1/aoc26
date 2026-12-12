@@ -69,3 +69,13 @@ To check a run for stone collisions, count the push and block messages:
 ```
 
 A count of 0 means no stone ever ran into another stone.
+
+## Acknowledgments
+
+- **Stones language:** the [Stones page on the Esolang wiki](https://esolangs.org/wiki/Stones), the
+  wiki for esoteric programming languages, credits the language to User:Zackh, who created it in
+  late 2016 to early 2017.
+- **Stones interpreter:** [zphixon/stones](https://github.com/zphixon/stones) on GitHub is the Rust
+  interpreter this repo builds and runs, by Zack (GitHub user zphixon), under the MIT license. The
+  Specification section of its README is the
+  [language specification](https://github.com/zphixon/stones#specification).
