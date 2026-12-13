@@ -63,6 +63,13 @@ number from 0 to 5 and ends the numbers with a `-1`, the end marker for Day 2's 
 awk -f shape.awk ../input | stones solution.stn
 ```
 
+Day 3's input is a list of maps, so `Day-03/Stones/shape.py` turns the maps into numbers with the
+counts first, and the Day 3 program reads exactly that many numbers:
+
+```
+python3 shape.py ../input | stones solution.stn
+```
+
 ...
 
 Day 11's input is text, so `Day-11/Stones/shape.awk` turns each line into numbers and ends the
