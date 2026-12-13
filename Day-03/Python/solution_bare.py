@@ -25,10 +25,8 @@ def solve(stream):
     for _ in range(maps):
         h, w = stream[pos], stream[pos + 1]
         pos += 2
-        g = [0] * (h * w)
-        for k in range(h * w):
-            g[k] = stream[pos]
-            pos += 1
+        g = stream[pos:pos + h * w]
+        pos += h * w
         for r in range(h):
             for c in range(w):
                 a = r * w + c
@@ -37,8 +35,13 @@ def solve(stream):
                     top = h - 1 - r
                     if w - 1 - c < top:
                         top = w - 1 - c
-                    for d in range(1, top + 1):
-                        total += g[a + d] * g[a + d * w] * g[a + d * w + d]
+                    # Entry d - 1 of each slice is a corner of the square of side d.
+                    tr = g[a + 1:a + top + 1]
+                    bl = g[a + w:a + top * w + 1:w]
+                    br = g[a + w + 1:a + top * (w + 1) + 1:w + 1]
+                    for x, y, z in zip(tr, bl, br):
+                        if x and y and z:
+                            total += 1
     return total
 
 
