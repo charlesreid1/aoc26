@@ -8,8 +8,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "stones"))
-from stones_lib import (ADD, APPEND, DIV, FINISH, GT, IN, KEYWORDS, LT, MUL, NOOP, NTH, P, PRINT, PRINTC, START,
-                        SUB, TRUE, Frame, Program)
+from stones_lib import (ADD, APPEND, DIV, DROP_BOOL, DUP, EQ, FINISH, GT, IN, KEYWORDS, LT, MUL, NOOP, NTH, P,
+                        PRINT, PRINTC, START, SUB, SWAP, TRUE, Frame, Program, const, roll)
+from stones_lib import commands as stones_commands
 
 NOT = "green right"
 TWO = [P[1], P[1], ADD]
@@ -72,9 +73,9 @@ def one_minus(f, name):
     return f.push("_1", [P[1]]) + f.op(SUB, name) + div_one(f)
 
 
-def nth(f, name):
-    """The index on top becomes the element of A; A stays under the element."""
-    assert f.names[-2] == "A", f.names
+def nth(f, name, array="A"):
+    """The index on top becomes the element of the array; the array stays under the element."""
+    assert f.names[-2] == array, f.names
     f.names[-1] = name
     return [NTH]
 
@@ -111,10 +112,8 @@ def below_zero(f, name, test):
     return f.dup() + f.push("_0", [P[0]]) + f.swap() + f.op(LT, name)
 
 
-def build():
-    prog = Day3Program()
-    emit = prog.emit
-
+def blocks(prog, f):
+    """branch and loop for prog, each checking the names in f at the end of the block."""
     def branch(note, then, otherwise):
         """An if on the bool the caller already popped from f; both branches end with the same names."""
         start, ends = list(f.names), []
@@ -138,16 +137,26 @@ def build():
             f.pop()
             assert f.names == start, f"the body of '{note}' ends with {f.names}, started with {start}"
         prog.loop(note, go, [], nudge)
+    return branch, loop
 
-    emit("", "Day 3 in stones. The numbers come from shape.py:")
-    emit("", "python3 shape.py ../input | stones solution.stn")
-    emit("", "")
+
+def setup(emit):
     emit([P[0], NOT, NOT, NOT], "stone G to column 11; junk bool")
     emit(["red left one"], "stone R to column 1; junk 2")
     emit([P[0], SUB], "stone Y to column 3; junk number")
     emit([START, FINISH], "stone O to column 5; junk array")
 
+
+def build():
+    prog = Day3Program()
+    emit = prog.emit
     f = Frame([])
+    branch, loop = blocks(prog, f)
+
+    emit("", "Day 3 in stones. The numbers come from shape.py:")
+    emit("", "python3 shape.py ../input | stones solution.stn")
+    emit("", "")
+    setup(emit)
     emit(f.push("T", [P[0]]), "T = 0, the squares counted so far")
     emit(f.push("M", [IN]) + f.push("_0", [P[0]]) + f.op(SUB, "M") + div_one(f), "read the map count; M = -maps")
     emit(f.dup(), "m = M, the map counter for the copy")
@@ -263,5 +272,204 @@ def build():
     return prog
 
 
+# G holds 5 values per cell, w * w ground cells above the map first: the slot of the nearest tree west
+# of the cell in its row (0 for none), f, the cell (1 for a tree), the slot of the previous tree in
+# reading order (0 for none), and lim. A cell's slot is the index of its first value.
+SLOT = 5
+
+# The values of the pair loop, bottom to top, under G.
+PAIRS = ["lim", "cs", "B", "P", "Q"]
+
+
+def build2(order=PAIRS, opts=(0, 0, 0, 0), costs=None):
+    prog = Day3Program()
+    emit = prog.emit
+    f = Frame([])
+    branch, loop = blocks(prog, f)
+
+    def plus(k, name):
+        return f.push("_k", list(const(k))) + f.op(ADD, name)
+
+    def times(k, name):
+        return f.push("_k", list(const(k))) + f.op(MUL, name)
+
+    def measure(key, fn):
+        def go():
+            start = len(prog.lines)
+            fn()
+            if costs is not None:
+                costs[key] = sum(len(stones_commands(text)) for text, _, _ in prog.lines[start:])
+        return go
+
+    emit("", "Day 3 part 2 in stones. The numbers come from shape.py:")
+    emit("", "python3 shape.py ../input | stones solution2.stn")
+    emit("", "")
+    setup(emit)
+    emit(f.push("T", [P[0]]), "T = 0, the squares counted so far")
+    emit(f.push("M", [IN]) + f.push("_0", [P[0]]) + f.op(SUB, "M") + div_one(f), "read the map count; M = -maps")
+    emit(TRUE)
+
+    def each_map():
+        emit(f.push("h", [IN]) + f.push("w", [IN]), "read h and w")
+        emit([START], "G starts")
+        emit(f.copy("w") + f.dup() + f.op(MUL, "ww"), "ww = w * w, the ground cells above the map")
+        emit(f.copy("w") + times(SLOT, "F"), "F = 5 * w, the slots in a row")
+        emit([P[0], APPEND] + f.copy("F") + f.push("_0", [P[0]]) + f.op(SUB, "x") + div_one(f) + [APPEND] + f.pop()
+             + [P[0], APPEND] * 3, "cell 0 holds 0, -F, 0, 0 and 0: G[1] = -F steps a slot to the row above")
+        emit(f.copy("ww") + f.push("_0", [P[0]]) + f.op(SUB, "z") + div_one(f), "z = -ww counts the ground cells, to 0")
+        emit(TRUE)
+
+        def pad():
+            emit([P[0], APPEND] * SLOT, "append a ground cell, 5 zeros")
+            emit(plus(1, "z") + below_zero(f, "more", GT), "z += 1; more ground? (0 > z)")
+        loop("each ground cell above the map", pad)
+        emit(f.op(ADD, "F"), "drop z, which is 0")
+        prog.east_shift()
+
+        emit(f.lift("h") + f.copy("w") + f.op(MUL, "HW"), "HW = h * w, the cells of the map")
+        emit(f.lift("ww") + plus(1, "K") + times(SLOT, "K"), "K = 5 * (ww + 1), the slot of the first cell of the map")
+        emit(f.copy("w") + f.push("_0", [P[0]]) + f.op(SUB, "NW") + div_one(f), "NW = -w")
+        emit(f.copy("NW") + f.push("lastRow", [P[0]]) + f.push("lastAll", [P[0]]),
+             "C = NW, the column minus w; no trees yet")
+        f.names[-3] = "C"
+        emit(f.copy("HW") + f.push("_0", [P[0]]) + f.op(SUB, "n") + div_one(f), "n = -HW counts the cells, to 0")
+        emit(TRUE)
+
+        def tree():
+            emit(f.copy("n") + f.copy("HW") + f.op(ADD, "e") + f.copy("C") + f.copy("w") + f.op(ADD, "c"),
+                 "e = n + HW, the place of the cell in the map; c = C + w, the column")
+            emit(f.copy("c") + f.copy("e") + f.op(SUB, "r") + f.copy("w") + f.swap() + f.op(DIV, "r"),
+                 "r = (e - c) / w, the row")
+            emit(f.copy("r") + f.copy("c") + f.copy("w") + f.op(MUL, "cw") + f.op(SUB, "fT") + div_one(f)
+                 + times(SLOT, "fT"), "f = 5 * (c * w - r)")
+            emit(f.lift("e") + times(SLOT, "g") + f.copy("K") + f.op(ADD, "g"), "g = 5 * e + K, the slot of the tree")
+            emit(f.lift("c") + plus(1, "c1") + f.copy("w") + f.op(SUB, "m2") + div_one(f),
+                 "m2 = w - (c + 1), the columns east of the tree")
+            emit(f.copy("r") + f.copy("m2") + f.op(GT, "lt"), "is m2 > r?")
+            f.pop()
+
+            def keep(a, b):
+                return lambda: emit(f.lift(b) + f.push("_0", [P[0]]) + f.op(MUL, "z") + f.lift(a) + f.op(ADD, "m"),
+                                    f"m = {a}")
+            keep_r, keep_m2 = keep("r", "m2"), keep("m2", "r")
+            branch("then m = r, else m = m2", keep_r, keep_m2)
+            emit(f.copy("F") + f.op(MUL, "Fm") + plus(1, "Fm") + f.copy("g") + f.op(SUB, "lim") + div_one(f),
+                 "lim = g - (F * m + 1), 1 under the slot of the last row the window reaches")
+            emit(f.lift("fT") + [APPEND] + f.pop() + f.lift("x") + [APPEND] + f.pop() + f.copy("lastAll") + [APPEND]
+                 + f.pop() + f.lift("lim") + [APPEND] + f.pop(), "append f, x, lastAll and lim")
+            d = f.depth("lastRow")
+            emit(f.lift("lastRow") + f.push("_0", [P[0]]) + f.op(MUL, "z") + f.copy("g") + f.op(ADD, "lastRow")
+                 + f.bury(d), "lastRow = g")
+            d = f.depth("lastAll") - 1
+            emit(f.lift("lastAll") + f.push("_0", [P[0]]) + f.op(MUL, "z") + f.lift("g") + f.op(ADD, "lastAll")
+                 + f.bury(d), "lastAll = g")
+
+        def ground():
+            emit(f.push("_0", [P[0]]) + [APPEND] + f.pop() + [APPEND] + f.pop() + f.copy("lastAll") + [APPEND] + f.pop()
+                 + f.push("_0", [P[0]]) + [APPEND] + f.pop(), "append 0, x, lastAll and 0")
+
+        def new_row():
+            emit(f.copy("NW") + f.op(ADD, "C"), "C = NW")
+            d = f.depth("lastRow")
+            emit(f.lift("lastRow") + f.push("_0", [P[0]]) + f.op(MUL, "lastRow") + f.bury(d), "lastRow = 0")
+
+        def cell():
+            emit(f.push("x", [IN]) + f.copy("lastRow") + [APPEND] + f.pop() + f.dup() + f.push("_1", [P[1]])
+                 + f.op(EQ, "tree"), "read cell x; append lastRow; a tree? (x == 1)")
+            f.pop()
+            branch("then append the record of the tree", tree, ground)
+            d = f.depth("C")
+            emit(f.lift("C") + plus(1, "C") + f.dup() + f.push("_0", [P[0]]) + f.op(EQ, "end"),
+                 "C += 1; the row ends? (C == 0)")
+            f.pop()
+            branch("then a new row", new_row, None)
+            emit(f.bury(d) + plus(1, "n") + below_zero(f, "more", GT), "n += 1; more cells? (0 > n)")
+        loop("each cell of the map", cell)
+        emit(arrange(f, ["T", "M", "lastAll", "w", "F", "HW", "K", "NW", "C", "lastRow", "n"])
+             + [c for _ in range(7) for c in f.op(ADD, "s")] + drop_top(f), "drop w, F, HW, K, NW, C, lastRow and n")
+        f.names[-1] = "P"
+        emit([FINISH] + f.push("G", []), "G ends; stone O to column 4")
+        prog.east_shift()
+        prog.east_shift()
+        emit(f.copy("P") + f.push("_0", [P[0]]) + f.swap() + f.op(GT, "go"), "any trees? (P > 0)")
+        f.pop()
+        loop("each tree P, last tree first", each_P, nudge=False)
+        emit([NOOP], "skipped when the map has no trees")
+        emit(f.push("_0", [P[0]]) + nth(f, "x", "G") + f.push("_9", [P[9]]) + f.op(EQ, "b") + DROP_BOOL,
+             "read G[0] and drop the read; stone O back to column 5")
+        f.pop()
+        emit(f.bury(3) + drop_top(f), "G goes under T and M; drop P")
+        del f.names[0]
+        emit(plus(1, "M") + below_zero(f, "more", GT), "M += 1; more maps? (0 > M)")
+
+    def each_P():
+        emit(f.copy("P") + nth(f, "Q", "G") + f.swap(), "Q = G[P], the nearest tree west of P")
+        emit(f.copy("P") + plus(3, "x") + nth(f, "Pn", "G"), "Pn = G[P + 3], the tree before P")
+        emit(f.dup() + f.push("_0", [P[0]]) + f.op(LT, "more"), "more trees? (0 < Pn)")
+        emit(f.lift("G") + f.copy("P") + plus(4, "x") + nth(f, "lim", "G") + f.swap(), "lim = G[P + 4]")
+        emit(f.copy("P") + plus(1, "x") + nth(f, "fP", "G"), "fP = G[P + 1], f of tree P")
+        emit(f.copy("Q") + f.push("_0", [P[0]]) + f.op(LT, "flag"), "is Q a tree? (0 < Q)")
+        emit(f.lift("fP") + f.push("_2", TWO) + f.op(SUB, "B") + div_one(f), "B = 2 - fP")
+        emit(f.copy("P"), "cs = P, the slot in the column of P")
+        f.names[-1] = "cs"
+        emit(arrange(f, ["T", "M", "more", "Pn"] + order + ["G", "flag"]), "lay out the pair values")
+        emit(TRUE)
+        loop("each step of the walk west and north of P", each_step)
+        emit(DROP_BOOL + f.pop(), "drop the flag")
+        emit(f.lift("lim") + f.lift("P") + f.op(ADD, "s") + f.lift("B") + f.op(ADD, "s") + f.lift("cs")
+             + f.op(ADD, "s") + f.lift("Q") + f.op(ADD, "s") + f.push("_0", [P[0]]) + f.op(MUL, "s") + f.lift("Pn")
+             + f.op(ADD, "P"), "drop the pair values; P = Pn")
+        emit(arrange(f, ["T", "M", "P", "G", "more"]), "more trees?")
+
+    final = order + ["G", "flag", "cont"]
+
+    def each_step():
+        f.pop()
+        branch("then Q is a tree: test the square", measure("process", process), measure("nextrow", nextrow))
+
+    def process():
+        emit(f.lift("Q") + f.dup() + f.bury(2) + plus(1, "x") + nth(f, "fQ", "G"), "fQ = G[Q + 1], f of tree Q")
+        emit(f.copy("B") + f.op(ADD, "a"), "a = fQ + B")
+        emit(f.dup() + f.bury(2) + f.copy("P") + f.op(ADD, "X") + nth(f, "cX", "G"), "cX = G[P + a], the corner beside P")
+        emit(f.push("_0", [P[0]]) + f.op(LT, "hit"), "a tree there? (0 < cX)")
+        f.pop()
+
+        def corner():
+            emit(f.swap() + f.lift("Q") + f.dup() + f.bury(3) + f.op(ADD, "Y") + nth(f, "cY", "G"),
+                 "cY = G[Q + a], the corner beside Q")
+            emit(f.push("_1", [P[1]]) + f.op(EQ, "sq"), "4 trees? (cY == 1)")
+            f.pop()
+            dT = f.depth("T")
+            branch("then count the square",
+                   measure("count", lambda: emit(f.lift("T") + plus(1, "T") + f.bury(dT), "T += 1")), None)
+            emit(f.swap() + nth(f, "Qn", "G"), "Qn = G[Q], the next tree west")
+
+        def no_corner():
+            emit(f.swap() + f.push("_0", [P[0]]) + f.op(MUL, "z") + nth(f, "z", "G"),
+                 "drop a; G[0] = 0, a read to keep stone O in step")
+            emit(f.lift("Q") + f.op(ADD, "Q") + nth(f, "Qn", "G"), "Qn = G[Q], the next tree west")
+        branch("then test the corner beside Q", corner, no_corner)
+        emit(f.dup() + f.push("_0", [P[0]]) + f.op(LT, "flag") + f.swap() + f.bury(2), "is Qn a tree? (0 < Qn)")
+        f.names[f.names.index("Qn")] = "Q"
+        emit(arrange(f, f.names[:len(f.names) - len(final) + 1] + final[:-1]) + TRUE + f.push("cont", []),
+             "the walk goes on")
+
+    def nextrow():
+        assert order == PAIRS
+        emit(f.swap() + plus(1, "x") + nth(f, "M5W", "G"), "M5W = G[Q + 1] = G[1], minus the slots in a row")
+        emit(f.lift("cs") + f.op(ADD, "cs"), "cs += M5W, the row above")
+        emit(f.dup() + f.copy("lim") + f.swap() + f.op(GT, "cont"), "more rows? (cs > lim)")
+        emit(f.bury(2) + f.dup() + f.bury(5) + nth(f, "Q", "G"), "Q = G[cs], the nearest tree west of cs")
+        emit(f.dup() + f.push("_0", [P[0]]) + f.op(LT, "flag") + f.swap() + f.bury(3) + f.lift("cont"),
+             "is Q a tree? (0 < Q)")
+        assert f.names[-len(final):] == final, f.names
+
+    loop("each map", each_map, nudge=False)
+    emit(f.lift("T") + [PRINT, P[0], "green left"], "print T; stone G steps aside")
+    emit([P[9], P[1], ADD, PRINTC], "newline")
+    return prog
+
+
 if __name__ == "__main__":
     build().write(HERE / "solution.stn", HERE / "solution_comments.stn")
+    build2().write(HERE / "solution2.stn", HERE / "solution2_comments.stn")

@@ -1,0 +1,135 @@
+                                                                        Day 3 part 2 in stones. The numbers come from shape.py:
+                                                                        python3 shape.py ../input | stones solution2.stn
+
+red up one green right green right green right                          stone G to column 11; junk bool
+red left one                                                            stone R to column 1; junk 2
+red up one yellow left                                                  stone Y to column 3; junk number
+orange up one orange left one                                           stone O to column 5; junk array
+red up one                                                              T = 0, the squares counted so far
+blue down red up one yellow left red down one red down one green up yellow right  read the map count; M = -maps
+red up one green down orange up two
+purple left                                                             each map
+    blue down blue down                                                 read h and w
+    orange up one                                                       G starts
+    green down red down one green up green down yellow up               ww = w * w, the ground cells above the map
+    red down one green up green down red down one red down one yellow down green up red down two yellow up  F = 5 * w, the slots in a row
+    red up one orange down one green down red down one green up red up one yellow left red down one red down one green up yellow right orange down one red up one orange down one red up one orange down one red up one orange down one  cell 0 holds 0, -F, 0, 0 and 0: G[1] = -F steps a slot to the row above
+    red down one green up green down red down one red down one yellow down green up red up one yellow left red down one red down one green up yellow right  z = -ww counts the ground cells, to 0
+    red up one green down orange up two
+    purple left                                                         each ground cell above the map
+        red up one orange down one red up one orange down one red up one orange down one red up one orange down one red up one orange down one  append a ground cell, 5 zeros
+        red down one yellow down green down red up one orange down two  z += 1; more ground? (0 > z)
+                                                                        continue?
+        purple up
+        red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+        purple right
+    purple right                                                        end loop
+    yellow down                                                         drop z, which is 0
+    red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+    purple left purple up purple right purple right                     stone P 1 column east
+    red up two green up red up two green up red up two green up red down one green up red up two green up red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow up  HW = h * w, the cells of the map
+    red down one red down one yellow down green up red down one red down one yellow down green up red down one yellow down red down two yellow up  K = 5 * (ww + 1), the slot of the first cell of the map
+    red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red up one yellow left red down one red down one green up yellow right  NW = -w
+    green down red down one green up red up one red up one              C = NW, the column minus w; no trees yet
+    red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red up one yellow left red down one red down one green up yellow right  n = -HW counts the cells, to 0
+    red up one green down orange up two
+    purple left                                                         each cell of the map
+        blue down red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up orange down one green down red down one orange up two  read cell x; append lastRow; a tree? (x == 1)
+        purple up                                                       then append the record of the tree
+            red down one green up green down red down one red down one yellow down green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up green down red down three green up yellow down red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red down one green up red up two red up three yellow down green up green down red up two red up three yellow down green up yellow down  e = n + HW, the place of the cell in the map; c = C + w, the column
+            green down red down one green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow left red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up green down red up two red down three yellow down green up red down one green up yellow right  r = (e - c) / w, the row
+            green down red down one green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up green down red down one red down two yellow down red down three yellow down green up yellow up yellow left red down one red down one green up yellow right red down two yellow up  f = 5 * (c * w - r)
+            red up two green up red up two green up red up two green up red down one green up red up two green up red down two yellow up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up green down red down one red down one yellow down red down three yellow down green up yellow down  g = 5 * e + K, the slot of the tree
+            red up two green up red up two green up red up two green up red down one green up red up two green up red down one yellow down red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up green down red down two red down three yellow down green up yellow left red down one red down one green up yellow right  m2 = w - (c + 1), the columns east of the tree
+            red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one green up green down red down one red down one yellow down green up orange down two  is m2 > r?
+            purple up                                                   then m = r, else m = m2
+                red up one yellow up red up two green up red up two green up red up two green up red down one green up red up two green up yellow down  m = r
+            purple down                                                 else
+                red up two green up red up two green up red up two green up red down one green up red up two green up red up one yellow up red down one green up yellow down  m = m2
+            purple right                                                end if
+            red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red down one green up red up two red up three yellow down green up green down red up two red up three yellow down green up yellow up red down one yellow down red down one green up green down red down one red down one yellow down green up yellow left red down one red down one green up yellow right  lim = g - (F * m + 1), 1 under the slot of the last row the window reaches
+            red down one red down one yellow down green up red down one red down one yellow down green up orange down one red down one red down one yellow down green up red down one red down one yellow down green up orange down one red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up orange down one orange down one  append f, x, lastAll and lim
+            red up two green up red up two green up red up two green up red down one green up red up two green up red up one yellow up red down one green up green down red down one red down one yellow down green up yellow down red down one red down one yellow down red down one yellow down green up  lastRow = g
+            red down one red down one yellow down green up red down one red down one yellow down green up red up one yellow up red down one green up yellow down red down one green up  lastAll = g
+        purple down                                                     else
+            red up one orange down one orange down one red down one green up green down red down one red down one yellow down green up orange down one red up one orange down one  append 0, x, lastAll and 0
+        purple right                                                    end if
+        red up two green up red up two green up red up two green up red down one green up red up two green up red down one yellow down green down red up one orange up two  C += 1; the row ends? (C == 0)
+        purple up                                                       then a new row
+            red up two green up red up two green up red up two green up red up two green up green down red down two green up yellow down  C = NW
+            red up two green up red up two green up red up two green up red down one green up red up two green up red up one yellow up red down one red down one yellow down red down one yellow down green up  lastRow = 0
+        purple down                                                     else
+        purple right                                                    end if
+        red down one red down one yellow down red down one yellow down green up red down one yellow down green down red up one orange down two  n += 1; more cells? (0 > n)
+                                                                        continue?
+        purple up
+        red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+        purple right
+    purple right                                                        end loop
+    red down one green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up yellow down yellow down yellow down yellow down yellow down yellow down yellow down red up one yellow up yellow down  drop w, F, HW, K, NW, C, lastRow and n
+    orange left one                                                     G ends; stone O to column 4
+    red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+    purple left purple up purple right purple right                     stone P 1 column east
+    red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+    purple left purple up purple right purple right                     stone P 1 column east
+    red down one green up green down red down one red down one yellow down green up red up one red down one green up orange down two  any trees? (P > 0)
+    purple left                                                         each tree P, last tree first
+        red down one green up green down red down one red down one yellow down green up orange right one red down one green up  Q = G[P], the nearest tree west of P
+        red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one red down one yellow down red down one yellow down yellow down orange right one  Pn = G[P + 3], the tree before P
+        green down red up one orange left two                           more trees? (0 < Pn)
+        red down one red down one yellow down green up red down one red down one yellow down green up red up two green up red up two green up red up two green up red up two green up green down red down two green up red up two yellow down orange right one red down one green up  lim = G[P + 4]
+        red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red down one yellow down orange right one  fP = G[P + 1], f of tree P
+        red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red up one orange left two  is Q a tree? (0 < Q)
+        red down one green up red down one red down one yellow down yellow left red down one red down one green up yellow right  B = 2 - fP
+        red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up green down red up three green up  cs = P, the slot in the column of P
+        red down two green up red down two green up red down two green up red down two green up red down two green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red up two green up red up two green up red up two green up red down one green up red up two green up red up two green up red up two green up red up two green up red up two green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up  lay out the pair values
+        red up one green down orange up two
+        purple left                                                     each step of the walk west and north of P
+            purple up                                                   then Q is a tree: test the square
+                red down one green up green down red down one red down one yellow down green up red down one yellow down orange right one  fQ = G[Q + 1], f of tree Q
+                red up two green up red up two green up red up two green up red up two green up green down red down two green up yellow down  a = fQ + B
+                green down red down one red down one yellow down green up red up two green up red up two green up red up two green up red up two green up green down red down two green up yellow down orange right one  cX = G[P + a], the corner beside P
+                red up one orange left two                              a tree there? (0 < cX)
+                purple up                                               then test the corner beside Q
+                    red down one green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow down orange right one  cY = G[Q + a], the corner beside Q
+                    red down one orange up two                          4 trees? (cY == 1)
+                    purple up                                           then count the square
+                        red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down one yellow down red down three green up  T += 1
+                    purple down                                         else
+                    purple right                                        end if
+                    red down one green up orange right one              Qn = G[Q], the next tree west
+                purple down                                             else
+                    red down one green up red up one yellow up orange right one  drop a; G[0] = 0, a read to keep stone O in step
+                    red down one red down one yellow down green up red down one red down one yellow down green up yellow down orange right one  Qn = G[Q], the next tree west
+                purple right                                            end if
+                green down red up one orange left two red down one green up red down one red down one yellow down green up  is Qn a tree? (0 < Qn)
+                red up one green down orange up two                     the walk goes on
+            purple down                                                 else
+                red down one green up red down one yellow down orange right one  M5W = G[Q + 1] = G[1], minus the slots in a row
+                red up two green up red up two green up red up two green up red up two green up yellow down  cs += M5W, the row above
+                green down red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red down one green up orange down two  more rows? (cs > lim)
+                red down one red down one yellow down green up green down red down two green up orange right one  Q = G[cs], the nearest tree west of cs
+                green down red up one orange left two red down one green up red down one red down one yellow down red down one yellow down green up red down one red down one yellow down green up red down one red down one yellow down green up  is Q a tree? (0 < Q)
+            purple right                                                end if
+                                                                        continue?
+            purple up
+            red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+            purple right
+        purple right                                                    end loop
+        purple up purple down purple right                              drop the flag
+        red down two green up red down two green up red down two green up red down two green up red down two green up red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red down one red down one yellow down green up red down one red down one yellow down green up yellow down red up one yellow up red down one red down one yellow down green up red down one red down one yellow down green up yellow down  drop the pair values; P = Pn
+        red down one green up red down one red down one yellow down green up red down one red down one yellow down green up  more trees?
+                                                                        continue?
+        purple up
+        purple right
+    purple right                                                        end loop
+    orange up one                                                       skipped when the map has no trees
+    red up one orange right one red down three orange up two purple up purple down purple right  read G[0] and drop the read; stone O back to column 5
+    red down one red down one yellow down red down one yellow down green up red up one yellow up yellow down  G goes under T and M; drop P
+    red down one yellow down green down red up one orange down two      M += 1; more maps? (0 > M)
+                                                                        continue?
+    purple up
+    purple right
+purple right                                                            end loop
+red down one green up blue up red up one green left                     print T; stone G steps aside
+red down three red down one yellow down blue left                       newline
