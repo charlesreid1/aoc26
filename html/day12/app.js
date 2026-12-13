@@ -25,8 +25,8 @@
   const SIDE_WORD = ["left", "right", "top", "bottom"];
   const DI = [0, 0, -1, 1], DJ = [-1, 1, 0, 0];   // the neighbor through side L, R, U, D
 
-  const INPUTS = { small: { title: "Small input", file: "Day-12/small-input" } };
-  const VIEWS = ["problem", "small"];   // one per tab; the second plays the tape on that input
+  const INPUTS = { small: { title: "Small input", file: "Day-12/small-input" }, larger: { title: "Larger input", file: "Day-12/larger-input" } };
+  const VIEWS = ["problem", "small", "larger"];   // one per tab; the later tabs play the tape on that input
 
   const state = { view: "small", tape: "solution", f: 0, pos: 0, dir: 0, speed: 2000 };
   const loaded = {};

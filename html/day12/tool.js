@@ -6,6 +6,8 @@
 //   node tool.js schematic        report the schematic that the room drawings in this file give
 //   node tool.js schematic --write
 //                                 write that schematic to Day-12/small-input
+//   node tool.js larger           report the 12-room input that the seeded maze generator in this file gives
+//   node tool.js larger --write   write that input to Day-12/larger-input
 //   node tool.js check            data.js is current, the port passes its own tests
 //   node tool.js check --stones /path/to/stones [--deep]
 //                                 also compare every frame with the Rust interpreter: commands
@@ -23,6 +25,7 @@ const TAPES = [
 ];
 const INPUTS = [
   { id: "small", file: "small-input", title: "Small input" },
+  { id: "larger", file: "larger-input", title: "Larger input" },
 ];
 const read = (p) => fs.readFileSync(p, "utf8");
 const fileLines = (p) => read(p).replace(/\n+$/, "").split("\n");
@@ -117,6 +120,88 @@ function schematic(args) {
   const text = lines.join("\n") + "\n";
   if (fs.existsSync(file) && read(file) === text) { console.log("Day-12/small-input is current."); return; }
   if (!args.includes("--write")) { console.log("Day-12/small-input differs. Run: node tool.js schematic --write"); return; }
+  fs.writeFileSync(file, text);
+  console.log(`wrote ${file}. Then run: node tool.js embed --write`);
+}
+
+// ---- larger input -------------------------------------------------------------------------------
+
+// The puzzle input has 36 rooms, three for each set of doorways a room can join: none, one of six
+// pairs, one of four triples, or all four. The larger input keeps one room per set, named by its shape.
+// Every mundane grid and every diagram is a random spanning forest, as in the puzzle input: a mundane
+// grid's forest joins the 9 x 9 lattice of open cells, a diagram's forest joins its 19 x 19 tiles, and
+// each tile names the room that joins the sides its forest edges leave through.
+const LARGER_ROOMS = [
+  ["T", "LR"], ["I", "UD"], ["L", "RU"], ["J", "LU"], ["r", "RD"], ["7", "LD"],
+  ["A", "LRU"], ["Y", "LRD"], ["E", "RUD"], ["3", "LUD"], ["4", "LRUD"], ["0", ""],
+];
+
+function rng(seed) {
+  return (k) => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return Math.floor((((t ^ (t >>> 14)) >>> 0) / 4294967296) * k);
+  };
+}
+
+// A random spanning forest of a k x k grid of nodes by Kruskal's algorithm. The middle nodes of the
+// sides in `joined` share one tree, and the middle node of each other side has a tree of its own.
+// Returns, per node, the sides its forest edges leave through, as a string in LRUD order. Kruskal's
+// passages cross a diagram in about as many tiles as the puzzle input's passages, so every walk frame
+// of the larger input fits in 64 bits.
+function forest(k, joined, rand) {
+  const N = k * k, c = k >> 1, mid = { L: c * k, R: c * k + k - 1, U: c, D: (k - 1) * k + c };
+  for (;;) {
+    const up = Array.from({ length: N }, (_, v) => v), label = new Int8Array(N).fill(-1), sides = Array.from({ length: N }, () => new Set());
+    const find = (x) => { while (up[x] !== x) { up[x] = up[up[x]]; x = up[x]; } return x; };
+    [..."LRUD"].forEach((s, q) => { label[mid[s]] = joined.includes(s) ? 0 : q + 1; });
+    const edges = [];
+    for (let v = 0; v < N; v++) { if (v % k < k - 1) edges.push([v, v + 1]); if (v + k < N) edges.push([v, v + k]); }
+    for (let q = edges.length - 1; q > 0; q--) { const z = rand(q + 1); [edges[q], edges[z]] = [edges[z], edges[q]]; }
+    for (const [u, v] of edges) {
+      const a = find(u), b = find(v);
+      if (a === b || (label[a] >= 0 && label[b] >= 0 && label[a] !== label[b])) continue;
+      up[a] = b; if (label[b] < 0) label[b] = label[a];
+      const across = v - u === 1 ? ["R", "L"] : ["D", "U"];
+      sides[u].add(across[0]); sides[v].add(across[1]);
+    }
+    // Trees of other sides can cut the joined middles apart; then draw the forest again.
+    const shared = [...joined].map((s) => find(mid[s]));
+    if (shared.every((x) => x === shared[0])) return sides.map((set) => [..."LRUD"].filter((s) => set.has(s)).join(""));
+  }
+}
+
+function largerLines() {
+  const rand = rng(20261212), byJoin = new Map(LARGER_ROOMS.map(([name, join]) => [join, name])), text = [];
+  for (const [name, join] of LARGER_ROOMS) {
+    const tiles = forest(SIZE, join, rand), lattice = forest(9, join, rand), mid = SIZE >> 1;
+    const outer = { [mid * SIZE]: "L", [mid * SIZE + SIZE - 1]: "R", [mid]: "U", [(SIZE - 1) * SIZE + mid]: "D" };
+    const diagram = rows((i, j) => {
+      const at = i * SIZE + j, s = new Set(tiles[at] + (outer[at] || ""));
+      const key = [..."LRUD"].filter((x) => s.has(x)).join("");
+      return key.length < 2 ? "0" : byJoin.get(key);
+    });
+    const open = new Set(Object.values(DOOR).map(([i, j]) => i * SIZE + j));
+    lattice.forEach((s, v) => {
+      const i = 2 * Math.floor(v / 9) + 1, j = 2 * (v % 9) + 1;
+      open.add(i * SIZE + j);
+      if (s.includes("R")) open.add(i * SIZE + j + 1);
+      if (s.includes("D")) open.add((i + 1) * SIZE + j);
+    });
+    text.push(`Room "${name}":`, "", ...diagram, "", ...rows((i, j) => (open.has(i * SIZE + j) ? "." : "#")), "", "");
+  }
+  return text.slice(0, -2);
+}
+
+function larger(args) {
+  const lines = largerLines(), file = path.join(DAY_DIR, "larger-input");
+  const sch = S.day12Parse(lines), tabs = S.day12Tables(sch, 10), t = sch.names.indexOf("T");
+  console.log(`${sch.names.length} rooms: ${LARGER_ROOMS.map(([name, join]) => `${name} ${join || "none"}`).join(", ")}`);
+  console.log(`steps from the left doorway of room T to its right doorway, level 0 to 9: ${tabs.slice(1).map((tab) => tab[16 * t + 1] - 1n).join(" ")}`);
+  const text = lines.join("\n") + "\n";
+  if (fs.existsSync(file) && read(file) === text) { console.log("Day-12/larger-input is current."); return; }
+  if (!args.includes("--write")) { console.log("Day-12/larger-input differs. Run: node tool.js larger --write"); return; }
   fs.writeFileSync(file, text);
   console.log(`wrote ${file}. Then run: node tool.js embed --write`);
 }
@@ -402,6 +487,7 @@ async function check(args) {
   const deep = args.includes("--deep");
   const real = path.join(DAY_DIR, "input");
   ok(read(path.join(DAY_DIR, "small-input")) === schematicLines().join("\n") + "\n", "Day-12/small-input differs from the schematic that \"node tool.js schematic\" gives");
+  ok(read(path.join(DAY_DIR, "larger-input")) === largerLines().join("\n") + "\n", "Day-12/larger-input differs from the rooms that \"node tool.js larger\" gives");
   for (const file of INPUTS.map((i) => path.join(DAY_DIR, i.file)).concat(fs.existsSync(real) ? [real] : [])) {
     console.log(`${path.basename(file)}: shape.py and lens.js print the same numbers; solution_stones.py and the table rule in lens.js both give ${pythonCheck(file)}`);
   }
@@ -465,5 +551,6 @@ async function check(args) {
 const [cmd, ...rest] = process.argv.slice(2);
 if (cmd === "embed") embed(rest.includes("--write"));
 else if (cmd === "schematic") schematic(rest);
+else if (cmd === "larger") larger(rest);
 else if (cmd === "check") check(rest);
-else console.log(read(__filename).split("\n").slice(1, 13).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
+else console.log(read(__filename).split("\n").slice(1, 15).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));

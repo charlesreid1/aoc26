@@ -95,10 +95,12 @@ python3 shape.py input | stones -o solution.stn | grep -c -E 'pushed|blocked'
 
 ## Glass-box viewer
 
-[`html/day12/index.html`](../../html/day12/index.html) at the repo root has two tabs. The problem
+[`html/day12/index.html`](../../html/day12/index.html) at the repo root has three tabs. The problem
 tab summarizes the puzzle and says why the program cannot run on the example. The small input tab
 replays `solution_comments.stn` on `../small-input`, one frame per executed command: 860,589
-frames. Open the file in a browser. The page needs no server and no build.
+frames. The larger input tab replays the program on `../larger-input`: 7,020,437 frames, which take
+a few seconds to run when the tab first opens. Open the file in a browser. The page needs no server
+and no build.
 
 `../small-input` is a schematic of three 19 by 19 rooms that suits the walk. Room `T` joins its
 left and right doorways, room `4` joins all four doorways, and room `0` joins no doorways. The
@@ -110,6 +112,23 @@ python3 shape.py small-input | stones solution.stn
 
 From `html/day12/`, `node tool.js schematic --write` rewrites `Day-12/small-input` from the room
 drawings in `tool.js`, and `node tool.js embed --write` then copies the schematic into `data.js`.
+
+`../larger-input` has twelve 19 by 19 rooms built like the puzzle input's 36 rooms. The puzzle input
+has three rooms for each set of doorways a room can join (none, one of six pairs, one of four
+triples, or all four), and the larger input has one room per set. Room `T` joins its left and right
+doorways, and the name of each other room draws the doorways it joins: `I` `L` `J` `r` `7` for the
+other pairs, `A` `Y` `E` `3` for the triples, `4` for all four and `0` for none. Every mundane grid
+and every diagram is a random spanning forest drawn by Kruskal's algorithm from a fixed seed: a
+mundane grid's forest joins the cells at odd rows and columns, and a diagram's forest joins its
+tiles, with each tile naming the room that joins the sides its passages leave through. The program
+prints 1909984382781070 for the larger input:
+
+```
+python3 shape.py larger-input | stones solution.stn
+```
+
+From `html/day12/`, `node tool.js larger --write` rewrites `Day-12/larger-input` from the generator
+in `tool.js`, and `node tool.js embed --write` then copies the input into `data.js`.
 
 - **Deck:** play or reverse at 2 to 2,000,000 commands per second, step by command, by source line
   or by walk, jump to the input, to a level or to the print, or drag either strip.
@@ -150,7 +169,7 @@ into numbers the way `shape.py` checks and turns a schematic, and computes every
 in `Day-12/Python/solution_stones.py`. In the browser console, `StonesConsole.tape.seek(f)`
 returns the machine at frame `f`.
 
-`html/day12/data.js` embeds `solution_comments.stn` and `Day-12/small-input`, so the page works
+`html/day12/data.js` embeds `solution_comments.stn`, `Day-12/small-input` and `Day-12/larger-input`, so the page works
 from a `file://` address. After `python3 gen.py` changes the program, rewrite `data.js`:
 
 ```
@@ -161,11 +180,12 @@ node tool.js embed --write
 In `html/day12`, `node tool.js check` tests the port without the Rust build. The check needs
 `python3` for `shape.py` and `solution_stones.py`. The check passes when:
 
-- `data.js` is current, and `Day-12/small-input` equals the schematic that the room drawings give.
+- `data.js` is current, `Day-12/small-input` equals the schematic that the room drawings give, and
+  `Day-12/larger-input` equals the input that the generator in `tool.js` gives.
 - The collision rules give the results that the tests in the interpreter's `src/field.rs` expect.
 - `lens.js` and `shape.py` print the same numbers, and the table rule in `lens.js` gives the
-  answer that `solution_stones.py` gives, for the small input and for `../input` when that file
-  exists.
+  answer that `solution_stones.py` gives, for the small input, the larger input, and `../input`
+  when that file exists.
 - The program prints the answer of that rule, and every table, every walk result and the distance
   of every walk frame equal that rule.
 - The frames in each walk's record equal the frames on the stack after every program line.

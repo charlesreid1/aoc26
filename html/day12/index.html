@@ -29,11 +29,12 @@
   </div>
 </header>
 
-<p class="brief">A stones program is a list of moves for six colored stones on a 12 x 6 grid. Each move is one stack command. Play the Day 12 solution on a small schematic of three rooms, forward or backward, one command per frame.</p>
+<p class="brief">A stones program is a list of moves for six colored stones on a 12 x 6 grid. Each move is one stack command. Play the Day 12 solution on a small schematic of three rooms or on a larger input of twelve maze rooms, forward or backward, one command per frame.</p>
 
 <nav class="tabs" role="tablist" aria-label="Sheets">
   <button class="tab" role="tab" id="tab-problem" data-view="problem" aria-controls="bay-problem"><i class="lamp"></i><span class="kn">1</span><span class="kl">Problem</span></button>
   <button class="tab" role="tab" id="tab-small" data-view="small" aria-controls="bay"><i class="lamp"></i><span class="kn">2</span><span class="kl">Small input</span></button>
+  <button class="tab" role="tab" id="tab-larger" data-view="larger" aria-controls="bay"><i class="lamp"></i><span class="kn">3</span><span class="kl">Larger input</span></button>
 </nav>
 
 <section class="bay" id="bay-problem" role="tabpanel" aria-labelledby="tab-problem" hidden>
@@ -48,6 +49,7 @@
         <h3>Input for the stones program</h3>
         <p>The stones program never builds the map. The program keeps, for each room, a table of the steps between the middles of the four walls, and each level rebuilds every table from the tables of the level before. That method needs 19 x 19 grids, as in the puzzle input, and a diagram that joins the same doorways as the mundane grid of the same room. The example's rooms are 5 x 5, and the example's room T joins all four doorways as a mundane room and only one pair of doorways as a diagram, so the program cannot run on the example.</p>
         <p>The small input tab plays the program on a schematic of three 19 x 19 rooms. Room <b>T</b> joins its left and right doorways, room <b>4</b> joins all four doorways, and room <b>0</b> joins no doorways. The crossing takes <b>1046482837985864</b> steps.</p>
+        <p>The larger input tab plays the program on twelve 19 x 19 rooms built like the puzzle input's 36 rooms. The puzzle input has three rooms for each set of doorways a room can join: none, one of the six pairs, one of the four triples, or all four. The larger input has one room per set. Room <b>T</b> joins its left and right doorways, and the name of each other room draws the doorways it joins: <b>I</b> top and bottom, <b>L</b> top and right, <b>J</b> top and left, <b>r</b> right and bottom, <b>7</b> left and bottom, <b>A</b> all but the bottom, <b>Y</b> all but the top, <b>E</b> all but the left, <b>3</b> all but the right, <b>4</b> all four, <b>0</b> none. Every mundane grid is a maze on the cells at odd rows and columns, and every diagram is a maze of tiles in which each tile names the room that joins the sides its passages leave through. The crossing takes <b>1909984382781070</b> steps.</p>
       </div>
     </div>
   </div>
