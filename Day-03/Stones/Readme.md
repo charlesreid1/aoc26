@@ -89,3 +89,76 @@ stone ever ran into another stone:
 ```
 python3 shape.py ../example | stones -o solution.stn | grep -c -E 'pushed|blocked'
 ```
+
+## Glass-box viewer
+
+[`html/day3/index.html`](../../html/day3/index.html) at the repo root has three tabs. The problem
+tab summarizes the puzzle and draws the example's ten maps with their counts. The example input
+tab replays `solution_comments.stn` on `../example`, one frame per executed command: 96,022 frames.
+The larger input tab replays the program on `../larger-input`, four maps of 8 x 8 to 13 x 13:
+290,004 frames. Open the file in a browser. The page needs no server and no build.
+
+From `html/day3/`, `node tool.js larger --maps N --write` rewrites `Day-03/larger-input` with N
+seeded maps, and `node tool.js embed --write` then copies the new input into `data.js`.
+
+- **Deck:** play or reverse at 2 to 20,000 commands per second, step by command, by source line
+  or by cell, jump to the setup, the copy, the count or the print, or drag either strip.
+- **Panels:** the command and the stone that ran it, the six stones on the field, the maps with
+  the squares counted in each map so far, the output, the map in progress, the square in progress,
+  the squares counted by side, the stack, the loops and branches around the command, and the
+  program listing.
+- **Map:** during the copy, the cells already in A, with the latest cell copied boxed. During the
+  count, cell a, the square of side d under test, the corners the pass has read, and every square
+  counted so far. A lamp under the map compares T on the stack with the count `solution_bare.py`
+  gives at the same point. Click a cell to jump to its pass of the cell loop.
+- **Colors:** each stone has one color, used for its commands and for every stack value the stone
+  computed. Rose is the deck and the playhead. Aqua is the reading of the program: sections,
+  value names, the cell and square under test, and the corners read.
+- **Keys:** `Space` play or pause; `J` `K` `L` reverse, pause, play; `,` `.` one command; `Left`
+  `Right` one source line; `[` `]` one cell; `1` to `4` jump to a section; `-` `=` speed.
+- **Link:** the address bar keeps the tab, frame and speed, so a link reopens the frame.
+
+`html/day3/stones.js` is a JavaScript port of the interpreter, and `html/day3/tape.js` runs a
+program once and keeps a full snapshot of the machine every 256 frames, so the deck plays backward
+as fast as forward; both files match the files of the same name in `html/day12/`.
+`html/day3/lens.js` reads the Day 3 stack: what each value is called, and the map, cell, side and
+corners the program has reached. Each rule in `lens.js` hangs on a comment that `gen.py` writes on
+a program line, and `lens.js` stops with an error naming the comment when that comment is missing.
+`lens.js` also turns the puzzle text into numbers the way `shape.py` turns the text into numbers.
+In the browser console, `StonesConsole.tape.seek(f)` returns the machine at frame `f`.
+
+`html/day3/data.js` embeds `solution_comments.stn`, `Day-03/example` and `Day-03/larger-input`, so
+the page works from a `file://` address. After `python3 gen.py` changes the program, rewrite
+`data.js`:
+
+```
+cd ../../html/day3
+node tool.js embed --write
+```
+
+In `html/day3`, `node tool.js check` tests the port without the Rust build. The check passes when:
+
+- `data.js` is current, and `Day-03/larger-input` equals the input that `node tool.js larger`
+  gives for its map count.
+- The collision rules give the results that the tests in the interpreter's `src/field.rs` expect.
+- `lens.js` and `shape.py` print the same numbers, and `solution.py`, `solution_bare.py` and
+  `lens.js` give the same count, for `../input` too when that file exists.
+- The example's maps count 1, 1, 1, 1, 2, 2, 2, 2, 5 and 30 squares, as the puzzle says.
+- 60 random inputs of 1 to 3 maps, each 1 to 8 rows by 1 to 8 columns, print the count that the
+  rule in `solution_bare.py` gives.
+- On the example, the larger input and `../input`, the program prints the rule's count, T equals
+  the rule at every frame, each pass reads the corners the map holds, and no stone runs into
+  another stone.
+- A backward seek equals a straight run.
+
+With the interpreter built, `--stones` also compares every frame of the example with the Rust
+interpreter (commands and field), and `--deep` adds the whole stack for the frames before A
+reaches the stack:
+
+```
+node tool.js check --stones /path/to/stones/target/release/stones --deep
+```
+
+The page's look follows `prototype3` of the control-panel-aesthetics repo. `html/day3/fonts.css`
+embeds Michroma, Chakra Petch and Share Tech Mono under the SIL Open Font License;
+`html/day3/LICENSE-FONTS.txt` has the license text.
