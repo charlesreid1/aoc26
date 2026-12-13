@@ -163,6 +163,18 @@
           <div class="lab tight"><span>Doorway table</span><span class="sub" id="pairs-sub"></span></div>
           <div class="pairs" id="pairs"></div>
         </div>
+        <div class="mod" id="mod-tree">
+          <div class="lab"><span>Room tree</span><span class="sub" id="tree-sub"></span></div>
+          <div class="well chart-well"><canvas id="tree" aria-label="One room per level, from room T at the top level down to a mundane grid at level 0"></canvas></div>
+          <ul class="key two">
+            <li><i class="sw tile"></i>tile that unfurls one row down</li>
+            <li><i class="sw took"></i>tiles of the same room</li>
+            <li><i class="sw wait"></i>room in the Room grid</li>
+            <li><i class="sw sq" style="--c: var(--cyan)"></i>level with its tables done</li>
+            <li>hover the Room grid to pick the tile</li>
+            <li>click a row to jump to its table</li>
+          </ul>
+        </div>
       </div>
 
       <div class="col">

@@ -79,6 +79,14 @@
         // The frames at which each level's walk results land, in order.
         t.resultFrames = rec.results.map((byRoom) => byRoom.flat().map((r) => r.f).sort((a, b) => a - b));
         t.finalWalk = rec.walks.findLastIndex((w) => w.level === lens.levels - 1 && w.room === t.info.start && w.s === 0 && w.t === 1);
+        // Room tree: uses[r][x] counts the tiles of room x in the diagram of room r; reach[d] holds the rooms d levels below room T.
+        t.uses = t.info.diags.map((dg) => { const n = new Array(t.rooms).fill(0); dg.forEach((x) => { n[x]++; }); return n; });
+        t.reach = [new Set([t.info.start])];
+        for (let d = 1; d < lens.levels; d++) {
+          const next = new Set();
+          t.reach[d - 1].forEach((p) => t.uses[p].forEach((n, x) => { if (n) next.add(x); }));
+          t.reach.push(next);
+        }
       }
       loaded[key] = t;
     }
@@ -414,6 +422,160 @@
     if (wv.reached) { ctx.save(); ctx.shadowColor = CYAN; ctx.shadowBlur = 10; ctx.stroke(); ctx.restore(); } else ctx.stroke();
   }
 
+  // ---- the room tree: room T at the top level down to level 0, one room per level -------------------
+
+  let treeFocus = null;   // the Room grid tile under the pointer: { level, room, k }, k a diagram cell
+  const treeGeo = { rows: [], x0: 0, px: 1, rowH: 1, side: 0 };
+  const joinText = (x) => {
+    const joined = PAIRS.filter(([a, b]) => T.info.pattern[x][a][b]).map(([a, b]) => SIDE[a] + SIDE[b]);
+    return joined.length ? "joins " + joined.join(" ") : "joins no doorways";
+  };
+
+  // The diagram cell of room r nearest the middle whose room passes test, or -1.
+  function nearMiddle(r, test) {
+    const n = T.sch.n, c = n >> 1;
+    let best = -1, bd = Infinity;
+    T.info.diags[r].forEach((x, k) => {
+      if (!test(x, k)) return;
+      const d = (Math.floor(k / n) - c) ** 2 + ((k % n) - c) ** 2;
+      if (d < bd) { bd = d; best = k; }
+    });
+    return best;
+  }
+  // The tile of room r that unfurls into the next row: the tile nearest the middle among rooms that pass
+  // test, preferring a room other than r that joins doorways, then any room that joins doorways.
+  function middlePick(r, test) {
+    for (const ok of [(x) => x !== r && T.joins[x] > 0, (x) => T.joins[x] > 0, () => true]) {
+      const k = nearMiddle(r, (x) => test(x) && ok(x));
+      if (k >= 0) return k;
+    }
+    return -1;
+  }
+
+  // One row per level, the top level first: { level, room, pick, state, here }. pick is the diagram cell
+  // that unfurls into the next row (-1 at level 0), state is "done", "now" or "waits", and here marks the
+  // room the Room grid shows. The rows above that room lead down from room T; the rows below follow the
+  // tile under the pointer in the Room grid, else the walk's frame in hand, else the route cell nearest
+  // the middle, then middle tiles.
+  function treeRows(view, wv) {
+    const top = T.lens.levels - 1, n = T.sch.n, start = T.info.start;
+    const live = view.phase === "level", level = live ? view.level : top, room = live ? view.room : start;
+    const stateOf = (lv) => (view.phase === "read" ? "waits" : view.phase === "print" || lv < level ? "done" : lv === level ? "now" : "waits");
+    // can[d]: the rooms d levels below room T that lead down to the room in progress.
+    const D = top - level, can = [];
+    can[D] = new Set(T.reach[D].has(room) ? [room] : []);
+    for (let d = D - 1; d >= 0; d--) can[d] = new Set([...T.reach[d]].filter((p) => [...can[d + 1]].some((x) => T.uses[p][x])));
+    const rows = [];
+    let r = can[0].has(start) ? start : -1;
+    for (let d = 0; d < D; d++) {
+      const pick = r < 0 ? -1 : middlePick(r, (x) => can[d + 1].has(x));
+      rows.push({ level: top - d, room: r, pick, state: stateOf(top - d), here: false });
+      if (r >= 0) r = T.info.diags[r][pick];
+    }
+    let pick = -1;
+    if (level > 0) {
+      const inside = (c) => c && c.i >= 1 && c.j >= 1 && c.i <= n && c.j <= n, cellOf = (c) => (c.i - 1) * n + c.j - 1;
+      const hand = wv && wv.hand ? T.lens.node(wv.hand.n) : null;
+      if (treeFocus && treeFocus.level === level && treeFocus.room === room) pick = treeFocus.k;
+      else if (inside(hand)) pick = cellOf(hand);
+      else {
+        const on = new Set(wv ? wv.route.filter(([i, j]) => inside({ i, j })).map(([i, j]) => cellOf({ i, j })) : []);
+        pick = on.size ? nearMiddle(room, (x, k) => on.has(k)) : middlePick(room, () => true);
+      }
+    }
+    rows.push({ level, room, pick, state: stateOf(level), here: view.phase !== "read" });
+    for (let lv = level - 1, x = pick >= 0 ? T.info.diags[room][pick] : -1; lv >= 0; lv--) {
+      const p = lv > 0 ? middlePick(x, () => true) : -1;
+      rows.push({ level: lv, room: x, pick: p, state: stateOf(lv), here: false });
+      if (p >= 0) x = T.info.diags[x][p];
+    }
+    return rows;
+  }
+
+  function drawTree(view, wv) {
+    const el = $("tree"), n = T.sch.n, names = T.sch.names, rows = treeRows(view, wv), top = T.lens.levels - 1;
+    const px = 3, side = n * px, gap = 18, rowH = side + gap, x0 = 38, tx = x0 + side + 16;
+    const { ctx, w, h } = fit(el, rows.length * rowH - gap + 4);
+    ctx.clearRect(0, 0, w, h);
+    Object.assign(treeGeo, { rows, x0, px, rowH, side });
+    const Y = (k) => 2 + k * rowH;
+    ctx.textBaseline = "middle";
+    rows.forEach((row, k) => {
+      const y = Y(k), r = row.room, done = row.state === "done", now = row.state === "now";
+      // Level number: filled once the level's tables are done, outlined while the level is in progress.
+      ctx.fillStyle = done ? CYAN : "#0b100e";
+      ctx.fillRect(4, y + side / 2 - 9, 24, 18);
+      if (!done) { ctx.strokeStyle = now ? CYAN : rgba(FAINT, 0.5); ctx.lineWidth = 1; ctx.strokeRect(4.5, y + side / 2 - 8.5, 23, 17); }
+      ctx.fillStyle = done ? "#04100f" : now ? INK : FAINT; ctx.font = `11px ${MONO}`; ctx.textAlign = "center";
+      ctx.fillText(String(row.level), 16, y + side / 2 + 0.5);
+      // The room's grid: its diagram, or its mundane grid at level 0, with the tiles of the room one row down lit.
+      ctx.fillStyle = "#070a09"; ctx.fillRect(x0 - 1, y - 1, side + 2, side + 2);
+      ctx.textAlign = "left";
+      if (r < 0) {
+        ctx.fillStyle = FAINT; ctx.font = `12px ${MONO}`;
+        ctx.fillText(k ? "" : `room ${names[view.room]} is not ${top - view.level} levels below room T`, tx, y + side / 2);
+        return;
+      }
+      const child = row.pick >= 0 ? T.info.diags[r][row.pick] : -1;
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        let fill;
+        if (row.level === 0) fill = T.info.cells[r][i * n + j] ? rgba(INK, 0.34) : "#0c1210";
+        else {
+          const x = T.info.diags[r][i * n + j], joins = T.joins[x];
+          fill = x === child ? rgba(CYAN, 0.42) : joins ? rgba(INK, joins > 1 ? 0.34 : 0.2) : "#0c1210";
+        }
+        ctx.fillStyle = fill; ctx.fillRect(x0 + j * px, y + i * px, px, px);
+      }
+      if (row.here) {
+        ctx.save(); ctx.strokeStyle = CYAN; ctx.lineWidth = 1.5; ctx.shadowColor = CYAN; ctx.shadowBlur = 8;
+        ctx.strokeRect(x0 - 3.25, y - 3.25, side + 6.5, side + 6.5); ctx.restore();
+      }
+      // Name, the tile that unfurls, and how far the program has got with the room's table.
+      const lines = [[`room ${names[r]}`, INK, `13px ${MONO}`], [joinText(r), DIM, `11.5px ${MONO}`]];
+      if (row.pick >= 0) lines.push([`row ${Math.floor(row.pick / n) + 1}, column ${(row.pick % n) + 1} is room ${names[child]}`, DIM, `11.5px ${MONO}`]);
+      else if (row.level === 0) lines.push(["mundane grid", DIM, `11.5px ${MONO}`]);
+      lines.push([row.here ? "in the Room grid above" : done ? "table done" : now ? "level in progress" : "table waits", row.here ? CYAN : FAINT, `11px ${UI}`]);
+      const lh = side / lines.length;
+      lines.forEach(([text, color, font], q) => { ctx.fillStyle = color; ctx.font = font; ctx.fillText(text, tx, y + lh * (q + 0.5)); });
+    });
+    // Funnels: from the tile that unfurls to the whole grid one row down.
+    rows.forEach((row, k) => {
+      if (row.pick < 0 || row.room < 0 || k + 1 >= rows.length || rows[k + 1].room < 0) return;
+      const i = Math.floor(row.pick / n), j = row.pick % n, a = x0 + j * px, b = Y(k) + (i + 1) * px, ny = Y(k + 1) - 1;
+      ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(x0 - 1, ny); ctx.lineTo(x0 + side + 1, ny); ctx.lineTo(a + px, b); ctx.closePath();
+      ctx.fillStyle = rgba(CYAN, 0.08); ctx.fill();
+      ctx.strokeStyle = rgba(CYAN, 0.55); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(x0 - 1, ny); ctx.moveTo(a + px, b); ctx.lineTo(x0 + side + 1, ny); ctx.stroke();
+      ctx.save(); ctx.fillStyle = CYAN; ctx.shadowColor = CYAN; ctx.shadowBlur = 6;
+      ctx.fillRect(a, b - px, px, px); ctx.restore();
+    });
+    const D = top - (view.phase === "level" ? view.level : top);
+    $("tree-sub").textContent = view.phase !== "level" ? `room T at level ${top} down to level 0`
+      : D ? `room ${names[view.room]} at level ${view.level}, ${D} ${D === 1 ? "level" : "levels"} below room T`
+      : view.room === T.info.start ? `room T at level ${top}` : `room ${names[view.room]} at level ${top}; the answer reads only room T at this level`;
+  }
+
+  // The tree row and grid cell under the pointer.
+  function treeAt(e) {
+    const G = treeGeo, n = T.sch.n, r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top - 2;
+    const k = Math.floor(y / G.rowH);
+    if (k < 0 || k >= G.rows.length || y - k * G.rowH > G.side) return null;
+    const i = Math.floor((y - k * G.rowH) / G.px), j = Math.floor((x - G.x0) / G.px);
+    return { row: G.rows[k], cell: i >= 0 && j >= 0 && i < n && j < n ? i * n + j : -1 };
+  }
+  function treeTip(e) {
+    const at = treeAt(e), n = T.sch.n, names = T.sch.names;
+    if (!at || at.row.room < 0) { hideTip(); return; }
+    const { row, cell } = at, lines = [`level ${row.level} · room ${names[row.room]}: ${joinText(row.room)}`];
+    if (cell >= 0) {
+      const where = `row ${Math.floor(cell / n) + 1}, column ${(cell % n) + 1}`;
+      if (row.level === 0) lines.push(`${where}: ${T.info.cells[row.room][cell] ? "open cell" : "wall"}`);
+      else { const x = T.info.diags[row.room][cell]; lines.push(`${where}: room ${names[x]}, ${joinText(x)}`); }
+    }
+    lines.push("click to jump to the start of this room's table at this level");
+    showTip(lines.join("\n"), e);
+  }
+
   const sameTable = (a, b) => Array.isArray(a) && !!b && a.length === b.length && a.every((v, k) => v === b[k]);
   const steps = (entry) => (entry > 0n ? fmt(entry - 1n) : "no passage");
 
@@ -618,7 +780,7 @@
     drawCommand(vm, seg); drawField(vm); drawIO(vm, seg);
     if (T.lens) {
       const view = roomView(vm, seg), wv = view.w >= 0 ? walkView(view.w, view.phase === "print" ? T.tape.length : vm.frame) : null;
-      drawRoom(vm, view, wv); drawRoomPanels(vm, seg, view, wv);
+      drawRoom(vm, view, wv); drawRoomPanels(vm, seg, view, wv); drawTree(view, wv);
     }
     drawStack(vm); drawBlocks(vm); drawListing(vm);
   }
@@ -764,11 +926,11 @@
       lines.push(`row ${i}, column ${j}`);
       if (i * P + j >= view.read) lines.push("not read yet");
       else if (view.grid === 1) lines.push(type ? "open cell" : "wall");
-      else {
-        const joined = PAIRS.filter(([a, b]) => T.info.pattern[type][a][b]).map(([a, b]) => SIDE[a] + SIDE[b]);
-        lines.push(`room ${T.sch.names[type]}: ${joined.length ? "joins " + joined.join(" ") : "joins no doorways"}`);
-      }
+      else lines.push(`room ${T.sch.names[type]}: ${joinText(type)}`);
     }
+    // A diagram tile under the pointer unfurls into the row below the room in the Room tree.
+    const n = T.sch.n, focus = view.phase !== "read" && view.grid === 0 && type < 100 ? { level: view.level, room: view.room, k: (i - 1) * n + j - 1 } : null;
+    if (JSON.stringify(focus) !== JSON.stringify(treeFocus)) { treeFocus = focus; drawTree(view, G.wv); }
     const wv = G.wv, here = (ev) => { const c = T.lens.node(ev.n); return c && c.i === i && c.j === j; };
     if (wv) {
       const took = wv.walk.visits.slice(0, wv.n).find(here), waits = wv.waiting.find(here);
@@ -803,7 +965,15 @@
     filmEl.addEventListener("pointerleave", hideTip);
 
     $("room").addEventListener("pointermove", (e) => { if (T.lens) roomTip(e); });
-    $("room").addEventListener("pointerleave", hideTip);
+    $("room").addEventListener("pointerleave", () => { hideTip(); if (treeFocus) { treeFocus = null; if (roomGeo.view) drawTree(roomGeo.view, roomGeo.wv); } });
+    $("tree").addEventListener("pointermove", (e) => { if (T.lens) treeTip(e); });
+    $("tree").addEventListener("pointerleave", hideTip);
+    $("tree").addEventListener("click", (e) => {
+      const at = T.lens ? treeAt(e) : null;
+      if (!at || at.row.room < 0) return;
+      const seg = T.segs.find((g) => g.level === at.row.level && g.room === at.row.room);
+      if (seg) go(seg.f);
+    });
 
     $("transport").addEventListener("click", (e) => { const b = e.target.closest("[data-act]"); if (b) ACTIONS[b.dataset.act](); });
     $("speeds").addEventListener("click", (e) => { const b = e.target.closest("[data-speed]"); if (b) setSpeed(+b.dataset.speed); });

@@ -194,6 +194,7 @@ kbd { font: 10.5px/1.4 var(--mono); color: var(--ink); border: 1px solid var(--h
 .sw.took { background: color-mix(in srgb, var(--cyan) 42%, #0b100e); }
 .sw.wait { background: none; box-shadow: inset 0 0 0 1.5px var(--cyan); }
 .sw.hand { background: var(--cyan); box-shadow: 0 0 7px var(--cyan); }
+.sw.tile { width: 5px; height: 5px; margin: 0 4.5px; border-radius: 0; background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
 .sw.path { height: 0; border-radius: 0; background: none; border-top: 2px solid var(--ink); }
 .sw.goal { width: 8px; height: 8px; margin: 0 3px; border-radius: 0; background: none; box-shadow: inset 0 0 0 1.5px var(--cyan); transform: rotate(45deg); }
 .sw.box { width: 11px; height: 11px; margin: 0 1.5px; background: color-mix(in srgb, var(--c) 14%, transparent); box-shadow: inset 0 0 0 1px var(--c); }
@@ -274,6 +275,7 @@ kbd { font: 10.5px/1.4 var(--mono); color: var(--ink); border: 1px solid var(--h
 .field-well canvas, .chart-well canvas { display: block; width: 100%; }
 .chart-well { padding: 6px; }
 .chart-well canvas { cursor: crosshair; }
+#tree { cursor: pointer; }
 .check { display: flex; align-items: center; gap: 9px; height: 20px; margin-top: 12px; font: 12.5px/20px var(--mono); color: var(--ink); white-space: nowrap; }
 .check span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .pairs { display: grid; grid-template-columns: auto minmax(0,1fr) minmax(0,1fr); grid-auto-rows: 19px; gap: 2px 0; align-items: center; font: 12.5px/19px var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }

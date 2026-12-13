@@ -133,8 +133,8 @@ in `tool.js`, and `node tool.js embed --write` then copies the input into `data.
 - **Deck:** play or reverse at 2 to 2,000,000 commands per second, step by command, by source line
   or by walk, jump to the input, to a level or to the print, or drag either strip.
 - **Panels:** the command and the stone that ran it, the six stones on the field, the numbers
-  read, the level list, the output, the room grid, the walk, the doorway table, the stack, the
-  loops and branches around the command, and the program listing.
+  read, the level list, the output, the room grid, the walk, the doorway table, the room tree, the
+  stack, the loops and branches around the command, and the program listing.
 - **Level list:** one row per level, with the steps from the left doorway of room `T` to its right
   doorway once the level is done.
 - **Room grid:** the 21 by 21 padded grid the program works on. While the program reads, the grid
@@ -142,6 +142,13 @@ in `tool.js`, and `node tool.js embed --write` then copies the input into `data.
   levels 1 to 9 the grid is that room's diagram. During a walk the grid marks the cell of each
   frame a pass took, of each frame that waits and of the frame in hand, the route from the first
   doorway, and the border cell where the walk ends.
+- **Room tree:** one row per level, from room `T` at level 9 at the top to a mundane grid at level
+  0 at the bottom. Each row draws one room's grid, lights the tiles of the room one row down, and
+  draws lines from the tile that unfurls to the whole grid of that room. The rows above the room in
+  the room grid lead down from room `T` to that room. The rows below follow the tile under the
+  pointer in the room grid, else the walk's frame in hand, else the route cell nearest the middle,
+  then the tile nearest the middle. A click on a row jumps to the start of that room's table at that
+  level.
 - **Doorway table:** the six pairs of sides of the room in progress, with the steps in the table
   of the level before and the walk results of the level in progress.
 - **Stack:** the values the program works on, then one bar for the walk's frames, the room loop's
