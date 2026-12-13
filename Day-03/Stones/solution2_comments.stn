@@ -73,57 +73,62 @@ purple left                                                             each map
     red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
     purple left purple up purple right purple right                     stone P 1 column east
     red down one green up green down red down one red down one yellow down green up red up one red down one green up orange down two  any trees? (P > 0)
-    purple left                                                         each tree P, last tree first
-        red down one green up green down red down one red down one yellow down green up orange right one red down one green up  Q = G[P], the nearest tree west of P
-        red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one red down one yellow down red down one yellow down yellow down orange right one  Pn = G[P + 3], the tree before P
-        green down red up one orange left two                           more trees? (0 < Pn)
-        red down one red down one yellow down green up red down one red down one yellow down green up red up two green up red up two green up red up two green up red up two green up green down red down two green up red up two yellow down orange right one red down one green up  lim = G[P + 4]
-        red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red down one yellow down orange right one  fP = G[P + 1], f of tree P
-        red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red up one orange left two  is Q a tree? (0 < Q)
-        red down one green up red down one red down one yellow down yellow left red down one red down one green up yellow right  B = 2 - fP
-        red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up green down red up three green up  cs = P, the slot in the column of P
-        red down two green up red down two green up red down two green up red down two green up red down two green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red up two green up red up two green up red up two green up red down one green up red up two green up red up two green up red up two green up red up two green up red up two green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up  lay out the pair values
+    purple up                                                           then walk from each tree
         red up one green down orange up two
-        purple left                                                     each step of the walk west and north of P
-            purple up                                                   then Q is a tree: test the square
-                red down one green up green down red down one red down one yellow down green up red down one yellow down orange right one  fQ = G[Q + 1], f of tree Q
-                red up two green up red up two green up red up two green up red up two green up green down red down two green up yellow down  a = fQ + B
-                green down red down one red down one yellow down green up red up two green up red up two green up red up two green up red up two green up green down red down two green up yellow down orange right one  cX = G[P + a], the corner beside P
-                red up one orange left two                              a tree there? (0 < cX)
-                purple up                                               then test the corner beside Q
-                    red down one green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow down orange right one  cY = G[Q + a], the corner beside Q
-                    red down one orange up two                          4 trees? (cY == 1)
-                    purple up                                           then count the square
-                        red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down one yellow down red down three green up  T += 1
+        purple left                                                     each tree P, last tree first
+            red down one green up green down red down one red down one yellow down green up orange right one red down one green up  Q = G[P], the nearest tree west of P
+            red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one red down one yellow down red down one yellow down yellow down orange right one  Pn = G[P + 3], the tree before P
+            green down red up one orange left two                       more trees? (0 < Pn)
+            red down one red down one yellow down green up red down one red down one yellow down green up red up two green up red up two green up red up two green up red up two green up green down red down two green up red up two yellow down orange right one red down one green up  lim = G[P + 4]
+            red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red down one yellow down orange right one  fP = G[P + 1], f of tree P
+            red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red up one orange left two  is Q a tree? (0 < Q)
+            red down one green up red down one red down one yellow down yellow left red down one red down one green up yellow right  B = 2 - fP
+            red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up green down red up three green up  cs = P, the slot in the column of P
+            red down two green up red down two green up red down two green up red down two green up red down two green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red up two green up red up two green up red up two green up red down one green up red up two green up red up two green up red up two green up red up two green up red up two green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up  lay out the pair values
+            red up one green down orange up two
+            purple left                                                 each step of the walk west and north of P
+                purple up                                               then Q is a tree: test the square
+                    red down one green up green down red down one red down one yellow down green up red down one yellow down orange right one  fQ = G[Q + 1], f of tree Q
+                    red up two green up red up two green up red up two green up red up two green up green down red down two green up yellow down  a = fQ + B
+                    green down red down one red down one yellow down green up red up two green up red up two green up red up two green up red up two green up green down red down two green up yellow down orange right one  cX = G[P + a], the corner beside P
+                    red up one orange left two                          a tree there? (0 < cX)
+                    purple up                                           then test the corner beside Q
+                        red down one green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow down orange right one  cY = G[Q + a], the corner beside Q
+                        red down one orange up two                      4 trees? (cY == 1)
+                        purple up                                       then count the square
+                            red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down one yellow down red down three green up  T += 1
+                        purple down                                     else
+                        purple right                                    end if
+                        red down one green up orange right one          Qn = G[Q], the next tree west
                     purple down                                         else
+                        red down one green up red up one yellow up orange right one  drop a; G[0] = 0, a read to keep stone O in step
+                        red down one red down one yellow down green up red down one red down one yellow down green up yellow down orange right one  Qn = G[Q], the next tree west
                     purple right                                        end if
-                    red down one green up orange right one              Qn = G[Q], the next tree west
+                    green down red up one orange left two red down one green up red down one red down one yellow down green up  is Qn a tree? (0 < Qn)
+                    red up one green down orange up two                 the walk goes on
                 purple down                                             else
-                    red down one green up red up one yellow up orange right one  drop a; G[0] = 0, a read to keep stone O in step
-                    red down one red down one yellow down green up red down one red down one yellow down green up yellow down orange right one  Qn = G[Q], the next tree west
+                    red down one green up red down one yellow down orange right one  M5W = G[Q + 1] = G[1], minus the slots in a row
+                    red up two green up red up two green up red up two green up red up two green up yellow down  cs += M5W, the row above
+                    green down red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red down one green up orange down two  more rows? (cs > lim)
+                    red down one red down one yellow down green up green down red down two green up orange right one  Q = G[cs], the nearest tree west of cs
+                    green down red up one orange left two red down one green up red down one red down one yellow down red down one yellow down green up red down one red down one yellow down green up red down one red down one yellow down green up  is Q a tree? (0 < Q)
                 purple right                                            end if
-                green down red up one orange left two red down one green up red down one red down one yellow down green up  is Qn a tree? (0 < Qn)
-                red up one green down orange up two                     the walk goes on
-            purple down                                                 else
-                red down one green up red down one yellow down orange right one  M5W = G[Q + 1] = G[1], minus the slots in a row
-                red up two green up red up two green up red up two green up red up two green up yellow down  cs += M5W, the row above
-                green down red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red down one green up orange down two  more rows? (cs > lim)
-                red down one red down one yellow down green up green down red down two green up orange right one  Q = G[cs], the nearest tree west of cs
-                green down red up one orange left two red down one green up red down one red down one yellow down red down one yellow down green up red down one red down one yellow down green up red down one red down one yellow down green up  is Q a tree? (0 < Q)
-            purple right                                                end if
+                                                                        continue?
+                purple up
+                red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+                purple right
+            purple right                                                end loop
+            purple up purple down purple right                          drop the flag
+            red down two green up red down two green up red down two green up red down two green up red down two green up red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red down one red down one yellow down green up red down one red down one yellow down green up yellow down red up one yellow up red down one red down one yellow down green up red down one red down one yellow down green up yellow down  drop the pair values; P = Pn
+            red down one green up red down one red down one yellow down green up red down one red down one yellow down green up  more trees?
                                                                         continue?
             purple up
-            red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
             purple right
         purple right                                                    end loop
-        purple up purple down purple right                              drop the flag
-        red down two green up red down two green up red down two green up red down two green up red down two green up red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red down one red down one yellow down green up red down one red down one yellow down green up yellow down red up one yellow up red down one red down one yellow down green up red down one red down one yellow down green up yellow down  drop the pair values; P = Pn
-        red down one green up red down one red down one yellow down green up red down one red down one yellow down green up  more trees?
-                                                                        continue?
-        purple up
-        purple right
-    purple right                                                        end loop
-    orange up one                                                       skipped when the map has no trees
+    purple down                                                         else
+        red up one red down one orange up two purple left purple right orange up one  stone P west as the walk would move it
+        red up one red down one orange up two purple left purple right orange up one  and a second column west
+    purple right                                                        end if
     red up one orange right one red down three orange up two purple up purple down purple right  read G[0] and drop the read; stone O back to column 5
     red down one red down one yellow down red down one yellow down green up red up one yellow up yellow down  G goes under T and M; drop P
     red down one yellow down green down red up one orange down two      M += 1; more maps? (0 > M)

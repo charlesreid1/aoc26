@@ -1,5 +1,6 @@
-"""Writes the Day 3 solution in stones (https://github.com/zphixon/stones): solution.stn has the
-commands only, and solution_comments.stn adds a comment per line.
+"""Writes the Day 3 solutions in stones (https://github.com/zphixon/stones): solution.stn (part 1)
+and solution2.stn (part 2) have the commands only; solution_comments.stn and
+solution2_comments.stn add a comment per line.
 
 Run: python3 gen.py
 """
@@ -8,9 +9,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "stones"))
-from stones_lib import (ADD, APPEND, DIV, DROP_BOOL, DUP, EQ, FINISH, GT, IN, KEYWORDS, LT, MUL, NOOP, NTH, P,
-                        PRINT, PRINTC, START, SUB, SWAP, TRUE, Frame, Program, const, roll)
-from stones_lib import commands as stones_commands
+from stones_lib import (ADD, APPEND, DIV, DROP_BOOL, EQ, FINISH, GT, IN, KEYWORDS, LT, MUL, NOOP, NTH, P,
+                        NUDGE, PRINT, PRINTC, START, SUB, TRUE, Frame, Program, const)
 
 NOT = "green right"
 TWO = [P[1], P[1], ADD]
@@ -281,7 +281,7 @@ SLOT = 5
 PAIRS = ["lim", "cs", "B", "P", "Q"]
 
 
-def build2(order=PAIRS, opts=(0, 0, 0, 0), costs=None):
+def build2():
     prog = Day3Program()
     emit = prog.emit
     f = Frame([])
@@ -292,14 +292,6 @@ def build2(order=PAIRS, opts=(0, 0, 0, 0), costs=None):
 
     def times(k, name):
         return f.push("_k", list(const(k))) + f.op(MUL, name)
-
-    def measure(key, fn):
-        def go():
-            start = len(prog.lines)
-            fn()
-            if costs is not None:
-                costs[key] = sum(len(stones_commands(text)) for text, _, _ in prog.lines[start:])
-        return go
 
     emit("", "Day 3 part 2 in stones. The numbers come from shape.py:")
     emit("", "python3 shape.py ../input | stones solution2.stn")
@@ -393,8 +385,15 @@ def build2(order=PAIRS, opts=(0, 0, 0, 0), costs=None):
         prog.east_shift()
         emit(f.copy("P") + f.push("_0", [P[0]]) + f.swap() + f.op(GT, "go"), "any trees? (P > 0)")
         f.pop()
-        loop("each tree P, last tree first", each_P, nudge=False)
-        emit([NOOP], "skipped when the map has no trees")
+
+        def walk():
+            emit(TRUE)
+            loop("each tree P, last tree first", each_P, nudge=False)
+
+        def no_walk():
+            emit(NUDGE, "stone P west as the walk would move it")
+            emit(NUDGE, "and a second column west")
+        branch("then walk from each tree", walk, no_walk)
         emit(f.push("_0", [P[0]]) + nth(f, "x", "G") + f.push("_9", [P[9]]) + f.op(EQ, "b") + DROP_BOOL,
              "read G[0] and drop the read; stone O back to column 5")
         f.pop()
@@ -412,7 +411,7 @@ def build2(order=PAIRS, opts=(0, 0, 0, 0), costs=None):
         emit(f.lift("fP") + f.push("_2", TWO) + f.op(SUB, "B") + div_one(f), "B = 2 - fP")
         emit(f.copy("P"), "cs = P, the slot in the column of P")
         f.names[-1] = "cs"
-        emit(arrange(f, ["T", "M", "more", "Pn"] + order + ["G", "flag"]), "lay out the pair values")
+        emit(arrange(f, ["T", "M", "more", "Pn"] + PAIRS + ["G", "flag"]), "lay out the pair values")
         emit(TRUE)
         loop("each step of the walk west and north of P", each_step)
         emit(DROP_BOOL + f.pop(), "drop the flag")
@@ -421,11 +420,11 @@ def build2(order=PAIRS, opts=(0, 0, 0, 0), costs=None):
              + f.op(ADD, "P"), "drop the pair values; P = Pn")
         emit(arrange(f, ["T", "M", "P", "G", "more"]), "more trees?")
 
-    final = order + ["G", "flag", "cont"]
+    final = PAIRS + ["G", "flag", "cont"]
 
     def each_step():
         f.pop()
-        branch("then Q is a tree: test the square", measure("process", process), measure("nextrow", nextrow))
+        branch("then Q is a tree: test the square", process, nextrow)
 
     def process():
         emit(f.lift("Q") + f.dup() + f.bury(2) + plus(1, "x") + nth(f, "fQ", "G"), "fQ = G[Q + 1], f of tree Q")
@@ -441,7 +440,7 @@ def build2(order=PAIRS, opts=(0, 0, 0, 0), costs=None):
             f.pop()
             dT = f.depth("T")
             branch("then count the square",
-                   measure("count", lambda: emit(f.lift("T") + plus(1, "T") + f.bury(dT), "T += 1")), None)
+                   lambda: emit(f.lift("T") + plus(1, "T") + f.bury(dT), "T += 1"), None)
             emit(f.swap() + nth(f, "Qn", "G"), "Qn = G[Q], the next tree west")
 
         def no_corner():
@@ -455,7 +454,6 @@ def build2(order=PAIRS, opts=(0, 0, 0, 0), costs=None):
              "the walk goes on")
 
     def nextrow():
-        assert order == PAIRS
         emit(f.swap() + plus(1, "x") + nth(f, "M5W", "G"), "M5W = G[Q + 1] = G[1], minus the slots in a row")
         emit(f.lift("cs") + f.op(ADD, "cs"), "cs += M5W, the row above")
         emit(f.dup() + f.copy("lim") + f.swap() + f.op(GT, "cont"), "more rows? (cs > lim)")
