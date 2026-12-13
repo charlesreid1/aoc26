@@ -5,7 +5,7 @@
   "use strict";
   const S = root.Stones || (root.Stones = typeof require !== "undefined" ? require("./stones.js") : {});
   const KEY = 256;
-  const MAX_FRAMES = 4000000;
+  const MAX_FRAMES = 12000000;
 
   class Tape {
     constructor(program, input, lens) {
