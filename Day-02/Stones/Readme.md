@@ -1,22 +1,24 @@
 # Day 2 in Stones
 
-`solution.stn` solves Day 2 in [stones](https://github.com/zphixon/stones), an esoteric language
-whose commands move colored stones around a 12 by 6 field. `solution_comments.stn` is the same
-program with a comment on each line. `gen.py` writes both `.stn` files from the helpers in
-`stones/stones_lib.py`; edit `gen.py`, then run `gen.py` to regenerate both `.stn` files.
+`solution.stn` and `solution2.stn` solve Day 2 parts 1 and 2 in [stones](https://github.com/zphixon/stones),
+an esoteric language whose commands move colored stones around a 12 by 6 field.
+`solution_comments.stn` and `solution2_comments.stn` are the same programs with a comment on each
+line. `gen.py` writes all four `.stn` files from the helpers in `stones/stones_lib.py`; edit
+`gen.py`, then run `gen.py` to regenerate all four `.stn` files.
 [`stones/Readme.md`](../../stones/Readme.md) covers building the interpreter, the debugging flags,
 and the patterns the helpers implement.
 
-The program does the arithmetic of [`Day-02/Python/solution_stones.py`](../Python/solution_stones.py).
+Part 1 does the arithmetic of [`Day-02/Python/solution_stones.py`](../Python/solution_stones.py),
+and part 2 does the arithmetic of [`Day-02/Python/solution_bare.py`](../Python/solution_bare.py).
 
 ## Input numbers
 
 Stones reads one integer per line, so `shape.awk` turns each color into its place in `roygbv`:
 r is 0, o is 1, y is 2, g is 3, b is 4 and v is 5. A `-1` after the last color ends the numbers.
 `shape.awk` skips spaces and line breaks, and stops with an error, without printing the `-1`, on
-any other character.
+any other character. Both programs read these numbers.
 
-## Program
+## Part 1 program
 
 Waypoint `p` has color `p mod 6`, and the robot starts on waypoint 0, so the robot's waypoint is
 also the distance the robot has traveled. The stack holds `p`. For each color `c` the program
@@ -31,6 +33,23 @@ The program reads the first number before the loop and the next number at the en
 and goes around again while the number is at least 0. An input with no colors skips the loop and
 prints 0.
 
+## Part 2 program
+
+The rearranged program uses up the colors in the order r, v, b, g, y, o. Every move in that order
+is 6 steps except the first move onto each new color, which falls short of 6 by the steps back
+through `roygbv` from the previous color. The shortfalls add up to the steps from red back to the
+last color used, so for `n` colors the distance is
+
+```
+6 * n - 6 + k
+```
+
+where `k` is the lowest color number above 0 in the program, or 6 when every color is red. The
+stack holds `n` and `k`, starting at 0 and 6. For each color `c` above 0 the program tests
+`c > k`, then either drops `c` or makes `c` the new `k`; the program drops a red `c` (0) untested.
+Then `n` goes up by 1. The loop reads its numbers in the same order as the part 1 loop, and an
+input with no colors prints 0.
+
 ## Generating the solution
 
 From this folder:
@@ -38,6 +57,7 @@ From this folder:
 ```
 python3 gen.py
 stones -v solution.stn
+stones -v solution2.stn
 ```
 
 `gen.py` stops with an error if a comment contains a stones keyword, or if a stone other than
@@ -50,10 +70,13 @@ Run from this folder:
 ```
 awk -f shape.awk ../example | stones solution.stn
 awk -f shape.awk ../input | stones solution.stn
+awk -f shape.awk ../example | stones solution2.stn
+awk -f shape.awk ../input | stones solution2.stn
 ```
 
-On the example the program prints 16. The loop runs 40 commands per color, and a random program
-of 20,000 colors takes 0.15 seconds.
+On the example, part 1 prints 16 and part 2 prints 25. Part 1's loop runs 40 commands per color,
+and a random program of 20,000 colors takes 0.15 seconds. Part 2's loop runs 29 commands for a red
+color and 47 or 48 commands for any other color.
 
 Every waypoint number has to fit a 64-bit integer, which holds for any program under 10^18 colors.
 
@@ -64,6 +87,7 @@ stone ever ran into another stone:
 
 ```
 awk -f shape.awk ../example | stones -o solution.stn | grep -c -E 'pushed|blocked'
+awk -f shape.awk ../example | stones -o solution2.stn | grep -c -E 'pushed|blocked'
 ```
 
 ## Glass-box viewer

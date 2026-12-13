@@ -20,7 +20,7 @@
      "title": "Part 1",
      "sub": "distance the robot travels",
      "lines": [
-      "                                                                        Day 2 in stones. The numbers come from shape.awk:",
+      "                                                                        Day 2 part 1 in stones. The numbers come from shape.awk:",
       "                                                                        awk -f shape.awk ../input | stones solution.stn",
       "",
       "red up one green right green right green right                          stone G to column 11; junk bool",
