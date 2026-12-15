@@ -29,7 +29,7 @@
   </div>
 </header>
 
-<p class="brief">A stones program is a list of moves for six colored stones on a 12 x 6 grid. Each move is one stack command. Play the Day 2 solution on the example or on a larger program, forward or backward, one command per frame.</p>
+<p class="brief">A stones program is a list of moves for six colored stones on a 12 x 6 grid. Each move is one stack command. Play the Day 2 solutions on the example or on a larger program, forward or backward, one command per frame.</p>
 
 <nav class="tabs" role="tablist" aria-label="Sheets">
   <button class="tab" role="tab" id="tab-problem" data-view="problem" aria-controls="bay-problem"><i class="lamp"></i><span class="kn">1</span><span class="kl">Problem</span></button>
@@ -54,8 +54,16 @@
           <li><b>b: waypoint 11 to waypoint 16</b><span>5</span></li>
         </ol>
         <h3>Part 2</h3>
-        <p>Run the same letters in a new order: at each step the robot takes a remaining letter whose waypoint lies farthest ahead. Report the total number of steps.</p>
-        <p class="aside">The stones program on the other two tabs solves part 1. Number the waypoints from 0, and waypoint p has the color in place p mod 6 of <b>roygbv</b>, so the robot's waypoint is also the distance traveled.</p>
+        <p>Run the same letters in a new order: at each step the robot takes a remaining letter whose waypoint lies farthest ahead. Report the total number of steps. The example program <b>obbvb</b> rearranges into <b>vbbbo</b> and travels 25 steps:</p>
+        <ol class="steps">
+          <li><b>v: waypoint 0 to waypoint 5</b><span>5</span></li>
+          <li><b>b: waypoint 5 to waypoint 10</b><span>5</span></li>
+          <li><b>b: waypoint 10 to waypoint 16</b><span>6</span></li>
+          <li><b>b: waypoint 16 to waypoint 22</b><span>6</span></li>
+          <li><b>o: waypoint 22 to waypoint 25</b><span>3</span></li>
+        </ol>
+        <p>Give each color its place in <b>roygbv</b>, r 0 up to v 5. The rearranged program uses up the colors in the order r, v, b, g, y, o. Every move is 6 steps except the first move onto each new color, which falls short of 6 by the steps back through <b>roygbv</b> from the previous color. Those shortfalls add up to 6 - k, where k is the lowest color number above 0 in the program, or 6 when every color is red, so n colors travel 6 * n - 6 + k steps. <b>obbvb</b> has n = 5 and k = 1 for o: 6 * 5 - 6 + 1 = 25.</p>
+        <p class="aside">Number the waypoints from 0, and waypoint p has the color in place p mod 6 of <b>roygbv</b>, so the robot's waypoint is also the distance traveled. The part 1 program keeps the robot's waypoint p. The part 2 program keeps n and k, and its waypoint chart draws the rearranged program of the first n colors, which ends at waypoint 6 * n - 6 + k. The tape deck on the other two tabs picks the part.</p>
       </div>
     </div>
   </div>
@@ -138,7 +146,7 @@
             <li><span class="lt mini w3"><b>g</b></span>letter not read yet</li>
             <li><span class="lt mini w3 rd"><b>g</b></span>letter read</li>
             <li><span class="lt mini w3 rd cur"><b>g</b></span>color in progress</li>
-            <li><span class="num">5</span>under a letter: steps that color took</li>
+            <li><span class="num">5</span><span id="step-key">under a letter: steps that color took</span></li>
             <li>-1 ends the input</li>
             <li>click a letter to jump to its first command</li>
           </ul>
@@ -149,7 +157,7 @@
         <div class="mod">
           <div class="lab"><span>Waypoints</span><span class="sub" id="way-sub"></span></div>
           <div class="well chart-well"><canvas id="way" aria-label="The robot's waypoints, six to a row"></canvas></div>
-          <ul class="key">
+          <ul class="key" id="way-key">
             <li><i class="sw wp"></i>waypoint p: row p / 6, column p mod 6, in its color</li>
             <li><i class="sw dot"></i>robot, at waypoint p; the line traces its last 10 hops</li>
             <li><i class="sw colsw"></i>column of the color c that the stack holds</li>
@@ -184,8 +192,8 @@
           <div class="stack" id="stack"></div>
           <ul class="key row">
             <li><i class="sw sq s3"></i>stone that computed the value</li>
-            <li><b class="nm">p</b>name from the program's comments</li>
-            <li><i class="ex">row * 6</i>how the value was computed</li>
+            <li><b class="nm" id="name-key">p</b>name from the program's comments</li>
+            <li><i class="ex" id="expr-key">row * 6</i>how the value was computed</li>
           </ul>
         </div>
         <div class="mod">
@@ -211,7 +219,7 @@
 </section>
 
 <footer class="foot">
-  <span><kbd>Space</kbd> play, pause · <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> reverse, pause, play · <kbd>,</kbd> <kbd>.</kbd> one command · <kbd>Left</kbd> <kbd>Right</kbd> one line · <kbd>[</kbd> <kbd>]</kbd> one color · <kbd>1</kbd>-<kbd>3</kbd> jump to a section · <kbd>-</kbd> <kbd>=</kbd> speed</span>
+  <span><kbd>Space</kbd> play, pause · <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> reverse, pause, play · <kbd>,</kbd> <kbd>.</kbd> one command · <kbd>Left</kbd> <kbd>Right</kbd> one line · <kbd>[</kbd> <kbd>]</kbd> one color · <kbd>1</kbd>-<kbd>3</kbd> jump to a section · <kbd>-</kbd> <kbd>=</kbd> speed · <kbd>T</kbd> other part</span>
   <span>Stones · Tape side B</span>
 </footer>
 
