@@ -19,7 +19,8 @@ require("./lens.js");
 
 const HERE = __dirname, DAY_DIR = path.join(HERE, "..", "..", "Day-02"), STONES_DIR = path.join(DAY_DIR, "Stones");
 const TAPES = [
-  { id: "part1", file: "solution_comments.stn", plain: "solution.stn", title: "Part 1", sub: "distance the robot travels" },
+  { id: "part1", part: 1, file: "solution_comments.stn", plain: "solution.stn", title: "Part 1", sub: "distance the robot travels" },
+  { id: "part2", part: 2, file: "solution2_comments.stn", plain: "solution2.stn", title: "Part 2", sub: "distance of the rearranged program" },
 ];
 const INPUTS = [
   { id: "example", file: "example", title: "Example" },
@@ -28,13 +29,14 @@ const INPUTS = [
 const read = (p) => fs.readFileSync(p, "utf8");
 const textLines = (text) => text.split("\n").filter((l) => l.trim() !== "");
 const EMBEDS = INPUTS.map((i) => "Day-02/" + i.file).concat(TAPES.map((t) => "Day-02/Stones/" + t.file));
+const plainOf = (colors, part) => (part === 1 ? S.day2Plain(colors) : S.day2Plain2(colors));
 
 // ---- embed ----------------------------------------------------------------------------------
 
 function dataText() {
   const data = {
     inputs: Object.fromEntries(INPUTS.map((i) => [i.id, textLines(read(path.join(DAY_DIR, i.file)))])),
-    tapes: TAPES.map((t) => ({ id: t.id, file: t.file, title: t.title, sub: t.sub, lines: read(path.join(STONES_DIR, t.file)).split("\n") })),
+    tapes: TAPES.map((t) => ({ id: t.id, part: t.part, file: t.file, title: t.title, sub: t.sub, lines: read(path.join(STONES_DIR, t.file)).split("\n") })),
   };
   return "// Written by \"node tool.js embed --write\" from these files. Edit them, then run the command again.\n" +
     EMBEDS.map((f) => "//   " + f + "\n").join("") +
@@ -78,6 +80,7 @@ function larger(args) {
   pl.ps.slice(1).forEach((p, k) => { hops[p - pl.ps[k]]++; });
   console.log(`${colors.length} colors; hops of 1 to 6 steps: ${hops.slice(1).join(", ")}`);
   console.log(`part 1: the robot travels ${pl.distance} steps`);
+  console.log(`part 2: the rearranged program travels ${S.day2Plain2(colors).distance} steps`);
   if (fs.existsSync(file) && read(file) === text) { console.log("Day-02/larger-input is current."); return; }
   if (!args.includes("--write")) { console.log("Day-02/larger-input differs. Run: node tool.js larger" + (at >= 0 ? ` --colors ${n}` : "") + " --write"); return; }
   fs.writeFileSync(file, text);
@@ -218,27 +221,46 @@ function shapeCheck(file) {
   ok(got === want, `${path.basename(file)}: lens.js shapes the colors differently from shape.awk`);
 }
 
-// The lens against the rule in Day-02/Python/solution_stones.py, at every frame.
-function lensRun(label, source, colors) {
+// The lens against the rule in Day-02/Python/solution_stones.py (part 1) or solution_bare.py
+// (part 2), at every frame.
+function lensRun(label, source, colors, part) {
   const program = S.compile(source), lens = S.day2Lens(program), input = S.day2Shape(colors);
-  const pl = S.day2Plain(colors), N = colors.length;
+  const pl = plainOf(colors, part), N = colors.length, rule = part === 1 ? "solution_stones.py" : "solution_bare.py";
+  ok(lens.part === part, `${label}: the lens reads part ${lens.part}`);
   const vm = new S.VM(program, input, lens.after);
   lens.init(vm);
   const lineEnd = (note) => program.notes.map((n, k) => (n === note ? program.lineOps[k][1] : -1)).filter((k) => k >= 0);
   const pictures = new Map();   // op -> names the top of the stack must carry
   const expect = (note, names) => lineEnd(note).forEach((k) => pictures.set(k, names));
-  expect("read c; is c at least 0?", ["p", "c", "more"]);
-  expect("c, x = p + 6 - c", ["c", "x"]);
-  expect("p = c + 6 * (x / 6), the next waypoint of color c", ["p"]);
-  expect("continue?", ["p", "c", "more"]);
-  expect("drop the end marker", ["p"]);
+  if (part === 1) {
+    expect("read c; is c at least 0?", ["p", "c", "more"]);
+    expect("c, x = p + 6 - c", ["c", "x"]);
+    expect("p = c + 6 * (x / 6), the next waypoint of color c", ["p"]);
+    expect("continue?", ["p", "c", "more"]);
+    expect("drop the end marker", ["p"]);
+  } else {
+    expect("read c; is c at least 0?", ["n", "k", "c", "more"]);
+    expect("is c above 0?", ["n", "k", "c", "c > 0"]);
+    expect("is c above k?", ["n", "k", "c", "c > k"]);
+    expect("drop c", ["n", "k"]);
+    expect("k = c", ["n", "k"]);
+    expect("n += 1", ["n", "k"]);
+    expect("continue?", ["n", "k", "c", "more"]);
+    expect("drop the end marker", ["n", "k"]);
+    expect("minus 6, the distance", ["dist"]);
+  }
   const top = (d) => vm.stack[vm.stack.length - 1 - d];
   let frames = 0, mismatches = 0, building = 0, pictureFails = 0;
   const miss = (what) => { if (mismatches++ < 3) console.log(`  FAIL: ${label} frame ${frames}: ${what}`); };
   for (;;) {
     const st = lens.state(vm);
-    if (st.pIdx >= 0) { if (Number(vm.stack[st.pIdx]) !== pl.ps[st.done]) miss(`p is ${vm.stack[st.pIdx]}, the rule gives ${pl.ps[st.done]} after ${st.done} colors`); }
-    else if (vm.frame > 12 && !vm.halt) building++;
+    if (part === 1) {
+      if (st.pIdx >= 0) { if (Number(vm.stack[st.pIdx]) !== pl.ps[st.done]) miss(`p is ${vm.stack[st.pIdx]}, the rule gives ${pl.ps[st.done]} after ${st.done} colors`); }
+      else if (vm.frame > 12 && !vm.halt) building++;
+    } else if (st.nIdx >= 0 && st.kIdx >= 0) {
+      const n = Number(vm.stack[st.nIdx]), k = Number(vm.stack[st.kIdx]), want = pl.ks[st.kd ? st.done + 1 : st.done];
+      if (n !== st.done || k !== want) miss(`n = ${n} and k = ${k}, the rule gives n = ${st.done} and k = ${want}`);
+    } else if (vm.frame > 12 && !st.fin) building++;
     const res = vm.step();
     if (!res) break;
     frames++;
@@ -253,14 +275,16 @@ function lensRun(label, source, colors) {
       }
     }
   }
-  ok(mismatches === 0, `${label}: ${mismatches} frames where p disagrees with the rule in solution_stones.py`);
+  const kept = part === 1 ? lens.rec.ps : lens.rec.ks, want = part === 1 ? pl.ps : pl.ks;
+  ok(mismatches === 0, `${label}: ${mismatches} frames where the stack disagrees with the rule in ${rule}`);
   ok(pictureFails === 0, `${label}: ${pictureFails} stack pictures disagree with the lens names`);
-  ok(lens.rec.ps.length === N + 1 && lens.rec.ps.every((p, k) => p === pl.ps[k]), `${label}: the waypoints the lens kept differ from the rule in solution_stones.py`);
+  ok(kept.length === N + 1 && kept.every((v, k) => v === want[k]), `${label}: the values the lens kept after each color differ from the rule in ${rule}`);
   ok(vm.aux.done === N && vm.aux.fin === 1, `${label}: the lens counted ${vm.aux.done} of ${N} colors`);
   ok(vm.halt && vm.halt.code === 0, `${label}: exit ${vm.halt ? vm.halt.code + " (" + vm.halt.why + ")" : "none"}`);
-  ok(vm.out === pl.distance + "\n", `${label}: printed ${JSON.stringify(vm.out)}, the rule in solution_stones.py gives ${pl.distance}`);
+  ok(vm.out === pl.distance + "\n", `${label}: printed ${JSON.stringify(vm.out)}, the rule in ${rule} gives ${pl.distance}`);
   ok(vm.collisions === 0, `${label}: ${vm.collisions} collisions`);
-  console.log(`  ${label}: ${frames} frames, prints ${vm.out.trim()}, p equals the rule in solution_stones.py at every frame (${building} frames building the new p)`);
+  console.log(`  ${label}: ${frames} frames, prints ${vm.out.trim()}, ${part === 1 ? "p equals" : "n and k equal"} the rule in ${rule} at every frame ` +
+    `(${building} frames ${part === 1 ? "building the new p" : "updating n or k"})`);
   return frames;
 }
 
@@ -296,25 +320,47 @@ async function check(args) {
   });
   console.log("the rules in solution.py and solution_stones.py give the puzzle's example distances and agree on every input.");
 
-  const source = read(path.join(STONES_DIR, TAPES[0].file));
-  // Random programs, some empty, run straight through: the printed distance against the rule.
-  const next = rng(2026);
-  let randomBad = 0;
-  for (let k = 0; k < 60; k++) {
-    const n = k < 3 ? k : Math.floor(next() * 200), colors = [];
-    for (let j = 0; j < n; j++) colors.push(Math.floor(next() * 6));
-    const vm = new S.VM(S.compile(source), S.day2Shape(colors));
-    while (vm.step());
-    if (vm.out !== S.day2Plain(colors).distance + "\n" || vm.halt.code !== 0 || vm.collisions) randomBad++;
-  }
-  ok(randomBad === 0, `${randomBad} of 60 random programs print a distance other than the rule's`);
-  console.log("random programs: 60 programs of 0 to 199 colors print the distance the rule gives.");
+  // Part 2: the rule in solution_bare.py against solution2.py's sum of steps over the rearranged
+  // program, and the puzzle's examples.
+  [["rybryb", "rrbbyy"], ["vrvbvg", "rvvvbg"]].forEach(([s, want]) => {
+    const got = S.day2Rearrange(S.day2Parse([s])).map((c) => S.DAY2_LETTERS[c]).join("");
+    ok(got === want, `"${s}" should rearrange into ${want}, got ${got}`);
+  });
+  const examples2 = [["rybryb", 32], ["vrvbvg", 33], ["groovyyoyo", 55], ["roygbvroygbvroygbv", 103], ["obbvb", 25], ["rrr", 18], ["", 0]];
+  examples2.forEach(([s, want]) => {
+    const colors = S.day2Parse([s]);
+    ok(S.day2Plain2(colors).distance === want && S.day2Distance2(colors) === want, `"${s}" rearranged should travel ${want}`);
+  });
+  files.forEach((f) => {
+    const colors = S.day2Parse(textLines(read(f))), pl = S.day2Plain2(colors);
+    ok(pl.distance === S.day2Distance2(colors), `${path.basename(f)}: the part 2 rules in Day-02/Python disagree`);
+    // The chart draws the rearranged first i colors; that program ends where the rule puts the robot.
+    const off = pl.ps.findIndex((p, i) => { const ps = S.day2Path2(colors.slice(0, i)); return ps[ps.length - 1] !== p; });
+    ok(off < 0, `${path.basename(f)}: the rearranged first ${off} colors end off 6 * n - 6 + k`);
+  });
+  console.log("the rules in solution2.py and solution_bare.py give the puzzle's part 2 example distances and agree on every input,");
+  console.log("and the rearranged first n colors of every input end at waypoint 6 * n - 6 + k.");
 
-  const t = TAPES[0];
-  for (const inp of INPUTS) {
+  const sources = TAPES.map((t) => read(path.join(STONES_DIR, t.file)));
+  // Random programs, some empty, run straight through: the printed distance against the rule.
+  TAPES.forEach((t, j) => {
+    const next = rng(2026);
+    let randomBad = 0;
+    for (let k = 0; k < 60; k++) {
+      const n = k < 3 ? k : Math.floor(next() * 200), colors = [];
+      for (let i = 0; i < n; i++) colors.push(Math.floor(next() * 6));
+      const vm = new S.VM(S.compile(sources[j]), S.day2Shape(colors));
+      while (vm.step());
+      if (vm.out !== plainOf(colors, t.part).distance + "\n" || vm.halt.code !== 0 || vm.collisions) randomBad++;
+    }
+    ok(randomBad === 0, `${t.title}: ${randomBad} of 60 random programs print a distance other than the rule's`);
+    console.log(`random programs, ${t.title.toLowerCase()}: 60 programs of 0 to 199 colors print the distance the rule gives.`);
+  });
+
+  for (const [j, t] of TAPES.entries()) for (const inp of INPUTS) {
     console.log(`${t.title} (${t.file}), ${inp.title.toLowerCase()} (Day-02/${inp.file}):`);
     const colors = S.day2Parse(textLines(read(path.join(DAY_DIR, inp.file))));
-    const frames = lensRun("lens", source, colors);
+    const frames = lensRun("lens", sources[j], colors, t.part);
     const data = S.DATA.tapes.find((d) => d.id === t.id), program = S.compile(data.lines.join("\n"));
     const tape = new S.Tape(program, S.day2Shape(S.day2Parse(S.DATA.inputs[inp.id])), S.day2Lens(program));
     const segs = tape.lens.segments(tape);
@@ -341,10 +387,10 @@ async function check(args) {
       ok(n === frames, `${t.plain} runs ${n} commands, ${t.file} runs ${frames}`);
     }
   }
-  if (fs.existsSync(real)) {
+  if (fs.existsSync(real)) TAPES.forEach((t, j) => {
     console.log(`${t.title} (${t.file}), puzzle input (Day-02/input):`);
-    lensRun("puzzle input", source, S.day2Parse(textLines(read(real))));
-  }
+    lensRun("puzzle input", sources[j], S.day2Parse(textLines(read(real))), t.part);
+  });
 
   if (bin) {
     console.log("collision programs:");
