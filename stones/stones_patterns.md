@@ -244,6 +244,9 @@ Costs are in commands.
   number.
 - **Zero drop:** a value known to be 0 goes away with a single `+` into the number below. Day 11
   drops the pair counter with a `+` after the counter reaches 0.
+- **Drop for a value of any type:** `9 ==` compares the top value with a number and leaves a bool,
+  and a bool drop removes the bool: 5 vertical commands. Day 3 part 2 drops a number this way, and
+  Day 4 drops each barcode's array this way, since an array compared with a number gives `false`.
 - **Sum drop:** m numbers on top of the stack fold into one number with m - 1 `+` commands, and
   `0 * +` drops the sum: m + 2 commands in place of 3m. Day 11 drops five scalars with 7 commands.
 - **Two rolls in a row:** Day 11 part 2 buries a pair `d p` under the ring with the stack laid out
@@ -524,6 +527,3 @@ No stones program here has tested these strategies:
   its count, with a balanced inner loop per label.
 - **Insertion sort:** spin a sorted circle to the insertion point, bury the new value there, and
   keep spinning to the starting point, at about N spins per insertion.
-- **Drop for a value of any type:** `9 ==` compares the top value with a number and leaves a bool,
-  and a bool drop removes the bool: 5 vertical commands. A small test program dropped an array
-  this way.
