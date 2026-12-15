@@ -325,7 +325,7 @@ kbd { font: 10.5px/1.4 var(--mono); color: var(--ink); border: 1px solid var(--h
 
 /* ---------- barcode list and the printed sheet ---------- */
 .levels { display: grid; gap: 2px; align-content: start; }
-.codes-list { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--hair-2) transparent; }
+.codes-list { position: relative; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--hair-2) transparent; }
 .levels .t b { font-weight: 400; color: var(--c); }
 .levels .t b.c0 { color: var(--faint); }
 .levels .lv { display: grid; grid-template-columns: 26px minmax(0,1fr) auto; gap: 0 9px; align-items: center; height: 19px; padding-right: 7px; border-radius: 2px; cursor: pointer; font: 12.5px/19px var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
