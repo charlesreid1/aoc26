@@ -1,5 +1,6 @@
-"""Writes the Day 4 solution in stones (https://github.com/zphixon/stones): solution.stn has the
-commands only, and solution_comments.stn adds a comment per line.
+"""Writes the Day 4 solutions in stones (https://github.com/zphixon/stones): solution.stn (part 1)
+and solution2.stn (part 2) have the commands only; solution_comments.stn and
+solution2_comments.stn add a comment per line.
 
 Run: python3 gen.py
 """
@@ -258,5 +259,44 @@ def build():
     return prog
 
 
+def build2():
+    prog = Day4Program()
+    emit = prog.emit
+    f = Frame([])
+    branch, loop = blocks(prog, f)
+
+    emit("", "Day 4 part 2 in stones. The numbers come from shape.py:")
+    emit("", "python3 shape.py ../input | stones solution2.stn")
+    emit("", "")
+    setup(emit)
+    emit(f.push("L", [P[0]]), "L = 0, the cells of the whole document")
+    emit(f.push("B", [IN]) + negate(f, "B"), "read the barcode count; B = -count")
+    emit([START], "A starts")
+    append_table(emit)
+    emit(TRUE)
+
+    def each_barcode():
+        emit(f.push("m", [IN]) + f.dup() + f.lift("L") + f.op(ADD, "L") + f.bury(2),
+             "read m, the length of the barcode; L += m")
+        emit(negate(f, "k"), "k = -m counts the cells, to 0")
+        emit(TRUE)
+
+        def copy_cell():
+            emit([IN, APPEND], "read a cell; append the cell")
+            emit(plus(f, 1, "k") + below_zero(f, "more"), "k += 1; more cells? (0 > k)")
+        loop("each cell of the barcode", copy_cell)
+        emit(f.op(ADD, "B"), "drop k, which is 0")
+        emit(plus(f, 1, "B") + below_zero(f, "more"), "B += 1; more barcodes? (0 > B)")
+    loop("each barcode: append its cells to A", each_barcode, nudge=False)
+    emit(f.op(ADD, "L"), "drop B, which is 0")
+    prog.east_shift()
+    prog.east_shift()
+    pad_and_scan(prog, f)
+    emit(f.lift("n") + [PRINT, P[0], "green left"], "print n; stone G steps aside")
+    emit([P[9], P[1], ADD, PRINTC], "newline")
+    return prog
+
+
 if __name__ == "__main__":
     build().write(HERE / "solution.stn", HERE / "solution_comments.stn")
+    build2().write(HERE / "solution2.stn", HERE / "solution2_comments.stn")

@@ -71,7 +71,7 @@ python3 shape.py ../input | stones solution.stn
 ```
 
 Day 4's input is a list of barcodes, so `Day-04/Stones/shape.py` turns the barcodes into numbers
-with the counts first, and the Day 4 program reads exactly that many numbers:
+with the counts first, and the Day 4 programs read exactly that many numbers:
 
 ```
 python3 shape.py ../input | stones solution.stn

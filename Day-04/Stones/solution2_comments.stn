@@ -1,0 +1,91 @@
+                                                                        Day 4 part 2 in stones. The numbers come from shape.py:
+                                                                        python3 shape.py ../input | stones solution2.stn
+
+red up one green right green right green right                          stone G to column 11; junk bool
+red left one                                                            stone R to column 1; junk 2
+red up one yellow left                                                  stone Y to column 3; junk number
+orange up one orange left one                                           stone O to column 5; junk array
+red up one                                                              L = 0, the cells of the whole document
+blue down red up one yellow left red down one red down one green up yellow right  read the barcode count; B = -count
+orange up one                                                           A starts
+red down one orange down one                                            A[0] = 1
+red down one orange down one red up three orange down one red down one red down two yellow down red down three yellow down orange down one red up two red down three yellow down red down three yellow down orange down one red up two red down two yellow up red down three yellow down orange down one red up two red down three yellow up orange down one red down two red down two yellow up red down three yellow down red down three yellow down orange down one  A[1] to A[7], the table for seen = 0
+red up three orange down one red up three orange down one red up one orange down one red up one orange down one red up one orange down one red up one orange down one red up one orange down one  A[8] to A[14], the table for seen = 1
+red down one red down two yellow down red down three yellow down orange down one red up one orange down one red down one red down two yellow down red down three yellow down orange down one red up one orange down one red up one orange down one red up one orange down one red up one orange down one  A[15] to A[21], the table for seen = 2
+red up two red down three yellow down red down three yellow down orange down one red up one orange down one red up one orange down one red up two red down three yellow down red down three yellow down orange down one red up one orange down one red up one orange down one red up one orange down one  A[22] to A[28], the table for seen = 3
+red up two red down two yellow up red down three yellow down orange down one red up one orange down one red up one orange down one red up one orange down one red up two red down two yellow up red down three yellow down orange down one red up one orange down one red up one orange down one  A[29] to A[35], the table for seen = 4
+red up two red down three yellow up orange down one red up one orange down one red up one orange down one red up one orange down one red up one orange down one red up two red down three yellow up orange down one red up one orange down one  A[36] to A[42], the table for seen = 5
+red down two red down two yellow up red down three yellow down red down three yellow down orange down one red up one orange down one red up one orange down one red up one orange down one red up one orange down one red up one orange down one red down two red down two yellow up red down three yellow down red down three yellow down orange down one  A[43] to A[49], the table for seen = 6
+red up one green down orange up two
+purple left                                                             each barcode: append its cells to A
+    blue down green down red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red down one red down one yellow down green up  read m, the length of the barcode; L += m
+    red up one yellow left red down one red down one green up yellow right  k = -m counts the cells, to 0
+    red up one green down orange up two
+    purple left                                                         each cell of the barcode
+        blue down orange down one                                       read a cell; append the cell
+        red down one yellow down green down red up one orange down two  k += 1; more cells? (0 > k)
+                                                                        continue?
+        purple up
+        red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+        purple right
+    purple right                                                        end loop
+    yellow down                                                         drop k, which is 0
+    red down one yellow down green down red up one orange down two      B += 1; more barcodes? (0 > B)
+                                                                        continue?
+    purple up
+    purple right
+purple right                                                            end loop
+yellow down                                                             drop B, which is 0
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+purple left purple up purple right purple right                         stone P 1 column east
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+purple left purple up purple right purple right                         stone P 1 column east
+red up one yellow left red down one red down one green up yellow right  k = -L counts the cells past the end, to 0
+red up one green down orange up two
+purple left                                                             each cell past the end
+    red up three orange down one                                        append 8, a cell past the end
+    red down one yellow down green down red up one orange down two      k += 1; more? (0 > k)
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+purple left purple up purple right purple right                         stone P 1 column east
+red down one yellow down red up one red down one red down three yellow down red down two yellow up red down one  n = k + 1 = 1; start = 0; I = 50, the first cell; S = 1, no color yet
+orange left one                                                         A ends; stone O to column 4
+red down one red down three yellow down red down two yellow up orange right one  c = A[I]; stone O to column 5
+red up one green down orange up two
+purple left                                                             each step of the scan: cell c of class start, for n instructions
+    red down one green up red down one red down one yellow down green up yellow down orange right one  v = A[S + c], the S after cell c, or 0 for a clash
+    green down red up one orange left two                               no clash? (0 < v)
+    purple up                                                           then cell c fits the class
+        red down one green up                                           S = v goes under A
+        red down one red down one yellow down green up red down one red down one yellow down green up red up two green up red up two green up red up two green up red up two green up green down red down two green up yellow down green down red down one red down one yellow down red down one yellow down green up orange right one  I += n; c = A[I], the next cell of the class
+        green down red up three orange up two                           past the end? (c == 8)
+        purple up                                                       then the class ends
+            red up one yellow up orange right one                       S1 = A[0] = 1, a read that keeps stone O in step
+            red down one green up red down one red down one yellow down red down one yellow down green up  A goes under I and S
+            red down one red down one yellow down green up yellow down red up one yellow up yellow down  drop I and S
+            red down one red down one yellow down green up red down one red down one yellow down green up red down one yellow down  start += 1, the next class
+            red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one green up green down red down one red down one yellow down green up orange left two  more classes? (start < n)
+            red down one green up green down red up two green up red down one red down three yellow down red down two yellow up yellow down  I = 50 + start, the first cell of the class
+            green down red up two green up red up two green up red up two green up red up two green up red down one green up red up two green up red down one green up orange right one  c = A[I]
+            red down one red down one yellow down green up red down one red down one yellow down green up  more goes on top
+        purple down                                                     else
+            red up one green down orange up two                         the scan goes on
+        purple right                                                    end if
+    purple down                                                         else
+        red down one red down three yellow down red down two yellow up yellow down green down red down one red down one yellow down green up orange right one  v is 0, so I = v + 50, the first cell; c = A[I]
+        red up two green up red up two green up red up two green up red down one green up red up two green up red up one yellow up red down one yellow down red down one red down one yellow down green up  S = 1, no color yet, in place of the old I
+        red up two green up red up two green up red up two green up red up two green up red up one yellow up red up two green up  start = 0
+        red down two green up red down two green up red down two green up red down two green up red down two green up red down one yellow down red down two green up  n += 1
+        red up one green down orange up two                             the scan goes on
+    purple right                                                        end if
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red down two green up red down two green up red down two green up red down two green up red down two green up blue up red up one green left  print n; stone G steps aside
+red down three red down one yellow down blue left                       newline
