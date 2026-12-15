@@ -93,43 +93,53 @@ awk -f shape.awk ../example | stones -o solution2.stn | grep -c -E 'pushed|block
 ## Glass-box viewer
 
 [`html/day2/index.html`](../../html/day2/index.html) at the repo root has three tabs. The problem
-tab summarizes both parts of the puzzle. The example input tab replays `solution_comments.stn` on
-`../example`, one frame per executed command: 212 frames. The larger input tab replays the program
-on `../larger-input`, 120 colors: 4,467 frames. Open the file in a browser. The page needs no
-server and no build.
+tab summarizes both parts of the puzzle. The example input tab replays `solution_comments.stn`
+(212 frames) and `solution2_comments.stn` (279 frames) on `../example`, one frame per executed
+command. The larger input tab replays both programs on `../larger-input`, 120 colors: 4,467 frames
+for part 1 and 5,341 for part 2. Open the file in a browser. The page needs no server and no
+build.
 
 From `html/day2/`, `node tool.js larger --colors N --write` rewrites `Day-02/larger-input` with N
-seeded random colors, and `node tool.js embed --write` then copies the new program into `data.js`.
+seeded random colors, and `node tool.js embed --write` then copies the new input into `data.js`.
 
-- **Deck:** play or reverse at 2 to 20,000 commands per second, step by command, by source line
+- **Deck:** pick part 1 or part 2, play or reverse at 2 to 20,000 commands per second, step by command, by source line
   or by color, jump to the setup, the colors or the print, or drag either strip.
 - **Panels:** the command and the stone that ran it, the six stones on the field, the color
   letters with the steps each color took, the output, the waypoint chart, the color in progress,
   the hops by length, the stack, the loops and branches around the command, and the program
   listing.
 - **Waypoint chart:** six waypoints to a row, so waypoint `p` sits in row `p / 6` and column
-  `p mod 6`, in its color. The robot's last 10 hops arc over the waypoints they skip. While a
-  pass works, the chart marks the column of the color `c` on the stack, then `x = p + 6 - c`,
-  which lies in the row of the next stop, then the next stop `c + 6 * (x / 6)`.
+  `p mod 6`, in its color. The robot's last 10 hops arc over the waypoints they skip, and a hop
+  that stays in one column bows out to the left of the waypoints. While a pass works, the chart
+  marks the column of the color `c` on the stack, then `x = p + 6 - c`, which lies in the row of
+  the next stop, then the next stop `c + 6 * (x / 6)`.
+- **Waypoint chart, part 2:** the chart draws the rearranged program of the `n` colors counted so
+  far, red first, then violet, blue, green, yellow and orange, as one line with each hop in the
+  color it lands on. The rows stretch or shrink so every row the run reaches fills the chart, on
+  the example and on the larger input alike. The robot stands at the end of the program, waypoint
+  `6 * n - 6 + k`: row `n - 1` and column `k`, or the start of row `n` while every color is red.
+  A box marks the head of column `k`. Once a pass settles `k`, a diamond marks the new end,
+  `6 * n + k` with the new `k`. The steps under each color letter add up to the distance so far.
 - **Colors:** each stone has one color, used for its commands and for every stack value the
   stone computed, and the same six colors paint the waypoints r, o, y, g, b and v. Rose is the
   deck and the playhead. Aqua is the reading of the program: sections, value names and the marks
   on the waypoint chart.
 - **Keys:** `Space` play or pause; `J` `K` `L` reverse, pause, play; `,` `.` one command; `Left`
-  `Right` one source line; `[` `]` one color; `1` to `3` jump to a section; `-` `=` speed.
-- **Link:** the address bar keeps the tab, frame and speed, so a link reopens the frame.
+  `Right` one source line; `[` `]` one color; `1` to `3` jump to a section; `-` `=` speed; `T` the
+  other part.
+- **Link:** the address bar keeps the tab, part, frame and speed, so a link reopens the frame.
 
 `html/day2/stones.js` is a JavaScript port of the interpreter, and `html/day2/tape.js` runs a
 program once and keeps a full snapshot of the machine every 256 frames, so the deck plays backward
 as fast as forward; both files match the files of the same name in `html/day1/`.
 `html/day2/lens.js` reads the Day 2 stack: what each value is called, and the robot's waypoint
-after each color. Each rule in `lens.js` hangs on a comment that `gen.py` writes on a program
+after each color in part 1 or `k` after each color in part 2. Each rule in `lens.js` hangs on a comment that `gen.py` writes on a program
 line, and `lens.js` stops with an error naming the comment when that comment is missing.
 `lens.js` also turns the puzzle text into numbers the way `shape.awk` turns the text into numbers.
 In the browser console, `StonesConsole.tape.seek(f)` returns the machine at frame `f`.
 
-`html/day2/data.js` embeds `solution_comments.stn`, `Day-02/example` and `Day-02/larger-input`, so
-the page works from a `file://` address. After `python3 gen.py` changes the program, rewrite
+`html/day2/data.js` embeds both commented programs, `Day-02/example` and `Day-02/larger-input`,
+so the page works from a `file://` address. After `python3 gen.py` changes a program, rewrite
 `data.js`:
 
 ```
@@ -144,11 +154,14 @@ In `html/day2`, `node tool.js check` tests the port without the Rust build. The 
 - The collision rules give the results that the tests in the interpreter's `src/field.rs` expect.
 - `lens.js` and `shape.awk` print the same numbers, for `../input` too when that file exists.
 - The rules in `Day-02/Python/solution.py` and `Day-02/Python/solution_stones.py` give the
-  puzzle's example distances and agree on every input.
-- 60 random programs of 0 to 199 colors print the distance that the rule in
-  `solution_stones.py` gives.
-- On the example, the larger input and `../input`, the program prints the distance of that rule,
-  `p` equals that rule at every frame, and no stone runs into another stone.
+  puzzle's example distances and agree on every input, and so do the part 2 rules in
+  `Day-02/Python/solution2.py` and `Day-02/Python/solution_bare.py`. On every input, the
+  rearranged first `n` colors end at waypoint `6 * n - 6 + k`.
+- For each part, 60 random programs of 0 to 199 colors print the distance that the rule in
+  `solution_stones.py` (part 1) or `solution_bare.py` (part 2) gives.
+- On the example, the larger input and `../input`, each program prints the distance of its rule,
+  `p` (part 1) or `n` and `k` (part 2) equal that rule at every frame, and no stone runs into
+  another stone.
 - A backward seek equals a straight run.
 
 With the interpreter built, `--stones` also compares every frame of the example with the Rust
