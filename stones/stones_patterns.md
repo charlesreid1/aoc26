@@ -72,6 +72,14 @@ Stack pictures list values bottom to top, so in `a b` the value `b` is on top.
   - **Flag from a used number:** `0 *` turns the top number into the flag 0 (2 commands), and
     `0 * 1 +` turns the top number into the flag 1 (4 commands). Day 12 builds each flag from a
     number that the pass has finished with, so that number needs no drop.
+  - **Flag for a guarded test:** stones has no `and` or `or` command, so a Python test such as
+    `f < len(frontier) and frontier[f] == v` has no direct stones form, and running both halves
+    reads past the end of `frontier` and crashes the interpreter. The Python models in
+    `Day-05/Python/solution_bare.py` and `Day-05/Python/solution2_bare.py` write each such test
+    as nested ifs that set a flag (`hit = 0`, then `if f < len(frontier):` and inside that `if`,
+    `if frontier[f] == v: hit = 1`) and branch on `hit == 1`. The outer `if` guards a division
+    the same way: Day 5's `[A->B]` button tests `p >= pa` before dividing by `p // pa`, which is
+    0 when `p < pa`.
 - **Loop counters:** a counter that starts below 0 and counts up to 0 costs 5 commands per pass:
   `1 +`, then `dup 0 >` as the continue test. Day 1's spin counter starts at minus the number of
   spins needed, and Day 11's pair counter starts at `(6 - D) / 2`, minus the number of pairs. A
@@ -400,6 +408,11 @@ Costs are in commands.
     60 lines.
   - **Day 12:** the program matched `Day-12/Python/solution_stones.py` with each of the 36 rooms
     as the start room after 2, 5 and 10 levels.
+- **Overflow check:** stones wraps on overflow without an error (see Interpreter facts), so the
+  largest integer a Python model holds tells whether a port fits in 64 bits. A `sys.settrace`
+  function that recorded every integer local and return value of the Day 5 Python models found
+  the answer itself as the largest integer: 22,644 for part 1 and 39,659,180 for part 2, far
+  below 2^63.
 - **Named values:** `Frame` in `stones_lib.py` keeps a name for each value near the top of the
   stack. Each `Frame` method (`push`, `pop`, `op`, `dup`, `swap`, `bury`, `sink`, `lift`, `copy`)
   returns commands and updates the names, so `gen.py` asks for a value by name and `Frame` works
@@ -503,6 +516,18 @@ sit in an array.
   smallest number above p that is c more than a multiple of 6: `c + 6 * ((p + 6 - c) / 6)`. Adding
   6 before the division keeps the dividend above 0, so the truncating division rounds down, and
   the one `-` pairs with the one `/`. The robot starts on waypoint 0, so p is also the distance.
+- **Mod:** stones has no mod command, so `v mod m` for v of at least 0 is `v - v / m * m`, the
+  arithmetic inside Day 1's `DIVMOD_SLOT`. Day 5's `[oct]` button peels base-8 digits with that
+  mod and writes each digit at the next power of 10: `out += (v - v / 8 * 8) * place`,
+  `place *= 10` and `v /= 8`, until v is 0.
+- **Appending digits:** `v * 10^len(A) + A` appends the digits of A to v, and a v of 0 becomes A
+  with no separate case. Day 5's `[A]` button works this way.
+- **Digits from the left:** with p the smallest power of 10 above v (10 for v = 0, which shows
+  one digit), the top k digits of v are `v / (p / 10^k)` while p is at least 10^k. Subtracting
+  those digits times `p / 10^k` and dividing p by 10^k steps past the k digits, and p keeps
+  counting any zeros that lead the remaining digits. Day 5's `[A->B]` button walks v this way,
+  tests the top `len(A)` digits against A, and builds its result with `out * 10^len(B) + B` on a
+  match and `out * 10 + d` for a single digit d otherwise.
 
 ### Input shaping
 
@@ -513,6 +538,11 @@ sit in an array.
 - **Grid input:** `Day-12/Stones/shape.py` checks the Day 12 input with
   `Day-12/Python/solution_stones.py`, pads every grid with a ring of border cells, and prints the
   counts first. The stones program itself checks only the grid size.
+- **Fixed-width records:** `shape()` in `Day-05/Python/solution_bare.py` prints five numbers per
+  button whatever the button's kind: kind, A, 10^len(A), B and 10^len(B), with 0 and 1 in the
+  fields that a kind leaves unused. Button k starts at index 5k of one array, and the powers of 10
+  come from the label text, so stones never counts digits and a label such as `[05]` keeps its
+  leading zero.
 - **Python version first:** `Day-02/Python/solution_stones.py` and
   `Day-12/Python/solution_stones.py` solve the puzzle with what stones has: a stream of integers,
   arrays that the program fills once and then reads by index, and a list of frames in place of
@@ -527,3 +557,20 @@ No stones program here has tested these strategies:
   its count, with a balanced inner loop per label.
 - **Insertion sort:** spin a sorted circle to the insertion point, bury the new value there, and
   keep spinning to the starting point, at about N spins per insertion.
+- **Merge sort:** a bottom-up merge sort keeps to one array in progress. Each pass reads the
+  finished array, whose runs of width w are sorted, and appends runs of width 2w to the array in
+  progress, so log2(n) passes sort n values. The drop for a value of any type (see Stack idioms)
+  removes the old array after each pass. `merge_sort()` in `Day-05/Python/solution2_bare.py` is
+  the Python model, and its merge test guards both reads with a flag (see Control flow).
+- **Seen table over a bounded range:** no command changes a finished array, so a table of seen
+  values can't flip one entry. `solve2()` in `Day-05/Python/solution2_bare.py` keeps a table of
+  10,000 entries of 0 or 1 and rebuilds the table once per level of a breadth-first search: the
+  level's new values, sorted and without repeats, merge with the old table in one walk from 0 to
+  9,999. The Day 5 puzzle input takes 13 levels, so the rebuilds append 130,000 entries.
+- **Distinct values of a finished array:** a value counts once, at its first index. A search from
+  index 0 for the value at index x stops at x at the latest, so the search needs no bounds test.
+  `first_copies()` in `Day-05/Python/solution_bare.py` keeps each value whose search stops at the
+  value's own index, at up to x + 1 reads for the value at index x.
+- **Do-nothing choice:** Day 5 part 1 adds a `[*1]` button, which leaves the display alone, so
+  each level of presses keeps every value of the level before it, and three levels of one press
+  each cover every sequence of at most three presses.
