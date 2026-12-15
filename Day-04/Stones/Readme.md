@@ -130,6 +130,87 @@ periodic with `?` cells mixed in. A random input of 1,000 barcodes of 100 cells 
 commands and 6.6 seconds. Part 2 printed the answer of `solution2_bare.py` and `solution2.py` on 500
 random inputs of the same kind with 1 to 4 barcodes.
 
+## Glass-box viewer
+
+[`html/day4/index.html`](../../html/day4/index.html) at the repo root has three tabs. The problem
+tab summarizes both parts and draws the example barcodes with their fewest instructions. The
+example input tab replays `solution_comments.stn` on `../example` (9,641 frames) and
+`solution2_comments.stn` on `../example2` (11,631 frames), one frame per executed command. The
+larger input tab replays both programs on `../larger-input`, 32 lines of 4 to 16 cells cut from one
+barcode that 17 instructions print: 107,011 frames for part 1 and 31,338 for part 2. Open the file
+in a browser. The page needs no server and no build.
+
+From `html/day4/`, `node tool.js larger --lines N --write` rewrites `Day-04/larger-input` with N
+seeded lines, and `node tool.js embed --write` then copies the new input into `data.js`.
+
+- **Deck:** pick part 1 or part 2, play or reverse at 2 to 20,000 commands per second, step by
+  command, by source line or by pass of the scan, jump to the setup, the table, the copy, the
+  padding, the scan or the print, or drag either strip.
+- **Panels:** the command and the stone that ran it, the six stones on the field, the barcodes
+  with each barcode's answer so far, the output, the color table, the barcode in progress, the pass
+  in progress, the widths tried, the stack, the loops and branches around the command, and the
+  program listing.
+- **Barcode:** during the copy, the cells already in A, with the latest cell copied boxed. During
+  the scan, the cells wrap at a whole number of classes per row, so each class is a column: the
+  class under test is lit, the cell under test is boxed, the cells the class has read carry a dot,
+  a clash rings the cell, and the top row holds each finished class's instruction. A lamp under the
+  barcode compares n, start, I and S on the stack, and T in part 1, with the values the loop of
+  `solution_bare.py` has at the same point. Click a cell to jump to the pass that reads it.
+- **Color table:** A[1] to A[49] as a 7 by 7 grid, seen by cell c, with the entry the pass read
+  lit.
+- **Colors:** each stone has one color, used for its commands and for every stack value the stone
+  computed. A barcode cell takes the stone color of the same name, with violet as purple. Rose is
+  the deck and the playhead. Aqua is the reading of the program: sections, value names, the class
+  and cell under test, and the table entry read.
+- **Keys:** `Space` play or pause; `J` `K` `L` reverse, pause, play; `,` `.` one command; `Left`
+  `Right` one source line; `[` `]` one pass of the scan; `1` to `6` jump to a section; `-` `=`
+  speed; `T` the other part.
+- **Link:** the address bar keeps the tab, part, frame and speed, so a link reopens the frame.
+
+`html/day4/stones.js` and `html/day4/tape.js` match the files of the same name in `html/day12/`.
+`html/day4/lens.js` reads the Day 4 stack: what each value is called, and the barcode, width, class
+and cell the program has reached. Each rule in `lens.js` hangs on a comment that `gen.py` writes on
+a program line, and `lens.js` stops with an error naming the comment when that comment is missing.
+`lens.js` also turns the puzzle text into numbers the way `shape.py` turns the text into numbers.
+In the browser console, `StonesConsole.tape.seek(f)` returns the machine at frame `f`.
+
+`html/day4/data.js` embeds both commented programs, `Day-04/example`, `Day-04/example2` and
+`Day-04/larger-input`, so the page works from a `file://` address. After `python3 gen.py` changes a
+program, rewrite `data.js`:
+
+```
+cd ../../html/day4
+node tool.js embed --write
+```
+
+In `html/day4`, `node tool.js check` tests the port without the Rust build. The check passes when:
+
+- `data.js` is current, and `Day-04/larger-input` equals the input that `node tool.js larger`
+  gives for its line count.
+- The collision rules give the results that the tests in the interpreter's `src/field.rs` expect.
+- `lens.js` and `shape.py` print the same numbers, and `solution.py`, `solution_bare.py`,
+  `solution2.py`, `solution2_bare.py` and `lens.js` give the same answers, for `../input` too when
+  that file exists.
+- The example's barcodes take 3, 2, 5, 4, 1 and 1 instructions, as the asserts in `solution.py`
+  say, and `../example2` takes 16 in part 2.
+- 60 random inputs of 1 to 4 barcodes of 1 to 20 cells print the answer of the rule in both parts.
+- On the examples, the larger input and `../input`, both programs print the rule's answer; n,
+  start, I, S and c on the stack, and T in part 1, equal the loop of `solution_bare.py` at every
+  frame; and no stone runs into another stone.
+- A backward seek equals a straight run.
+
+With the interpreter built, `--stones` also compares every frame of the examples with the Rust
+interpreter (commands and field), and `--deep` adds the whole stack for the frames before A
+reaches the stack:
+
+```
+node tool.js check --stones /path/to/stones/target/release/stones --deep
+```
+
+The page's look follows `prototype3` of the control-panel-aesthetics repo. `html/day4/fonts.css`
+embeds Michroma, Chakra Petch and Share Tech Mono under the SIL Open Font License;
+`html/day4/LICENSE-FONTS.txt` has the license text.
+
 ## Collision check
 
 To check a run for stone collisions, count the push and block messages; a count of 0 means no
