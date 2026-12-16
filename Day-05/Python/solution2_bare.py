@@ -54,15 +54,15 @@ def solve2(stream):
             for k in range(n):
                 w = press(buttons, k, v)
                 if w < SCREEN:  # a press past four digits leaves v, which seen already holds
-                    reached.append(w)
+                    if seen[w] == 0:  # the read of seen[w] waits for the test of w
+                        reached.append(w)
         reached = merge_sort(reached)
         frontier = []
         last = -1
         for w in reached:
             if w > last:
-                if seen[w] == 0:
-                    frontier.append(w)
-                    total += w
+                frontier.append(w)
+                total += w
             last = w
         # The new seen copies the old seen and adds a 1 for each value of the sorted frontier.
         grown = []
