@@ -1,0 +1,602 @@
+                                                                        Day 5 in stones. The numbers come from shape.py:
+                                                                        python3 shape.py ../input | stones solution.stn
+
+red up one green right green right green right                          stone G to column 11; junk bool
+red left one                                                            stone R to column 1; junk 2
+red up one yellow left                                                  stone Y to column 3; junk number
+blue down                                                               read n, the button count
+green down red down two yellow up red up one yellow left red down one red down one green up yellow right  k = -5n counts the numbers of the buttons, to 0
+orange up one                                                           B starts: 5 numbers per button
+red up one green down orange up two                                     the loop runs at least once
+purple left                                                             each number of the buttons
+    blue down orange down one                                           read a number; append the number to B
+    red down one yellow down green down red up one orange down two      k += 1; more numbers? (0 > k)
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+purple left purple up purple right purple right                         stone P 1 column east
+yellow down                                                             drop k, which is 0
+red down one yellow down                                                m = n + 1 buttons, with [*1] as button n
+red down one orange down one red down one orange down one red down one orange down one red up one orange down one red down one orange down one  append the record of [*1]: 1, 1, 1, 0, 1
+orange left one                                                         B ends; stone O to column 5
+orange up one red up one orange down one orange left one                S = [0], the value before any press; stone O to column 4
+red down one red up one red up one                                      ns = 1, the length of S; i = 0; k = 0
+red up two green up red up two green up red up two green up red up two green up red up two green up red up two green up red up two green up red up two green up  B and S go on top
+
+orange up one                                                           level 1: V starts, the value of every button pressed on every value in S
+red up one green down orange up two                                     the loop runs at least once
+purple left                                                             each value S[i] and button k
+    red down one green up                                               B goes on top
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down two yellow up red down one red down one yellow down green up  j = 5k, where button k starts in B
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red up two yellow down orange right one red down one red down one yellow down red down one yellow down green up  pb = B[j + 4], under j
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one red down one yellow down red down one yellow down yellow down orange right one red down one red down one yellow down red down one yellow down green up  b = B[j + 3], under j
+    red up one red up one orange left two purple up purple down purple right  a dummy test brings stone O back to column 4
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one yellow down orange right one red down one red down one yellow down red down one yellow down green up  a = B[j + 1], under j
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one red down one yellow down yellow down orange right one red down one red down one yellow down red down one yellow down green up  pa = B[j + 2], under j
+    red up one red up one orange left two purple up purple down purple right  a dummy test brings stone O back to column 4
+    red down one green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up green down red down three green up orange right one red down one red down one yellow down red down one yellow down green up  v = S[i], under j
+    red down one green up red down one red down one yellow down green up red down one red down one yellow down green up orange right one  kind = B[j]; stone O stays in column 6 until the loop test
+    red down one green up red down one red down one yellow down red down two yellow down green up  B goes under the numbers of the button
+    red down one green up red down one red down two yellow down green up  S goes under the numbers of the button
+    green down red up one orange up two                                 kind == 0?
+    purple up                                                           then append A
+        yellow down                                                     drop kind, which is 0, into v
+        yellow up yellow down yellow left yellow right                  r = (v * pA + A - B) / pB, with B = 0 and pB = 1
+    purple down                                                         else
+        green down red down one orange up two                           kind == 1?
+        purple up                                                       then multiply by A
+            yellow up                                                   drop kind, which is 1, into v
+            yellow up yellow up yellow left yellow right                r = (v * pA * A - B) / pB, with pA = 1, B = 0 and pB = 1
+        purple down                                                     else
+            green down red down one red down one yellow down orange up two  kind == 2?
+            purple up                                                   then divide by A
+                red up one yellow up yellow down yellow up              drop kind; v * pA, with pA = 1
+                red down one green up red down one red down one yellow down green up  A goes under B
+                yellow left yellow right yellow up                      r = (v - B) / A * pB, with B = 0 and pB = 1
+            purple down                                                 else
+                green down red down two orange up two                   kind == 5?
+                purple up                                               then bksp
+                    red up one yellow up yellow down yellow up yellow down  drop kind; v * pA + A, with pA = 1 and A = 0
+                    yellow left red down one red down three yellow down red down one green up yellow right yellow up  r = (v - B) / 10 * pB, with B = 0 and pB = 1
+                purple down                                             else
+                    green down red up two orange up two                 kind == 4?
+                    purple up                                           then oct
+                        red up one yellow up yellow down                drop kind
+                        red up one yellow left                          out = A = 0; place = pA = 1; nv = -v; stone Y to column 2, so the loop divides first
+                        red up one green down orange up two             the loop runs at least once
+                        purple left                                     each octal digit of v
+                            green down red up three red down one green up yellow right  nq = nv / 8, which is -(v / 8)
+                            green down red down one red down one yellow down green up red up three yellow up yellow left  d = 8 * nq - nv, the last octal digit of v
+                            red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red down one red down one yellow down green up  out += d * place
+                            red down one green up red down one red down three yellow down yellow up red down one green up  place *= 10
+                            green down red up one orange down two       more digits? (0 > nv)
+                                                                        continue?
+                            purple up
+                            red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+                            purple right
+                        purple right                                    end loop
+                        red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+                        purple left purple up purple right purple right  stone P 1 column east
+                        yellow down red up one yellow up yellow down    drop nv, which is 0, and place
+                        yellow down yellow right                        r = (out + B) / pB, with B = 0 and pB = 1; stone Y to column 3
+                    purple down                                         else
+                        red up one yellow up yellow down                drop kind
+                        green down green down yellow left               out = v - v = 0; stone Y to column 2, so the walk divides first
+                        red down one                                    p = 1
+                        red up one green down orange up two             the loop runs at least once
+                        purple left                                     p *= 10 until p > v
+                            red down one red down three yellow down yellow up  p *= 10
+                            green down red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one yellow down orange down two  more? (v + 1 > p)
+                                                                        continue?
+                            purple up
+                            red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+                            purple right
+                        purple right                                    end loop
+                        red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+                        purple left purple up purple right purple right  stone P 1 column east
+                        red up one green down orange up two             the loop runs at least once
+                        purple left                                     each step of the walk over the digits of v
+                            green down red down one green up red up two green up red up two green up red up two green up red up two green up green down red down two green up orange down two  fewer digits to walk than A has? (pA > p)
+                            purple up                                   then hit = 0
+                                red up one                              hit = 0
+                            purple down                                 else
+                                red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one green up green down red down one red down one yellow down green up yellow right  q = p / pA
+                                red up one yellow left                  nq = -q
+                                red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow right  nt = v / nq, which is -(v / q)
+                                red up one yellow left                  t = -nt, the next digits of v
+                                red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up orange up two  do the next digits spell A? (t == A)
+                                purple up                               then hit = 1
+                                    red down one                        hit = 1
+                                purple down                             else
+                                    red up one                          hit = 0
+                                purple right                            end if
+                            purple right                                end if
+                            red down one orange up two                  hit == 1?
+                            purple up                                   then write B in place of A
+                                red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one green up yellow right  p = p / pA
+                                green down red down one green up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow up red up two green up red up two green up red up two green up red down one green up red up two green up yellow left red down one red down one yellow down green up  v -= A * p, which takes A off v
+                                red down one green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up yellow up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow down red down one green up  out = out * pB + B
+                            purple down                                 else
+                                red down one red down three yellow down red down one green up yellow right  p = p / 10
+                                green down red up one yellow left       np = -p
+                                red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow right  nd = v / np, which is -d for d the next digit of v
+                                green down red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up red up two green up red up two green up red up two green up red up two green up yellow down red down one red down one yellow down red down one yellow down green up  v += nd * p, which takes d off v
+                                red down one red down one yellow down green up red down one red down one yellow down green up red down one red down three yellow down yellow up yellow left red down one green up  out = out * 10 - nd
+                            purple right                                end if
+                            red down one red down one green up green down red down one red down one yellow down green up orange down two  more digits? (p > 1)
+                                                                        continue?
+                            purple up
+                            red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+                            purple right
+                        purple right                                    end loop
+                        red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+                        purple left purple up purple right purple right  stone P 1 column east
+                        red down one green up yellow right              out / p, with p = 1; stone Y to column 3
+                        yellow down                                     drop v, which is 0, into r
+                        red up two green up yellow down yellow down yellow down red up one yellow up yellow down  drop A, pA, B and pB
+                    purple right                                        end if
+                purple right                                            end if
+            purple right                                                end if
+        purple right                                                    end if
+    purple right                                                        end if
+    orange down one                                                     append r to V
+    red down one red down one yellow down green up red down one red down one yellow down green up red down one yellow down  k += 1
+    green down red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up orange up two  past the last button? (k == m)
+    purple up                                                           then the next value of S
+        red up one yellow up                                            k = 0
+        red up two green up red up two green up red up two green up red down one green up red up two green up red down one yellow down red down one red down one yellow down red down one yellow down green up  i += 1
+    purple down                                                         else
+    purple right                                                        end if
+    red down one red down one yellow down green up                      k goes back
+    red up two green up red up two green up red up two green up red up two green up green down red down two green up red up two green up red up two green up red up two green up red up two green up green down red down two green up orange left two  more pairs? (i < ns); stone O back to column 4
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+purple left purple up purple right purple right                         stone P 1 column east
+red up one orange right one                                             read S[0] so the finish of V brings stone O back to column 4
+orange left one                                                         V ends
+red down one green up red down three orange up two purple up purple down purple right  drop e
+red down one green up red down three orange up two purple up purple down purple right  drop S
+red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right  drop k
+red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right  drop i
+red down one red down one yellow down green up red down one red down one yellow down green up red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow up  nv = ns * m, the length of V
+red up one red up one red up one red up two green up red up two green up red up two green up red up two green up  tot = 0, the sum of the new S; cnt = 0, the length of the new S; x = 0
+orange up one                                                           the new S starts
+red up one green down orange up two                                     the loop runs at least once
+purple left                                                             each value V[x]
+    red up one red down one green up                                    y = 0, under V
+    red up one green down orange up two                                 the loop runs at least once
+    purple left                                                         each V[y] until V[y] == V[x]
+        red down one green up green down red down one red down one yellow down green up orange right one red down one red down one yellow down red down one yellow down green up  vy = V[y], under x
+        red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up orange right one  vx = V[x]
+        red up one red up one orange left two purple up purple down purple right  a dummy test brings stone O back to column 4
+        red down one red down one yellow down green up red down one red down one yellow down green up red down one yellow down red down one red down one yellow down green up  y += 1
+        red up two green up red up two green up red up two green up red up two green up orange up two  same value? (vy == vx)
+        purple up                                                       then the search stops
+            red up one red down one orange up two                       more = false
+        purple down                                                     else
+            red up one green down orange up two                         more = true
+        purple right                                                    end if
+                                                                        continue?
+        purple up
+        red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+        purple right
+    purple right                                                        end loop
+    red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+    purple left purple up purple right purple right                     stone P 1 column east
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up orange right one red down one green up  vx = V[x], under V
+    red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up orange right one red down one green up  vx2 = V[x], under V; stone O to column 6
+    red up two green up red up two green up red up two green up red up two green up green down red down two green up red up two green up red up two green up red up two green up red up two green up orange down two  does V[x] first appear at x? (y > x)
+    purple up                                                           then vx joins the new S
+        red down one red down one yellow down green up red down one red down one yellow down green up orange down one  append vx to the new S
+        red down one green up red up two green up red up two green up red up two green up red up two green up yellow down red down one red down one yellow down red down one yellow down green up  tot += vx
+        red down one red down one yellow down green up red down one red down one yellow down green up red down one yellow down red down one red down one yellow down green up  cnt += 1
+    purple down                                                         else
+        red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right red down one green up red down three orange up two purple up purple down purple right  drop vx and vx2
+    purple right                                                        end if
+    red down one green up red down one yellow down red down one green up  x += 1
+    red up two green up red up two green up red up two green up red up two green up green down red down two green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up orange left two  more values? (x < nv); stone O back to column 4
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+purple left purple up purple right purple right                         stone P 1 column east
+red up one orange right one                                             read V[0] so the finish of the new S brings stone O back
+orange left one                                                         the new S ends
+red down one green up red down three orange up two purple up purple down purple right  drop e
+red down one green up red down three orange up two purple up purple down purple right  drop V
+red down one green up red down three orange up two purple up purple down purple right  drop x
+red up two green up red up two green up red up two green up red down one green up red up two green up red down three orange up two purple up purple down purple right  drop nv
+red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right  drop tot
+red up one red up one red up two green up red up two green up red up two green up red up two green up red up two green up red up two green up red up two green up red down one green up red up two green up  ns = cnt; i = 0; k = 0; B and S go on top
+
+orange up one                                                           level 2: V starts, the value of every button pressed on every value in S
+red up one green down orange up two                                     the loop runs at least once
+purple left                                                             each value S[i] and button k
+    red down one green up                                               B goes on top
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down two yellow up red down one red down one yellow down green up  j = 5k, where button k starts in B
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red up two yellow down orange right one red down one red down one yellow down red down one yellow down green up  pb = B[j + 4], under j
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one red down one yellow down red down one yellow down yellow down orange right one red down one red down one yellow down red down one yellow down green up  b = B[j + 3], under j
+    red up one red up one orange left two purple up purple down purple right  a dummy test brings stone O back to column 4
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one yellow down orange right one red down one red down one yellow down red down one yellow down green up  a = B[j + 1], under j
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one red down one yellow down yellow down orange right one red down one red down one yellow down red down one yellow down green up  pa = B[j + 2], under j
+    red up one red up one orange left two purple up purple down purple right  a dummy test brings stone O back to column 4
+    red down one green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up green down red down three green up orange right one red down one red down one yellow down red down one yellow down green up  v = S[i], under j
+    red down one green up red down one red down one yellow down green up red down one red down one yellow down green up orange right one  kind = B[j]; stone O stays in column 6 until the loop test
+    red down one green up red down one red down one yellow down red down two yellow down green up  B goes under the numbers of the button
+    red down one green up red down one red down two yellow down green up  S goes under the numbers of the button
+    green down red up one orange up two                                 kind == 0?
+    purple up                                                           then append A
+        yellow down                                                     drop kind, which is 0, into v
+        yellow up yellow down yellow left yellow right                  r = (v * pA + A - B) / pB, with B = 0 and pB = 1
+    purple down                                                         else
+        green down red down one orange up two                           kind == 1?
+        purple up                                                       then multiply by A
+            yellow up                                                   drop kind, which is 1, into v
+            yellow up yellow up yellow left yellow right                r = (v * pA * A - B) / pB, with pA = 1, B = 0 and pB = 1
+        purple down                                                     else
+            green down red down one red down one yellow down orange up two  kind == 2?
+            purple up                                                   then divide by A
+                red up one yellow up yellow down yellow up              drop kind; v * pA, with pA = 1
+                red down one green up red down one red down one yellow down green up  A goes under B
+                yellow left yellow right yellow up                      r = (v - B) / A * pB, with B = 0 and pB = 1
+            purple down                                                 else
+                green down red down two orange up two                   kind == 5?
+                purple up                                               then bksp
+                    red up one yellow up yellow down yellow up yellow down  drop kind; v * pA + A, with pA = 1 and A = 0
+                    yellow left red down one red down three yellow down red down one green up yellow right yellow up  r = (v - B) / 10 * pB, with B = 0 and pB = 1
+                purple down                                             else
+                    green down red up two orange up two                 kind == 4?
+                    purple up                                           then oct
+                        red up one yellow up yellow down                drop kind
+                        red up one yellow left                          out = A = 0; place = pA = 1; nv = -v; stone Y to column 2, so the loop divides first
+                        red up one green down orange up two             the loop runs at least once
+                        purple left                                     each octal digit of v
+                            green down red up three red down one green up yellow right  nq = nv / 8, which is -(v / 8)
+                            green down red down one red down one yellow down green up red up three yellow up yellow left  d = 8 * nq - nv, the last octal digit of v
+                            red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red down one red down one yellow down green up  out += d * place
+                            red down one green up red down one red down three yellow down yellow up red down one green up  place *= 10
+                            green down red up one orange down two       more digits? (0 > nv)
+                                                                        continue?
+                            purple up
+                            red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+                            purple right
+                        purple right                                    end loop
+                        red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+                        purple left purple up purple right purple right  stone P 1 column east
+                        yellow down red up one yellow up yellow down    drop nv, which is 0, and place
+                        yellow down yellow right                        r = (out + B) / pB, with B = 0 and pB = 1; stone Y to column 3
+                    purple down                                         else
+                        red up one yellow up yellow down                drop kind
+                        green down green down yellow left               out = v - v = 0; stone Y to column 2, so the walk divides first
+                        red down one                                    p = 1
+                        red up one green down orange up two             the loop runs at least once
+                        purple left                                     p *= 10 until p > v
+                            red down one red down three yellow down yellow up  p *= 10
+                            green down red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one yellow down orange down two  more? (v + 1 > p)
+                                                                        continue?
+                            purple up
+                            red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+                            purple right
+                        purple right                                    end loop
+                        red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+                        purple left purple up purple right purple right  stone P 1 column east
+                        red up one green down orange up two             the loop runs at least once
+                        purple left                                     each step of the walk over the digits of v
+                            green down red down one green up red up two green up red up two green up red up two green up red up two green up green down red down two green up orange down two  fewer digits to walk than A has? (pA > p)
+                            purple up                                   then hit = 0
+                                red up one                              hit = 0
+                            purple down                                 else
+                                red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one green up green down red down one red down one yellow down green up yellow right  q = p / pA
+                                red up one yellow left                  nq = -q
+                                red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow right  nt = v / nq, which is -(v / q)
+                                red up one yellow left                  t = -nt, the next digits of v
+                                red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up orange up two  do the next digits spell A? (t == A)
+                                purple up                               then hit = 1
+                                    red down one                        hit = 1
+                                purple down                             else
+                                    red up one                          hit = 0
+                                purple right                            end if
+                            purple right                                end if
+                            red down one orange up two                  hit == 1?
+                            purple up                                   then write B in place of A
+                                red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one green up yellow right  p = p / pA
+                                green down red down one green up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow up red up two green up red up two green up red up two green up red down one green up red up two green up yellow left red down one red down one yellow down green up  v -= A * p, which takes A off v
+                                red down one green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up yellow up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow down red down one green up  out = out * pB + B
+                            purple down                                 else
+                                red down one red down three yellow down red down one green up yellow right  p = p / 10
+                                green down red up one yellow left       np = -p
+                                red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow right  nd = v / np, which is -d for d the next digit of v
+                                green down red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up red up two green up red up two green up red up two green up red up two green up yellow down red down one red down one yellow down red down one yellow down green up  v += nd * p, which takes d off v
+                                red down one red down one yellow down green up red down one red down one yellow down green up red down one red down three yellow down yellow up yellow left red down one green up  out = out * 10 - nd
+                            purple right                                end if
+                            red down one red down one green up green down red down one red down one yellow down green up orange down two  more digits? (p > 1)
+                                                                        continue?
+                            purple up
+                            red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+                            purple right
+                        purple right                                    end loop
+                        red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+                        purple left purple up purple right purple right  stone P 1 column east
+                        red down one green up yellow right              out / p, with p = 1; stone Y to column 3
+                        yellow down                                     drop v, which is 0, into r
+                        red up two green up yellow down yellow down yellow down red up one yellow up yellow down  drop A, pA, B and pB
+                    purple right                                        end if
+                purple right                                            end if
+            purple right                                                end if
+        purple right                                                    end if
+    purple right                                                        end if
+    orange down one                                                     append r to V
+    red down one red down one yellow down green up red down one red down one yellow down green up red down one yellow down  k += 1
+    green down red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up orange up two  past the last button? (k == m)
+    purple up                                                           then the next value of S
+        red up one yellow up                                            k = 0
+        red up two green up red up two green up red up two green up red down one green up red up two green up red down one yellow down red down one red down one yellow down red down one yellow down green up  i += 1
+    purple down                                                         else
+    purple right                                                        end if
+    red down one red down one yellow down green up                      k goes back
+    red up two green up red up two green up red up two green up red up two green up green down red down two green up red up two green up red up two green up red up two green up red up two green up green down red down two green up orange left two  more pairs? (i < ns); stone O back to column 4
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+purple left purple up purple right purple right                         stone P 1 column east
+red up one orange right one                                             read S[0] so the finish of V brings stone O back to column 4
+orange left one                                                         V ends
+red down one green up red down three orange up two purple up purple down purple right  drop e
+red down one green up red down three orange up two purple up purple down purple right  drop S
+red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right  drop k
+red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right  drop i
+red down one red down one yellow down green up red down one red down one yellow down green up red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow up  nv = ns * m, the length of V
+red up one red up one red up one red up two green up red up two green up red up two green up red up two green up  tot = 0, the sum of the new S; cnt = 0, the length of the new S; x = 0
+orange up one                                                           the new S starts
+red up one green down orange up two                                     the loop runs at least once
+purple left                                                             each value V[x]
+    red up one red down one green up                                    y = 0, under V
+    red up one green down orange up two                                 the loop runs at least once
+    purple left                                                         each V[y] until V[y] == V[x]
+        red down one green up green down red down one red down one yellow down green up orange right one red down one red down one yellow down red down one yellow down green up  vy = V[y], under x
+        red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up orange right one  vx = V[x]
+        red up one red up one orange left two purple up purple down purple right  a dummy test brings stone O back to column 4
+        red down one red down one yellow down green up red down one red down one yellow down green up red down one yellow down red down one red down one yellow down green up  y += 1
+        red up two green up red up two green up red up two green up red up two green up orange up two  same value? (vy == vx)
+        purple up                                                       then the search stops
+            red up one red down one orange up two                       more = false
+        purple down                                                     else
+            red up one green down orange up two                         more = true
+        purple right                                                    end if
+                                                                        continue?
+        purple up
+        red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+        purple right
+    purple right                                                        end loop
+    red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+    purple left purple up purple right purple right                     stone P 1 column east
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up orange right one red down one green up  vx = V[x], under V
+    red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up orange right one red down one green up  vx2 = V[x], under V; stone O to column 6
+    red up two green up red up two green up red up two green up red up two green up green down red down two green up red up two green up red up two green up red up two green up red up two green up orange down two  does V[x] first appear at x? (y > x)
+    purple up                                                           then vx joins the new S
+        red down one red down one yellow down green up red down one red down one yellow down green up orange down one  append vx to the new S
+        red down one green up red up two green up red up two green up red up two green up red up two green up yellow down red down one red down one yellow down red down one yellow down green up  tot += vx
+        red down one red down one yellow down green up red down one red down one yellow down green up red down one yellow down red down one red down one yellow down green up  cnt += 1
+    purple down                                                         else
+        red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right red down one green up red down three orange up two purple up purple down purple right  drop vx and vx2
+    purple right                                                        end if
+    red down one green up red down one yellow down red down one green up  x += 1
+    red up two green up red up two green up red up two green up red up two green up green down red down two green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up orange left two  more values? (x < nv); stone O back to column 4
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+purple left purple up purple right purple right                         stone P 1 column east
+red up one orange right one                                             read V[0] so the finish of the new S brings stone O back
+orange left one                                                         the new S ends
+red down one green up red down three orange up two purple up purple down purple right  drop e
+red down one green up red down three orange up two purple up purple down purple right  drop V
+red down one green up red down three orange up two purple up purple down purple right  drop x
+red up two green up red up two green up red up two green up red down one green up red up two green up red down three orange up two purple up purple down purple right  drop nv
+red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right  drop tot
+red up one red up one red up two green up red up two green up red up two green up red up two green up red up two green up red up two green up red up two green up red down one green up red up two green up  ns = cnt; i = 0; k = 0; B and S go on top
+
+orange up one                                                           level 3: V starts, the value of every button pressed on every value in S
+red up one green down orange up two                                     the loop runs at least once
+purple left                                                             each value S[i] and button k
+    red down one green up                                               B goes on top
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down two yellow up red down one red down one yellow down green up  j = 5k, where button k starts in B
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red up two yellow down orange right one red down one red down one yellow down red down one yellow down green up  pb = B[j + 4], under j
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one red down one yellow down red down one yellow down yellow down orange right one red down one red down one yellow down red down one yellow down green up  b = B[j + 3], under j
+    red up one red up one orange left two purple up purple down purple right  a dummy test brings stone O back to column 4
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one yellow down orange right one red down one red down one yellow down red down one yellow down green up  a = B[j + 1], under j
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one red down one yellow down yellow down orange right one red down one red down one yellow down red down one yellow down green up  pa = B[j + 2], under j
+    red up one red up one orange left two purple up purple down purple right  a dummy test brings stone O back to column 4
+    red down one green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up green down red down three green up orange right one red down one red down one yellow down red down one yellow down green up  v = S[i], under j
+    red down one green up red down one red down one yellow down green up red down one red down one yellow down green up orange right one  kind = B[j]; stone O stays in column 6 until the loop test
+    red down one green up red down one red down one yellow down red down two yellow down green up  B goes under the numbers of the button
+    red down one green up red down one red down two yellow down green up  S goes under the numbers of the button
+    green down red up one orange up two                                 kind == 0?
+    purple up                                                           then append A
+        yellow down                                                     drop kind, which is 0, into v
+        yellow up yellow down yellow left yellow right                  r = (v * pA + A - B) / pB, with B = 0 and pB = 1
+    purple down                                                         else
+        green down red down one orange up two                           kind == 1?
+        purple up                                                       then multiply by A
+            yellow up                                                   drop kind, which is 1, into v
+            yellow up yellow up yellow left yellow right                r = (v * pA * A - B) / pB, with pA = 1, B = 0 and pB = 1
+        purple down                                                     else
+            green down red down one red down one yellow down orange up two  kind == 2?
+            purple up                                                   then divide by A
+                red up one yellow up yellow down yellow up              drop kind; v * pA, with pA = 1
+                red down one green up red down one red down one yellow down green up  A goes under B
+                yellow left yellow right yellow up                      r = (v - B) / A * pB, with B = 0 and pB = 1
+            purple down                                                 else
+                green down red down two orange up two                   kind == 5?
+                purple up                                               then bksp
+                    red up one yellow up yellow down yellow up yellow down  drop kind; v * pA + A, with pA = 1 and A = 0
+                    yellow left red down one red down three yellow down red down one green up yellow right yellow up  r = (v - B) / 10 * pB, with B = 0 and pB = 1
+                purple down                                             else
+                    green down red up two orange up two                 kind == 4?
+                    purple up                                           then oct
+                        red up one yellow up yellow down                drop kind
+                        red up one yellow left                          out = A = 0; place = pA = 1; nv = -v; stone Y to column 2, so the loop divides first
+                        red up one green down orange up two             the loop runs at least once
+                        purple left                                     each octal digit of v
+                            green down red up three red down one green up yellow right  nq = nv / 8, which is -(v / 8)
+                            green down red down one red down one yellow down green up red up three yellow up yellow left  d = 8 * nq - nv, the last octal digit of v
+                            red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red down one red down one yellow down green up  out += d * place
+                            red down one green up red down one red down three yellow down yellow up red down one green up  place *= 10
+                            green down red up one orange down two       more digits? (0 > nv)
+                                                                        continue?
+                            purple up
+                            red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+                            purple right
+                        purple right                                    end loop
+                        red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+                        purple left purple up purple right purple right  stone P 1 column east
+                        yellow down red up one yellow up yellow down    drop nv, which is 0, and place
+                        yellow down yellow right                        r = (out + B) / pB, with B = 0 and pB = 1; stone Y to column 3
+                    purple down                                         else
+                        red up one yellow up yellow down                drop kind
+                        green down green down yellow left               out = v - v = 0; stone Y to column 2, so the walk divides first
+                        red down one                                    p = 1
+                        red up one green down orange up two             the loop runs at least once
+                        purple left                                     p *= 10 until p > v
+                            red down one red down three yellow down yellow up  p *= 10
+                            green down red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one yellow down orange down two  more? (v + 1 > p)
+                                                                        continue?
+                            purple up
+                            red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+                            purple right
+                        purple right                                    end loop
+                        red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+                        purple left purple up purple right purple right  stone P 1 column east
+                        red up one green down orange up two             the loop runs at least once
+                        purple left                                     each step of the walk over the digits of v
+                            green down red down one green up red up two green up red up two green up red up two green up red up two green up green down red down two green up orange down two  fewer digits to walk than A has? (pA > p)
+                            purple up                                   then hit = 0
+                                red up one                              hit = 0
+                            purple down                                 else
+                                red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one green up green down red down one red down one yellow down green up yellow right  q = p / pA
+                                red up one yellow left                  nq = -q
+                                red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow right  nt = v / nq, which is -(v / q)
+                                red up one yellow left                  t = -nt, the next digits of v
+                                red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up orange up two  do the next digits spell A? (t == A)
+                                purple up                               then hit = 1
+                                    red down one                        hit = 1
+                                purple down                             else
+                                    red up one                          hit = 0
+                                purple right                            end if
+                            purple right                                end if
+                            red down one orange up two                  hit == 1?
+                            purple up                                   then write B in place of A
+                                red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one green up yellow right  p = p / pA
+                                green down red down one green up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow up red up two green up red up two green up red up two green up red down one green up red up two green up yellow left red down one red down one yellow down green up  v -= A * p, which takes A off v
+                                red down one green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up yellow up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow down red down one green up  out = out * pB + B
+                            purple down                                 else
+                                red down one red down three yellow down red down one green up yellow right  p = p / 10
+                                green down red up one yellow left       np = -p
+                                red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow right  nd = v / np, which is -d for d the next digit of v
+                                green down red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up red up two green up red up two green up red up two green up red up two green up yellow down red down one red down one yellow down red down one yellow down green up  v += nd * p, which takes d off v
+                                red down one red down one yellow down green up red down one red down one yellow down green up red down one red down three yellow down yellow up yellow left red down one green up  out = out * 10 - nd
+                            purple right                                end if
+                            red down one red down one green up green down red down one red down one yellow down green up orange down two  more digits? (p > 1)
+                                                                        continue?
+                            purple up
+                            red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+                            purple right
+                        purple right                                    end loop
+                        red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+                        purple left purple up purple right purple right  stone P 1 column east
+                        red down one green up yellow right              out / p, with p = 1; stone Y to column 3
+                        yellow down                                     drop v, which is 0, into r
+                        red up two green up yellow down yellow down yellow down red up one yellow up yellow down  drop A, pA, B and pB
+                    purple right                                        end if
+                purple right                                            end if
+            purple right                                                end if
+        purple right                                                    end if
+    purple right                                                        end if
+    orange down one                                                     append r to V
+    red down one red down one yellow down green up red down one red down one yellow down green up red down one yellow down  k += 1
+    green down red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up orange up two  past the last button? (k == m)
+    purple up                                                           then the next value of S
+        red up one yellow up                                            k = 0
+        red up two green up red up two green up red up two green up red down one green up red up two green up red down one yellow down red down one red down one yellow down red down one yellow down green up  i += 1
+    purple down                                                         else
+    purple right                                                        end if
+    red down one red down one yellow down green up                      k goes back
+    red up two green up red up two green up red up two green up red up two green up green down red down two green up red up two green up red up two green up red up two green up red up two green up green down red down two green up orange left two  more pairs? (i < ns); stone O back to column 4
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+purple left purple up purple right purple right                         stone P 1 column east
+red up one orange right one                                             read S[0] so the finish of V brings stone O back to column 4
+orange left one                                                         V ends
+red down one green up red down three orange up two purple up purple down purple right  drop e
+red down one green up red down three orange up two purple up purple down purple right  drop S
+red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right  drop k
+red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right  drop i
+red down one red down one yellow down green up red down one red down one yellow down green up red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow up  nv = ns * m, the length of V
+red up one red up one red up one red up two green up red up two green up red up two green up red up two green up  tot = 0, the sum of the new S; cnt = 0, the length of the new S; x = 0
+orange up one                                                           the new S starts
+red up one green down orange up two                                     the loop runs at least once
+purple left                                                             each value V[x]
+    red up one red down one green up                                    y = 0, under V
+    red up one green down orange up two                                 the loop runs at least once
+    purple left                                                         each V[y] until V[y] == V[x]
+        red down one green up green down red down one red down one yellow down green up orange right one red down one red down one yellow down red down one yellow down green up  vy = V[y], under x
+        red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up orange right one  vx = V[x]
+        red up one red up one orange left two purple up purple down purple right  a dummy test brings stone O back to column 4
+        red down one red down one yellow down green up red down one red down one yellow down green up red down one yellow down red down one red down one yellow down green up  y += 1
+        red up two green up red up two green up red up two green up red up two green up orange up two  same value? (vy == vx)
+        purple up                                                       then the search stops
+            red up one red down one orange up two                       more = false
+        purple down                                                     else
+            red up one green down orange up two                         more = true
+        purple right                                                    end if
+                                                                        continue?
+        purple up
+        red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+        purple right
+    purple right                                                        end loop
+    red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+    purple left purple up purple right purple right                     stone P 1 column east
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up orange right one red down one green up  vx = V[x], under V
+    red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up orange right one red down one green up  vx2 = V[x], under V; stone O to column 6
+    red up two green up red up two green up red up two green up red up two green up green down red down two green up red up two green up red up two green up red up two green up red up two green up orange down two  does V[x] first appear at x? (y > x)
+    purple up                                                           then vx joins the new S
+        red down one red down one yellow down green up red down one red down one yellow down green up orange down one  append vx to the new S
+        red down one green up red up two green up red up two green up red up two green up red up two green up yellow down red down one red down one yellow down red down one yellow down green up  tot += vx
+        red down one red down one yellow down green up red down one red down one yellow down green up red down one yellow down red down one red down one yellow down green up  cnt += 1
+    purple down                                                         else
+        red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right red down one green up red down three orange up two purple up purple down purple right  drop vx and vx2
+    purple right                                                        end if
+    red down one green up red down one yellow down red down one green up  x += 1
+    red up two green up red up two green up red up two green up red up two green up green down red down two green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up orange left two  more values? (x < nv); stone O back to column 4
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up one orange right one                                             read V[0] so the finish of the new S brings stone O back
+orange left one                                                         the new S ends
+red down one green up red down three orange up two purple up purple down purple right  drop e
+red down one green up red down three orange up two purple up purple down purple right  drop V
+red down one green up red down three orange up two purple up purple down purple right  drop x
+red up two green up red up two green up red up two green up red down one green up red up two green up red down three orange up two purple up purple down purple right  drop nv
+
+red down one red down one yellow down green up red down one red down one yellow down green up blue up red up one green left  print tot; stone G steps aside
+red down three red down one yellow down blue left                       newline

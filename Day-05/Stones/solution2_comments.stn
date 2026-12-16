@@ -1,0 +1,524 @@
+                                                                        Day 5 part 2 in stones. The numbers come from shape.py:
+                                                                        python3 shape.py ../input | stones solution2.stn
+
+red up one green right green right green right                          stone G to column 11; junk bool
+red left one                                                            stone R to column 1; junk 2
+red up one yellow left                                                  stone Y to column 3; junk number
+blue down                                                               read n, the button count
+green down red down two yellow up red up one yellow left red down one red down one green up yellow right  k = -5n counts the numbers of the buttons, to 0
+orange up one                                                           B starts: 5 numbers per button
+red up one green down orange up two                                     the loop runs at least once
+purple left                                                             each number of the buttons
+    blue down orange down one                                           read a number; append the number to B
+    red down one yellow down green down red up one orange down two      k += 1; more numbers? (0 > k)
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+purple left purple up purple right purple right                         stone P 1 column east
+yellow down                                                             drop k, which is 0
+orange left one                                                         m = n buttons; B ends; stone O to column 5
+orange up one red down one orange down one red down one                 T starts: T[v] is 1 once some presses reach v; T[0] = 1; c = 1
+red up one green down orange up two                                     the loop runs at least once
+purple left                                                             each entry of T past T[0]
+    red up one orange down one                                          append 0 to T
+    red down one yellow down green down red down one green up red down one red down three yellow down green down yellow up green down yellow up orange down two  c += 1; more? (10000 > c)
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+purple left purple up purple right purple right                         stone P 1 column east
+red down three orange up two purple up purple down purple right         drop c
+orange left one                                                         T ends; stone O to column 4
+red up one orange right one                                             read T[0] so the finish of F brings stone O back to column 4
+orange up one red up one orange down one orange left one                F = [0], the values the last level reached first
+red down one green up red down three orange up two purple up purple down purple right  drop e
+red up one red down one red up two green up red up two green up red up two green up red up two green up red up two green up red up two green up red up two green up red up two green up red down one red down one yellow down green up red down one red down one yellow down green up red up two green up red up two green up red up two green up red up two green up  total = 0; nF = 1, the length of F
+
+red up one green down orange up two                                     the loop runs at least once
+purple left                                                             each level of the search
+    orange up one                                                       R starts: each press of a button on a value of F that stays below 10000
+    red up one red up one red up one red up two green up red up two green up red up two green up red up two green up red down one red down one yellow down green up red down one red down one yellow down green up red down one red down one yellow down green up red down one red down one yellow down green up red up two green up red up two green up red up two green up red down one green up red up two green up red down two green up red down two green up red down two green up red down two green up red down two green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up  nR = 0, the length of R; i = 0; k = 0
+    red up one green down orange up two                                 the loop runs at least once
+    purple left                                                         each value F[i] and button k
+        red down one green up                                           B goes on top
+        red up two green up red up two green up red up two green up red up two green up green down red down two green up red down two yellow up red down one red down one yellow down green up  j = 5k, where button k starts in B
+        red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red up two yellow down orange right one red down one red down one yellow down red down one yellow down green up  pb = B[j + 4], under j
+        red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one red down one yellow down red down one yellow down yellow down orange right one red down one red down one yellow down red down one yellow down green up  b = B[j + 3], under j
+        red up one red up one orange left two purple up purple down purple right  a dummy test brings stone O back to column 4
+        red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one yellow down orange right one red down one red down one yellow down red down one yellow down green up  a = B[j + 1], under j
+        red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one red down one yellow down yellow down orange right one red down one red down one yellow down red down one yellow down green up  pa = B[j + 2], under j
+        red up one red up one orange left two purple up purple down purple right  a dummy test brings stone O back to column 4
+        red down one green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up green down red down one red down one yellow down red down three yellow down green up orange right one red down one red down one yellow down red down one yellow down green up  v = F[i], under j
+        red down one green up red down one red down one yellow down green up red down one red down one yellow down green up orange right one  kind = B[j]; stone O stays in column 6 until the loop test
+        red down one green up red down one red down one yellow down red down two yellow down green up  B goes under the numbers of the button
+        red down one green up red down one red down two yellow down green up  F goes under the numbers of the button
+        red up one red up one orange left two purple up purple down purple right  a dummy test brings stone O back to column 4
+        green down red up one orange up two                             kind == 0?
+        purple up                                                       then append A
+            yellow down                                                 drop kind, which is 0, into v
+            yellow up yellow down yellow left yellow right              r = (v * pA + A - B) / pB, with B = 0 and pB = 1
+        purple down                                                     else
+            green down red down one orange up two                       kind == 1?
+            purple up                                                   then multiply by A
+                yellow up                                               drop kind, which is 1, into v
+                yellow up yellow up yellow left yellow right            r = (v * pA * A - B) / pB, with pA = 1, B = 0 and pB = 1
+            purple down                                                 else
+                green down red down one red down one yellow down orange up two  kind == 2?
+                purple up                                               then divide by A
+                    red up one yellow up yellow down yellow up          drop kind; v * pA, with pA = 1
+                    red down one green up red down one red down one yellow down green up  A goes under B
+                    yellow left yellow right yellow up                  r = (v - B) / A * pB, with B = 0 and pB = 1
+                purple down                                             else
+                    green down red down two orange up two               kind == 5?
+                    purple up                                           then bksp
+                        red up one yellow up yellow down yellow up yellow down  drop kind; v * pA + A, with pA = 1 and A = 0
+                        yellow left red down one red down three yellow down red down one green up yellow right yellow up  r = (v - B) / 10 * pB, with B = 0 and pB = 1
+                    purple down                                         else
+                        green down red up two orange up two             kind == 4?
+                        purple up                                       then oct
+                            red up one yellow up yellow down            drop kind
+                            red up one yellow left                      out = A = 0; place = pA = 1; nv = -v; stone Y to column 2, so the loop divides first
+                            green down red up three red down one green up yellow right  nq = nv / 8, which is -(v / 8)
+                            green down red down one red down one yellow down green up red up three yellow up yellow left  d = 8 * nq - nv, the last octal digit of v
+                            red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red down one red down one yellow down green up  out += d * place
+                            red down one green up red down one red down three yellow down yellow up red down one green up  place *= 10
+                            green down red up one orange down two       more digits? (0 > nv)
+                            purple up                                   then each octal digit of v, again
+                                green down red up three red down one green up yellow right  nq = nv / 8, which is -(v / 8)
+                                green down red down one red down one yellow down green up red up three yellow up yellow left  d = 8 * nq - nv, the last octal digit of v
+                                red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red down one red down one yellow down green up  out += d * place
+                                red down one green up red down one red down three yellow down yellow up red down one green up  place *= 10
+                                green down red up one orange down two   more digits? (0 > nv)
+                                purple up                               then each octal digit of v, again
+                                    green down red up three red down one green up yellow right  nq = nv / 8, which is -(v / 8)
+                                    green down red down one red down one yellow down green up red up three yellow up yellow left  d = 8 * nq - nv, the last octal digit of v
+                                    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red down one red down one yellow down green up  out += d * place
+                                    red down one green up red down one red down three yellow down yellow up red down one green up  place *= 10
+                                    green down red up one orange down two  more digits? (0 > nv)
+                                    purple up                           then each octal digit of v, again
+                                        green down red up three red down one green up yellow right  nq = nv / 8, which is -(v / 8)
+                                        green down red down one red down one yellow down green up red up three yellow up yellow left  d = 8 * nq - nv, the last octal digit of v
+                                        red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red down one red down one yellow down green up  out += d * place
+                                        red down one green up red down one red down three yellow down yellow up red down one green up  place *= 10
+                                        green down red up one orange down two  more digits? (0 > nv)
+                                        purple up                       then each octal digit of v, again
+                                            green down red up three red down one green up yellow right  nq = nv / 8, which is -(v / 8)
+                                            green down red down one red down one yellow down green up red up three yellow up yellow left  d = 8 * nq - nv, the last octal digit of v
+                                            red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up red up two green up red up two green up red up two green up red down one green up red up two green up yellow down red down one red down one yellow down green up  out += d * place
+                                            red down one green up red down one red down three yellow down yellow up red down one green up  place *= 10
+                                            green down red up one orange down two  more digits? (0 > nv)
+                                            purple up purple down purple right  drop the last test: each octal digit of v takes at most 5 passes
+                                        purple down                     else
+                                        purple right                    end if
+                                    purple down                         else
+                                    purple right                        end if
+                                purple down                             else
+                                purple right                            end if
+                            purple down                                 else
+                            purple right                                end if
+                            yellow down red up one yellow up yellow down  drop nv, which is 0, and place
+                            yellow down yellow right                    r = (out + B) / pB, with B = 0 and pB = 1; stone Y to column 3
+                        purple down                                     else
+                            red up one yellow up yellow down            drop kind
+                            green down green down yellow left           out = v - v = 0; stone Y to column 2, so the walk divides first
+                            red down one                                p = 1
+                            red down one red down three yellow down yellow up  p *= 10
+                            green down red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one yellow down orange down two  more? (v + 1 > p)
+                            purple up                                   then p *= 10 until p > v, again
+                                red down one red down three yellow down yellow up  p *= 10
+                                green down red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one yellow down orange down two  more? (v + 1 > p)
+                                purple up                               then p *= 10 until p > v, again
+                                    red down one red down three yellow down yellow up  p *= 10
+                                    green down red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one yellow down orange down two  more? (v + 1 > p)
+                                    purple up                           then p *= 10 until p > v, again
+                                        red down one red down three yellow down yellow up  p *= 10
+                                        green down red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one yellow down orange down two  more? (v + 1 > p)
+                                        purple up purple down purple right  drop the last test: p *= 10 until p > v takes at most 4 passes
+                                    purple down                         else
+                                    purple right                        end if
+                                purple down                             else
+                                purple right                            end if
+                            purple down                                 else
+                            purple right                                end if
+                            green down red down one green up red up two green up red up two green up red up two green up red up two green up green down red down two green up orange down two  fewer digits to walk than A has? (pA > p)
+                            purple up                                   then hit = 0
+                                red up one                              hit = 0
+                            purple down                                 else
+                                red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one green up green down red down one red down one yellow down green up yellow right  q = p / pA
+                                red up one yellow left                  nq = -q
+                                red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow right  nt = v / nq, which is -(v / q)
+                                red up one yellow left                  t = -nt, the next digits of v
+                                red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up orange up two  do the next digits spell A? (t == A)
+                                purple up                               then hit = 1
+                                    red down one                        hit = 1
+                                purple down                             else
+                                    red up one                          hit = 0
+                                purple right                            end if
+                            purple right                                end if
+                            red down one orange up two                  hit == 1?
+                            purple up                                   then write B in place of A
+                                red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one green up yellow right  p = p / pA
+                                green down red down one green up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow up red up two green up red up two green up red up two green up red down one green up red up two green up yellow left red down one red down one yellow down green up  v -= A * p, which takes A off v
+                                red down one green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up yellow up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow down red down one green up  out = out * pB + B
+                            purple down                                 else
+                                red down one red down three yellow down red down one green up yellow right  p = p / 10
+                                green down red up one yellow left       np = -p
+                                red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow right  nd = v / np, which is -d for d the next digit of v
+                                green down red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up red up two green up red up two green up red up two green up red up two green up yellow down red down one red down one yellow down red down one yellow down green up  v += nd * p, which takes d off v
+                                red down one red down one yellow down green up red down one red down one yellow down green up red down one red down three yellow down yellow up yellow left red down one green up  out = out * 10 - nd
+                            purple right                                end if
+                            red down one red down one green up green down red down one red down one yellow down green up orange down two  more digits? (p > 1)
+                            purple up                                   then each step of the walk over the digits of v, again
+                                green down red down one green up red up two green up red up two green up red up two green up red up two green up green down red down two green up orange down two  fewer digits to walk than A has? (pA > p)
+                                purple up                               then hit = 0
+                                    red up one                          hit = 0
+                                purple down                             else
+                                    red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one green up green down red down one red down one yellow down green up yellow right  q = p / pA
+                                    red up one yellow left              nq = -q
+                                    red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow right  nt = v / nq, which is -(v / q)
+                                    red up one yellow left              t = -nt, the next digits of v
+                                    red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up orange up two  do the next digits spell A? (t == A)
+                                    purple up                           then hit = 1
+                                        red down one                    hit = 1
+                                    purple down                         else
+                                        red up one                      hit = 0
+                                    purple right                        end if
+                                purple right                            end if
+                                red down one orange up two              hit == 1?
+                                purple up                               then write B in place of A
+                                    red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one green up yellow right  p = p / pA
+                                    green down red down one green up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow up red up two green up red up two green up red up two green up red down one green up red up two green up yellow left red down one red down one yellow down green up  v -= A * p, which takes A off v
+                                    red down one green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up yellow up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow down red down one green up  out = out * pB + B
+                                purple down                             else
+                                    red down one red down three yellow down red down one green up yellow right  p = p / 10
+                                    green down red up one yellow left   np = -p
+                                    red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow right  nd = v / np, which is -d for d the next digit of v
+                                    green down red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up red up two green up red up two green up red up two green up red up two green up yellow down red down one red down one yellow down red down one yellow down green up  v += nd * p, which takes d off v
+                                    red down one red down one yellow down green up red down one red down one yellow down green up red down one red down three yellow down yellow up yellow left red down one green up  out = out * 10 - nd
+                                purple right                            end if
+                                red down one red down one green up green down red down one red down one yellow down green up orange down two  more digits? (p > 1)
+                                purple up                               then each step of the walk over the digits of v, again
+                                    green down red down one green up red up two green up red up two green up red up two green up red up two green up green down red down two green up orange down two  fewer digits to walk than A has? (pA > p)
+                                    purple up                           then hit = 0
+                                        red up one                      hit = 0
+                                    purple down                         else
+                                        red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one green up green down red down one red down one yellow down green up yellow right  q = p / pA
+                                        red up one yellow left          nq = -q
+                                        red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow right  nt = v / nq, which is -(v / q)
+                                        red up one yellow left          t = -nt, the next digits of v
+                                        red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up orange up two  do the next digits spell A? (t == A)
+                                        purple up                       then hit = 1
+                                            red down one                hit = 1
+                                        purple down                     else
+                                            red up one                  hit = 0
+                                        purple right                    end if
+                                    purple right                        end if
+                                    red down one orange up two          hit == 1?
+                                    purple up                           then write B in place of A
+                                        red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one green up yellow right  p = p / pA
+                                        green down red down one green up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow up red up two green up red up two green up red up two green up red down one green up red up two green up yellow left red down one red down one yellow down green up  v -= A * p, which takes A off v
+                                        red down one green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up yellow up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow down red down one green up  out = out * pB + B
+                                    purple down                         else
+                                        red down one red down three yellow down red down one green up yellow right  p = p / 10
+                                        green down red up one yellow left  np = -p
+                                        red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow right  nd = v / np, which is -d for d the next digit of v
+                                        green down red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up red up two green up red up two green up red up two green up red up two green up yellow down red down one red down one yellow down red down one yellow down green up  v += nd * p, which takes d off v
+                                        red down one red down one yellow down green up red down one red down one yellow down green up red down one red down three yellow down yellow up yellow left red down one green up  out = out * 10 - nd
+                                    purple right                        end if
+                                    red down one red down one green up green down red down one red down one yellow down green up orange down two  more digits? (p > 1)
+                                    purple up                           then each step of the walk over the digits of v, again
+                                        green down red down one green up red up two green up red up two green up red up two green up red up two green up green down red down two green up orange down two  fewer digits to walk than A has? (pA > p)
+                                        purple up                       then hit = 0
+                                            red up one                  hit = 0
+                                        purple down                     else
+                                            red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one green up green down red down one red down one yellow down green up yellow right  q = p / pA
+                                            red up one yellow left      nq = -q
+                                            red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow right  nt = v / nq, which is -(v / q)
+                                            red up one yellow left      t = -nt, the next digits of v
+                                            red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up orange up two  do the next digits spell A? (t == A)
+                                            purple up                   then hit = 1
+                                                red down one            hit = 1
+                                            purple down                 else
+                                                red up one              hit = 0
+                                            purple right                end if
+                                        purple right                    end if
+                                        red down one orange up two      hit == 1?
+                                        purple up                       then write B in place of A
+                                            red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one green up yellow right  p = p / pA
+                                            green down red down one green up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow up red up two green up red up two green up red up two green up red down one green up red up two green up yellow left red down one red down one yellow down green up  v -= A * p, which takes A off v
+                                            red down one green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up yellow up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow down red down one green up  out = out * pB + B
+                                        purple down                     else
+                                            red down one red down three yellow down red down one green up yellow right  p = p / 10
+                                            green down red up one yellow left  np = -p
+                                            red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow right  nd = v / np, which is -d for d the next digit of v
+                                            green down red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up red up two green up red up two green up red up two green up red up two green up yellow down red down one red down one yellow down red down one yellow down green up  v += nd * p, which takes d off v
+                                            red down one red down one yellow down green up red down one red down one yellow down green up red down one red down three yellow down yellow up yellow left red down one green up  out = out * 10 - nd
+                                        purple right                    end if
+                                        red down one red down one green up green down red down one red down one yellow down green up orange down two  more digits? (p > 1)
+                                        purple up purple down purple right  drop the last test: each step of the walk over the digits of v takes at most 4 passes
+                                    purple down                         else
+                                    purple right                        end if
+                                purple down                             else
+                                purple right                            end if
+                            purple down                                 else
+                            purple right                                end if
+                            red down one green up yellow right          out / p, with p = 1; stone Y to column 3
+                            yellow down                                 drop v, which is 0, into r
+                            red up two green up yellow down yellow down yellow down red up one yellow up yellow down  drop A, pA, B and pB
+                        purple right                                    end if
+                    purple right                                        end if
+                purple right                                            end if
+            purple right                                                end if
+        purple right                                                    end if
+        green down red down one green up red down one red down three yellow down green down yellow up green down yellow up orange down two  does r fit the screen? (10000 > r)
+        purple up                                                       then find r in T
+            red up two green up red up two green up red up two green up red down one green up red up two green up red down one green up green down red down one red down one yellow down green up orange right one red down one green up red up two green up  t = T[r]; T goes back
+            red up one orange up two                                    unseen? (t == 0)
+            purple up                                                   then r joins R
+                orange down one                                         append r to R
+                red up two green up red up two green up red up two green up red down one green up red up two green up red down one yellow down red down one red down one yellow down red down one yellow down green up  nR += 1
+            purple down                                                 else
+                red down three orange up two purple up purple down purple right  drop r
+            purple right                                                end if
+        purple down                                                     else
+            red down three orange up two purple up purple down purple right red up one orange right one red down three orange up two purple up purple down purple right  drop r; read F[0] to keep stone O in step
+        purple right                                                    end if
+        red up two green up red up two green up red up two green up red up two green up red down one yellow down  k += 1
+        green down red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up green down red down one red down three yellow down green up orange up two  past the last button? (k == m)
+        purple up                                                       then the next value of F
+            red up one yellow up                                        k = 0
+            red down two green up red down two green up red down two green up red down two green up red down two green up red down one yellow down red down two green up  i += 1
+        purple down                                                     else
+        purple right                                                    end if
+        red up two green up                                             k goes back
+        red up one orange right one red down three orange up two purple up purple down purple right  read F[0] to keep stone O in step
+        red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up orange left two  more pairs? (i < nF); stone O back to column 4
+                                                                        continue?
+        purple up
+        red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+        purple right
+    purple right                                                        end loop
+    red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+    purple left purple up purple right purple right                     stone P 1 column east
+    red up one orange right one                                         read F[0] so the finish of R brings stone O back to column 4
+    orange left one                                                     R ends
+    red down one green up red down three orange up two purple up purple down purple right  drop e
+    red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down three orange up two purple up purple down purple right  drop i
+    red down two green up red down two green up red down two green up red down two green up red down two green up red down three orange up two purple up purple down purple right  drop k
+    red down one red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up orange down two  more than 1 value in R? (nR > 1)
+    purple up                                                           then sort R
+        red down one red down one red up one red up one red up one red up one red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up  w = 1, the width of the sorted runs; go = 1 while passes remain; j = nb = i = na = 0
+        orange up one                                                   the first merge pass starts
+        red down one red down one yellow down green up red down one red down one yellow down green up  i goes on top
+        red up one yellow up red up two green up red up two green up red up two green up red up two green up green down red down two green up yellow down  i = j
+        red down one red down one yellow down green up                  i goes back
+        red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up green down red up three green up yellow down  mid = i + w
+        red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red down one green up red up two red up three yellow down green up green down red up two red up three yellow down green up red down one green up green down red down one red down one yellow down green up orange down two  mid past the end of R? (mid > nR)
+        purple up                                                       then mid = nR
+            red up one yellow up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red down one green up red up two red up three yellow down green up green down red up two red up three yellow down green up yellow down  mid = nR
+        purple down                                                     else
+        purple right                                                    end if
+        green down red down one green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up green down red down three green up yellow down  hi = mid + w
+        red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up green down red up two red down three yellow down green up red down one green up green down red down one red down one yellow down green up orange down two  hi past the end of R? (hi > nR)
+        purple up                                                       then hi = nR
+            red up one yellow up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up green down red up two red down three yellow down green up yellow down  hi = nR
+        purple down                                                     else
+        purple right                                                    end if
+        red up two green up red up two green up red up two green up red down one green up red up two green up  na goes on top
+        red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow left red down one red down one green up yellow right yellow down  na = i - mid
+        red down one red down one yellow down red down one yellow down green up  na goes back
+        red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up  j goes on top
+        red up one yellow up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow down  j = mid
+        red down one red down two yellow down green up                  j goes back
+        red down two green up red down two green up red down two green up red down two green up red down two green up  nb goes on top
+        red down one green up green down red down one red down one yellow down green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up green down red up three green up yellow left red down one red down one green up yellow right yellow down  nb = j - hi
+        red down two green up                                           nb goes back
+        red down three orange up two purple up purple down purple right red down three orange up two purple up purple down purple right  drop hi and mid
+        red up one green down orange up two                             the loop runs at least once
+        purple left                                                     each value of each merge pass
+            red up one red down one green up                            take = 0, under R; 1 takes R[i]
+            red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red up one orange down two  values to take from the first run? (0 > na)
+            purple up                                                   then the first run has a value
+                red down one green up red down one yellow down red down one green up  take = 1
+                red up two green up red up two green up red up two green up red up two green up green down red down two green up red up one orange down two  values to take from the second run? (0 > nb)
+                purple up                                               then compare the runs
+                    red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up orange right one red down one green up  vj = R[j], under R
+                    red up two green up red up two green up red up two green up red up two green up green down red down two green up orange right one red down one red down one yellow down green up red down one red down one yellow down green up orange left two  vi = R[i]; the second run first? (vj < vi); stone O back to column 4
+                    purple up                                           then take = 0
+                        red down one green up red up one yellow up red down one green up  take = 0
+                    purple down                                         else
+                    purple right                                        end if
+                purple down                                             else
+                purple right                                            end if
+            purple down                                                 else
+            purple right                                                end if
+            red down one green up red down one orange up two            take == 1?
+            purple up                                                   then take R[i]
+                red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up orange right one orange down one  append R[i]
+                red down one red down one yellow down green up red down one red down one yellow down green up  i goes on top
+                red down one yellow down                                i += 1
+                red down one red down one yellow down green up          i goes back
+                red down one green up                                   na goes on top
+                red down one yellow down                                na += 1
+                red down one green up                                   na goes back
+            purple down                                                 else
+                red up two green up red up two green up red up two green up red up two green up green down red down two green up orange right one orange down one  append R[j]
+                red up two green up red up two green up red up two green up red up two green up  j goes on top
+                red down one yellow down                                j += 1
+                red up two green up                                     j goes back
+                red up two green up red up two green up red up two green up red down one green up red up two green up  nb goes on top
+                red down one yellow down                                nb += 1
+                red down one red down one yellow down red down one yellow down green up  nb goes back
+            purple right                                                end if
+            red down one green up green down red down one red down one yellow down green up red up two green up red up two green up red up two green up red up two green up green down red down two green up yellow down red up one orange up two  both runs used? (na + nb == 0)
+            purple up                                                   then the next pair of runs
+                red up two green up red up two green up red up two green up red up two green up green down red down two green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red down one green up red up two red up three yellow down green up green down red up two red up three yellow down green up orange up two  the pass done? (j == nR)
+                purple up                                               then the next pass
+                    red up one orange right one                         read R[0] so the finish brings stone O back
+                    orange left one                                     the pass ends
+                    red down one green up red down three orange up two purple up purple down purple right red down one green up red down three orange up two purple up purple down purple right  drop e and the old R
+                    orange up one                                       the next pass starts
+                    red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up  w goes on top
+                    green down yellow down                              w *= 2
+                    red down one red down two yellow down green up      w goes back
+                    red up two green up red up two green up red up two green up red up two green up  j goes on top
+                    red up one yellow up                                j = 0
+                    red up two green up                                 j goes back
+                    red down two green up red down two green up red down two green up red down two green up red down two green up  go goes on top
+                    red up one yellow up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red down one green up red up two red up three yellow down green up green down red up two red up three yellow down green up orange down two  go = 0; passes remain? (nR > w)
+                    purple up                                           then go = 1
+                        red down one yellow down                        go = 1
+                    purple down                                         else
+                    purple right                                        end if
+                    red down two green up                               go goes back
+                purple down                                             else
+                purple right                                            end if
+                red down one red down one yellow down green up red down one red down one yellow down green up  i goes on top
+                red up one yellow up red up two green up red up two green up red up two green up red up two green up green down red down two green up yellow down  i = j
+                red down one red down one yellow down green up          i goes back
+                red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up green down red up three green up yellow down  mid = i + w
+                red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red down one green up red up two red up three yellow down green up green down red up two red up three yellow down green up red down one green up green down red down one red down one yellow down green up orange down two  mid past the end of R? (mid > nR)
+                purple up                                               then mid = nR
+                    red up one yellow up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red down one green up red up two red up three yellow down green up green down red up two red up three yellow down green up yellow down  mid = nR
+                purple down                                             else
+                purple right                                            end if
+                green down red down one green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up green down red down three green up yellow down  hi = mid + w
+                red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up green down red up two red down three yellow down green up red down one green up green down red down one red down one yellow down green up orange down two  hi past the end of R? (hi > nR)
+                purple up                                               then hi = nR
+                    red up one yellow up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up green down red up two red down three yellow down green up yellow down  hi = nR
+                purple down                                             else
+                purple right                                            end if
+                red up two green up red up two green up red up two green up red down one green up red up two green up  na goes on top
+                red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow left red down one red down one green up yellow right yellow down  na = i - mid
+                red down one red down one yellow down red down one yellow down green up  na goes back
+                red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up  j goes on top
+                red up one yellow up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow down  j = mid
+                red down one red down two yellow down green up          j goes back
+                red down two green up red down two green up red down two green up red down two green up red down two green up  nb goes on top
+                red down one green up green down red down one red down one yellow down green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up green down red up three green up yellow left red down one red down one green up yellow right yellow down  nb = j - hi
+                red down two green up                                   nb goes back
+                red down three orange up two purple up purple down purple right red down three orange up two purple up purple down purple right  drop hi and mid
+            purple down                                                 else
+            purple right                                                end if
+            red up one orange right one red down three orange up two purple up purple down purple right  read R[0] to keep stone O in step
+            red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red up one orange left two  passes remain? (0 < go); stone O back to column 4
+                                                                        continue?
+            purple up
+            red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+            purple right
+        purple right                                                    end loop
+        red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+        purple left purple up purple right purple right                 stone P 1 column east
+        red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down three orange up two purple up purple down purple right  drop w
+        red down two green up red down two green up red down two green up red down two green up red down two green up red down three orange up two purple up purple down purple right  drop go
+        red up two green up red up two green up red up two green up red up two green up red down three orange up two purple up purple down purple right  drop j
+        red up two green up red up two green up red up two green up red down one green up red up two green up red down three orange up two purple up purple down purple right  drop nb
+        red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right  drop i
+        red down one green up red down three orange up two purple up purple down purple right  drop na
+    purple down                                                         else
+    purple right                                                        end if
+    orange up one                                                       the new F starts
+    red up one red up one red up one red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up  nF2 = 0, the length of the new F; lastp = 0, 1 past the last value of R; r = 0
+    red up one red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up green down red down three green up orange down two  any value in R? (nR > 0)
+    purple up                                                           then walk R
+        red up one green down orange up two                             the loop runs at least once
+        purple left                                                     each value R[r]
+            red down one green up green down red down one red down one yellow down green up orange right one red down one green up  w = R[r], under R
+            red up one orange right one red down three orange up two purple up purple down purple right  read R[0] to keep stone O in step
+            red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one yellow down orange down two  w past the last value? (w + 1 > lastp)
+            purple up                                                   then w joins the new F
+                red down one green up green down red down one red down one yellow down green up orange down one  append w to the new F
+                red down one green up green down red down one red down one yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red down one green up red up two red up three yellow down green up yellow down red down one red down three yellow down green up  total += w
+                red up two green up red up two green up red up two green up red up two green up red down one yellow down red up two green up  nF2 += 1
+            purple down                                                 else
+            purple right                                                end if
+            red up two green up red up two green up red up two green up red down one green up red up two green up red up one yellow up red down one red down one yellow down green up red down one red down one yellow down green up yellow down red down one yellow down red down one red down one yellow down green up  lastp = w + 1
+            red down one green up red down one yellow down red down one green up  r += 1
+            red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up green down red up three green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up orange left two  more values in R? (r < nR); stone O back to column 4
+                                                                        continue?
+            purple up
+            red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+            purple right
+        purple right                                                    end loop
+        red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+        purple left purple up purple right purple right                 stone P 1 column east
+    purple down                                                         else
+    purple right                                                        end if
+    red up two green up red up two green up red up two green up red up two green up red up one orange right one  read T[0] so the finish of the new F brings stone O back
+    orange left one                                                     the new F ends
+    red down one green up red down three orange up two purple up purple down purple right  drop e
+    red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right  drop R
+    red up two green up red up two green up red up two green up red down one green up red up two green up red down three orange up two purple up purple down purple right  drop lastp
+    red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right  drop r
+    red down two green up red down two green up red down two green up red down two green up red down two green up red down three orange up two purple up purple down purple right  drop nR
+    red up two green up red up two green up red up two green up red down one green up red up two green up red down three orange up two purple up purple down purple right  drop F
+    red up two green up red up two green up red up two green up red up two green up red down three orange up two purple up purple down purple right  drop nF
+    orange up one                                                       the new T starts
+    red up one red up one red up two green up red up two green up red up two green up red up two green up red down one red down one yellow down green up red down one red down one yellow down green up red down one red down one yellow down green up red down one red down one yellow down green up red up two green up red up two green up red up two green up red down one green up red up two green up red up two green up red up two green up red up two green up red up two green up  fi = 0, the next value of the new F to merge; v = 0
+    red up one green down orange up two                                 the loop runs at least once
+    purple left                                                         each value v of the screen
+        red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up orange down two  values of F to merge? (nF > fi)
+        purple up                                                       then compare F[fi] with v
+            red down one green up red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up orange right one red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up orange up two  F[fi] == v?
+            purple up                                                   then hit = 1
+                red down one                                            hit = 1
+            purple down                                                 else
+                red up one                                              hit = 0
+            purple right                                                end if
+            red down one green up red down one red down one yellow down green up  F goes under T
+        purple down                                                     else
+            red up one orange right one red up one yellow up            hit = 0 * T[0], a read that keeps stone O in step
+        purple right                                                    end if
+        red down one red down one yellow down green up red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up orange right one  hit goes under F; t = T[v]
+        red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow down orange down one  append t + hit to the new T
+        red down one red down one yellow down green up red down one red down one yellow down green up red up two green up red up two green up red up two green up red up two green up yellow down red down one red down one yellow down red down one yellow down green up  fi += hit
+        red down one red down one yellow down green up red down one red down one yellow down green up red down one yellow down red down one red down one yellow down green up  v += 1
+        red down one red down three yellow down green down yellow up green down yellow up red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up orange left two  more values? (v < 10000); stone O back to column 4
+                                                                        continue?
+        purple up
+        red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+        purple right
+    purple right                                                        end loop
+    red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+    purple left purple up purple right purple right                     stone P 1 column east
+    red up one orange right one                                         read T[0] so the finish of the new T brings stone O back
+    orange left one                                                     the new T ends
+    red down one green up red down three orange up two purple up purple down purple right  drop e
+    red down one green up red down three orange up two purple up purple down purple right  drop T
+    red up two green up red up two green up red up two green up red down one green up red up two green up red down three orange up two purple up purple down purple right  drop fi
+    red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right  drop v
+    red up two green up red up two green up red up two green up red down one green up red up two green up red down one green up red up two green up red up two green up red up two green up red down one green up red up two green up red up two green up red up two green up red up two green up red down one green up red up two green up  B, T, nF and F go on top
+    red up one red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up orange down two  new values reached? (nF > 0)
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+
+red up two green up red up two green up red up two green up red up two green up blue up red up one green left  print total; stone G steps aside
+red down three red down one yellow down blue left                       newline

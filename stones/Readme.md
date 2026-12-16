@@ -77,6 +77,13 @@ with the counts first, and the Day 4 programs read exactly that many numbers:
 python3 shape.py ../input | stones solution.stn
 ```
 
+Day 5's input is a list of buttons, so `Day-05/Stones/shape.py` turns each button into five
+numbers with the button count first, and the Day 5 programs read exactly that many numbers:
+
+```
+python3 shape.py ../input | stones solution.stn
+```
+
 ...
 
 Day 11's input is text, so `Day-11/Stones/shape.awk` turns each line into numbers and ends the
