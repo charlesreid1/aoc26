@@ -334,6 +334,28 @@ Costs are in commands.
   the index. For the four reads of a table row, Day 12 puts three indexes under the table and the
   fourth index on top. After each read the program buries the entry and swaps the next index over
   the table.
+- **Distinct values of a finished array:** a value counts once, at its first index. A search from
+  index 0 for the value at index x stops at x at the latest, so the search needs no bounds test.
+  Day 5 part 1 keeps each value of V whose search stops at the value's own index, following
+  `first_copies()` in `Day-05/Python/solution_bare.py`. Each step of the search reads V[y] and
+  V[x] and runs a dummy `0 < 0`, which keeps orange in its lane.
+- **Do-nothing choice:** Day 5 part 1 adds a `[*1]` button, which leaves the display alone, so
+  each level of presses keeps every value of the level before it, and three levels of one press
+  each cover every sequence of at most three presses.
+- **Merge sort:** a bottom-up merge sort keeps to one array in progress. Each pass reads the
+  finished array, whose runs of width w are sorted, and appends runs of width 2w to the array in
+  progress, so log2(n) passes sort n values. Day 5 part 2 runs the passes and the merges as one
+  loop. The pair of runs R[i:mid] and R[mid:hi] is kept as na = i - mid and nb = j - hi, so the
+  pair ends when na + nb == 0, and the finish of a pass sits inside the branch for the end of a
+  pair. `merge_sort()` in `Day-05/Python/solution2_bare.py` is the Python model, and its merge
+  test guards both reads with a flag (see Control flow).
+- **Seen table over a bounded range:** no command changes a finished array, so a table of seen
+  values can't flip one entry. Day 5 part 2 keeps a table of 10,000 entries of 0 or 1 and
+  rebuilds the table once per level of a breadth-first search, following `solve2()` in
+  `Day-05/Python/solution2_bare.py`. The press loop reads the old table, so only values the table
+  lacks join the array that the merge sort sorts. The level's new values, sorted and without
+  repeats, merge with the old table in one walk from 0 to 9,999. The Day 5 puzzle input takes 13
+  levels, so the rebuilds append 130,000 entries.
 
 ### Frames of a depth-first walk
 
@@ -557,20 +579,3 @@ No stones program here has tested these strategies:
   its count, with a balanced inner loop per label.
 - **Insertion sort:** spin a sorted circle to the insertion point, bury the new value there, and
   keep spinning to the starting point, at about N spins per insertion.
-- **Merge sort:** a bottom-up merge sort keeps to one array in progress. Each pass reads the
-  finished array, whose runs of width w are sorted, and appends runs of width 2w to the array in
-  progress, so log2(n) passes sort n values. The drop for a value of any type (see Stack idioms)
-  removes the old array after each pass. `merge_sort()` in `Day-05/Python/solution2_bare.py` is
-  the Python model, and its merge test guards both reads with a flag (see Control flow).
-- **Seen table over a bounded range:** no command changes a finished array, so a table of seen
-  values can't flip one entry. `solve2()` in `Day-05/Python/solution2_bare.py` keeps a table of
-  10,000 entries of 0 or 1 and rebuilds the table once per level of a breadth-first search: the
-  level's new values, sorted and without repeats, merge with the old table in one walk from 0 to
-  9,999. The Day 5 puzzle input takes 13 levels, so the rebuilds append 130,000 entries.
-- **Distinct values of a finished array:** a value counts once, at its first index. A search from
-  index 0 for the value at index x stops at x at the latest, so the search needs no bounds test.
-  `first_copies()` in `Day-05/Python/solution_bare.py` keeps each value whose search stops at the
-  value's own index, at up to x + 1 reads for the value at index x.
-- **Do-nothing choice:** Day 5 part 1 adds a `[*1]` button, which leaves the display alone, so
-  each level of presses keeps every value of the level before it, and three levels of one press
-  each cover every sequence of at most three presses.
