@@ -21,18 +21,29 @@
   const STRIDE = 9;             // lower strip: pixels per frame
   const WORK_ROWS = 16;         // stack panel: row slots for the values above the setup leftovers
   const CHART_H = 330;          // height of the map
+  const CHART_H2 = 480;         // height of the map in part 2, which adds G's ground rows above the map
   const CORNERS = ["TL", "TR", "BL", "BR"];
 
-  const INPUTS = { example: { title: "Example", file: "Day-03/example" }, larger: { title: "Larger input", file: "Day-03/larger-input" } };
-  const VIEWS = ["problem", "example", "larger"];   // one per tab; the last two play the tape on that input
-  const SECTIONS = ["setup", "copy", "count", "print"];
-  const SECTION_NAME = { setup: "Setup", copy: "Copy", count: "Count", print: "Print" };
-  const sectionOf = (kind) => (kind === "map" || kind === "cell" ? "count" : kind);
+  const INPUTS = Object.fromEntries(S.DATA.inputs.map((i) => [i.id, i]));
+  const VIEWS = ["problem", "example", "larger"];   // one per tab; the last two play a tape on that input
+  const SECTIONS = { 1: ["setup", "copy", "count", "print"], 2: ["setup", "build", "walk", "print"] };
+  const SECTION_NAME = { setup: "Setup", copy: "Copy", count: "Count", build: "Build G", walk: "Walk", print: "Print" };
+  const sectionOf = (kind) => (kind === "map" || kind === "cell" ? "count" : kind === "tree" ? "walk" : kind);
+  // The map's key, by part: swatch classes and text.
+  const MAP_KEY = {
+    1: [["tree", "tree"], ["ground", "ground"], ["box lens", "cell a, top-left corner"], ["dashed lens", "square under test"],
+      ["dot lens", "corner read: a tree"], ["ring lens", "corner read: ground"], ["outline", "square counted"], ["box s5", "latest cell copied into A"]],
+    2: [["tree", "tree"], ["ground", "ground"], ["above", "G's ground above the map"], ["box s5", "latest cell appended to G"],
+      ["box lens", "tree P, the last corner"], ["win", "window of tree P"], ["rowsw", "row the walk is on"],
+      ["xsq", "tree Q, west of P"], ["dashed lens", "square under test"], ["dot lens", "corner read: a tree"],
+      ["ring lens", "corner read: ground"], ["outline tilt", "square counted"]],
+  };
 
-  const state = { view: "example", f: 0, pos: 0, dir: 0, speed: 2000 };
+  const state = { view: "example", tape: "part1", f: 0, pos: 0, dir: 0, speed: 2000 };
   const loaded = {};
   let T = null;                 // the loaded tape and what was built for it
-  const memo = {};              // per input: the frame its tab last showed
+  const memoFrame = {};         // per input and tape: the frame last shown
+  const memoTape = {};          // per input: the tape last shown
   let raf = 0, lastTick = 0, hashTimer = 0, viewTicket = 0, sidesShown = "";
 
   function hex(c) { return [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)); }
@@ -44,57 +55,100 @@
 
   // ---- loading a tape ----------------------------------------------------------------------
 
-  // The tape of the program on input inputId (example, larger), run once and kept.
-  function load(inputId) {
-    if (!loaded[inputId]) {
-      const meta = S.DATA.tapes[0];
+  // The tape of program id (part1, part2) on the file the input inputId (example, larger) gives it,
+  // run once and kept.
+  function load(inputId, id) {
+    const key = inputId + ":" + id;
+    if (!loaded[key]) {
+      const meta = S.DATA.tapes.find((t) => t.id === id), file = INPUTS[inputId].files[id];
       const program = S.compile(meta.lines.join("\n"));
       let lens = null;
       try { lens = S.day3Lens(program); } catch (e) { console.warn(e.message); }
-      const maps = S.day3Parse(S.DATA.inputs[inputId]), input = S.day3Shape(maps);
+      const maps = S.day3Parse(S.DATA.files[file]), input = S.day3Shape(maps);
       const tape = new S.Tape(program, input, lens);
       const lineStart = new Uint8Array(tape.length + 2);   // 1 where the command that makes frame g starts a source line
       tape.marks.line.forEach((f) => { if (f < tape.length) lineStart[f + 1] = 1; });
-      const t = { key: inputId, inputId, meta, program, lens, maps, input, tape, lineStart, strip: null };
-      t.plain = S.day3Plain(maps);
+      const t = { key, inputId, id, part: meta.part, file, meta, program, lens, maps, input, tape, lineStart, strip: null };
       t.segs = lens ? lens.segments(tape) : [{ f: 0, kind: "setup", i: -1 }];
-      // Cell i of the count, over every map: its map, row, column and index in A.
-      t.cells = [];
-      t.plain.maps.forEach((m) => { for (let k = 0; k < m.h * m.w; k++) t.cells.push({ mi: m.mi, r: Math.floor(k / m.w), c: k % m.w, a: m.base + k }); });
-      t.cellSeg = new Map();
-      t.mapSeg = [];
-      t.segs.forEach((s) => { if (s.kind === "cell") t.cellSeg.set(t.cells[s.i].a, s); if (s.kind === "map") t.mapSeg[s.i] = s; });
-      // Bands of the upper strip: setup, the copy, one band per map, print.
-      t.bands = [];
-      t.segs.forEach((s) => {
-        const label = s.kind === "map" ? `MAP ${s.i + 1}` : s.kind === "cell" ? null : s.kind === "copy" ? (s.i ? null : "COPY") : SECTION_NAME[s.kind].toUpperCase();
-        if (label) t.bands.push({ f: s.f, label });
-      });
-      t.bySide = (count) => {
-        const n = new Array(t.plain.maxSide + 1).fill(0);
-        for (let k = 0; k < count; k++) n[t.plain.squares[k].d]++;
-        return n;
-      };
-      t.maxBySide = Math.max(1, ...t.bySide(t.plain.total));
-      loaded[inputId] = t;
+      if (t.part === 2) load2(t); else load1(t);
+      loaded[key] = t;
     }
-    T = loaded[inputId];
+    T = loaded[key];
+    state.tape = id;
+    memoTape[inputId] = id;
+    const part = T.part, unit = part === 1 ? "cell" : "tree";
     buildListing();
     $("maps").innerHTML = T.plain.maps.map((m) =>
       `<div class="lv" data-i="${m.mi}"><span class="no">${m.mi + 1}</span><span class="t">${m.h} x ${m.w}, ${plural(m.trees, "tree")}</span><span class="res"></span></div>`).join("");
     T.mapEls = [...$("maps").children];
     T.mapState = [];
-    if (!T.lens) $("map-note").textContent = "This program lacks the comments the map reads.";
-    $("jumps").innerHTML = T.lens ? SECTIONS.map((kind, k) => `<button data-section="${k}"><kbd>${k + 1}</kbd>${SECTION_NAME[kind]}</button>`).join("") : "";
-    $("sides").style.minHeight = T.plain.maxSide * 21 - 4 + "px";
-    $("bay-sub").textContent = `${INPUTS[inputId].title}, ${plural(T.maps.length, "map")}, ${plural(T.plain.cells, "cell")} · ${T.meta.title}: ${T.meta.sub}`;
+    $("map-note").textContent = T.lens ? "" : "This program lacks the comments the map reads.";
+    $("jumps").innerHTML = T.lens ? SECTIONS[part].map((kind, k) => `<button data-section="${k}"><kbd>${k + 1}</kbd>${SECTION_NAME[kind]}</button>`).join("") : "";
+    $("map-key").innerHTML = MAP_KEY[part].map(([sw, text]) => `<li><i class="sw ${sw}"></i>${esc(text)}</li>`).join("");
+    $("sides-lab").textContent = part === 1 ? "Squares by side" : "Squares by box";
+    $("sides-key").hidden = part === 1;
+    $("sides").style.minHeight = T.maxRows * 21 - 4 + "px";
+    $("name-key").textContent = part === 1 ? "d" : "cs";
+    $("expr-key").textContent = part === 1 ? "a + d" : "fQ + B";
+    $("strip-key").textContent = part === 1 ? "setup, the copy into A, one band per map, print" : "setup, then G and the walk of each map, print";
+    $("io-click").textContent = part === 1 ? "click a map to jump to its count" : "click a map to jump to its walk";
+    document.querySelector('[data-act="seg-back"]').title = `Back one ${unit}`;
+    document.querySelector('[data-act="seg-fwd"]').title = `Forward one ${unit}`;
+    $("bay-sub").textContent = `${INPUTS[inputId].title} (Day-03/${T.file}), ${plural(T.maps.length, "map")}, ${plural(T.plain.cells, "cell")} · ${T.meta.title}: ${T.meta.sub}`;
     $("deck-sub").textContent = `${fmt(T.tape.length)} frames, one per command`;
     $("list-sub").textContent = `${T.meta.file} · ${fmt(T.program.ops.length)} commands`;
     $("vfd-total").textContent = "/ " + fmt(T.tape.length);
     $("vfd-frame").style.width = fmt(T.tape.length).length + "ch";   // room for the largest frame number
     $("tape").setAttribute("aria-valuemax", T.tape.length);
-    document.querySelectorAll(".cass").forEach((b) => b.setAttribute("aria-checked", "true"));
+    document.querySelectorAll(".cass").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.tape === id)));
     sidesShown = "";
+  }
+
+  // Part 1: the squares by side, cell i of the count over every map, and the bands of the upper strip.
+  function load1(t) {
+    t.plain = S.day3Plain(t.maps);
+    // Cell i of the count, over every map: its map, row, column and index in A.
+    t.cells = [];
+    t.plain.maps.forEach((m) => { for (let k = 0; k < m.h * m.w; k++) t.cells.push({ mi: m.mi, r: Math.floor(k / m.w), c: k % m.w, a: m.base + k }); });
+    t.cellSeg = new Map();
+    t.mapSeg = [];
+    t.segs.forEach((s) => { if (s.kind === "cell") t.cellSeg.set(t.cells[s.i].a, s); if (s.kind === "map") t.mapSeg[s.i] = s; });
+    // Bands of the upper strip: setup, the copy, one band per map, print.
+    t.bands = [];
+    t.segs.forEach((s) => {
+      const label = s.kind === "map" ? `MAP ${s.i + 1}` : s.kind === "cell" ? null : s.kind === "copy" ? (s.i ? null : "COPY") : SECTION_NAME[s.kind].toUpperCase();
+      if (label) t.bands.push({ f: s.f, label });
+    });
+    t.bySide = (count) => {
+      const n = new Array(t.plain.maxSide + 1).fill(0);
+      for (let k = 0; k < count; k++) n[t.plain.squares[k].d]++;
+      return n;
+    };
+    t.maxBySide = Math.max(1, ...t.bySide(t.plain.total));
+    t.maxRows = t.plain.maxSide;
+  }
+
+  // Part 2: tree i of the walk over every map, the squares by box, and the bands of the upper strip.
+  function load2(t) {
+    t.plain = S.day3Plain2(t.maps);
+    t.treeSeg = new Map();   // "map:slot" of tree P -> the segment of its walk
+    t.mapSeg = [];
+    t.bands = [];
+    t.segs.forEach((s) => {
+      if (s.kind === "tree") { const tr = t.plain.trees[s.i]; t.treeSeg.set(tr.mi + ":" + tr.slot, s); }
+      if (s.kind === "walk") t.mapSeg[s.i] = s;
+      const label = s.kind === "build" ? `MAP ${s.i + 1}` : s.kind === "walk" ? `WALK ${s.i + 1}` : s.kind === "tree" ? null : SECTION_NAME[s.kind].toUpperCase();
+      if (label) t.bands.push({ f: s.f, label });
+    });
+    // Squares counted among the first count, by box: aligned[s] grid-aligned, tilted[s] at a tilt.
+    t.byBox = (count) => {
+      const aligned = new Array(t.plain.maxBox + 1).fill(0), tilted = aligned.slice();
+      for (let k = 0; k < count; k++) { const q = t.plain.squares[k]; (q.aligned ? aligned : tilted)[q.box]++; }
+      return { aligned, tilted };
+    };
+    const all = t.byBox(t.plain.total);
+    t.maxByBox = Math.max(1, ...all.aligned.map((a, k) => a + all.tilted[k]));
+    t.maxRows = t.plain.maxBox;
   }
 
   // ---- segments: setup, a copy per map, a count per map with a segment per cell, print ------
@@ -110,6 +164,9 @@
     if (seg.kind === "copy") return `Copy map ${seg.i + 1} of ${N}`;
     if (seg.kind === "map") return `Map ${seg.i + 1} of ${N}`;
     if (seg.kind === "cell") { const c = T.cells[seg.i]; return `Map ${c.mi + 1}, cell (${c.r}, ${c.c})`; }
+    if (seg.kind === "build") return `Map ${seg.i + 1} of ${N}, build G`;
+    if (seg.kind === "walk") return `Map ${seg.i + 1} of ${N}, walk`;
+    if (seg.kind === "tree") { const t = T.plain.trees[seg.i]; return `Map ${t.mi + 1}, tree P (${t.r}, ${t.c})`; }
     return SECTION_NAME[seg.kind];
   }
 
@@ -121,9 +178,11 @@
     $("speeds").innerHTML = SPEEDS.map((s, k) => `<button role="radio" data-speed="${s}">${SPEED_LABEL[k]}</button>`).join("");
     $("cassettes").innerHTML = S.DATA.tapes.map((t) =>
       `<button class="cass" role="radio" data-tape="${t.id}"><b>${t.title}</b>${t.sub}<i>${t.file}</i></button>`).join("");
-    const maps = S.day3Parse(S.DATA.inputs.example), pl = S.day3Plain(maps);
-    $("example-grids").innerHTML = maps.map((rows, k) =>
-      `<figure><pre>${rows.join("\n")}</pre><figcaption>${plural(pl.maps[k].squares, "square")}</figcaption></figure>`).join("");
+    const grids = (rows, pl) => rows.map((r, k) =>
+      `<figure><pre>${r.join("\n")}</pre><figcaption>${plural(pl.maps[k].squares, "square")}</figcaption></figure>`).join("");
+    const maps = S.day3Parse(S.DATA.files.example), maps2 = S.day3Parse(S.DATA.files.example2);
+    $("example-grids").innerHTML = grids(maps, S.day3Plain(maps));
+    $("example2-grids").innerHTML = grids(maps2, S.day3Plain2(maps2));
   }
 
   function buildListing() {
@@ -307,7 +366,7 @@
     const counted = S.day3Before(pl, st.cell, st.d) + st.sq;
     return { m, copied: m.h * m.w, latest: -1, k: k >= 0 && k < m.h * m.w ? k : -1, d: st.d, counted };
   }
-  const mapGeo = { x0: 0, y0: 0, cs: 1, m: null };
+  const mapGeo = { x0: 0, y0: 0, cs: 1, m: null, up: 0 };
 
   function drawMap(vm, st) {
     const { ctx, w, h } = fit($("map"), CHART_H);
@@ -407,9 +466,149 @@
     }
   }
 
+  // ---- part 2: G in progress, the walk from tree P, the squares counted at any rotation ----------
+
+  // What the frame shows in part 2: the map, the ground cells and the map cells appended to G so far,
+  // tree P, the row the walk is on, the pass in progress, and how many squares the program has counted.
+  function view2(vm, st) {
+    const pl = T.plain, N = pl.maps.length;
+    const base = { ground: 0, cells: 0, latest: -1, tree: null, row: 0, pass: null, counted: 0 };
+    if (!st || st.phase === 0) return Object.assign(base, { m: pl.maps[0] });
+    const counted = st.pass < 0 ? 0 : pl.cum[st.pass] + st.sq;
+    if (st.phase === 1) {
+      const m = pl.maps[clamp(st.mi, 0, N - 1)];
+      return Object.assign(base, { m, ground: st.ground, cells: st.cell + 1, latest: st.cell, counted });
+    }
+    if (st.phase === 3) { const m = pl.maps[N - 1]; return Object.assign(base, { m, ground: m.ww, cells: m.h * m.w, counted: pl.total }); }
+    const m = pl.maps[st.mi], tree = st.tmi === st.mi && st.tree >= 0 ? pl.trees[st.tree] : null;
+    return Object.assign(base, { m, ground: m.ww, cells: m.h * m.w, tree, counted,
+      row: tree ? m.rowcol(st.cs).r : 0, pass: tree && st.qt === 1 ? pl.passes[st.pass] : null });
+  }
+
+  // The map with the rows of G's ground above it that the walk reads, the window of tree P, the pair
+  // P, Q under test, and the squares counted so far.
+  function drawMap2(vm, st) {
+    const { ctx, w, h } = fit($("map"), CHART_H2);
+    ctx.clearRect(0, 0, w, h);
+    const v = view2(vm, st), m = v.m, up = m.up, padL = 28, padT = 20;
+    const cs = Math.max(5, Math.min(60, Math.floor((w - padL - 8) / m.w), Math.floor((h - padT - 8) / (m.h + up))));
+    const x0 = padL + Math.floor((w - padL - 8 - cs * m.w) / 2), y0 = padT + up * cs;   // y0: the top of map row 0
+    Object.assign(mapGeo, { x0, y0, cs, m, up });
+    const cx = (c) => x0 + (c + 0.5) * cs, cy = (r) => y0 + (r + 0.5) * cs;
+    const every = cs < 14 ? 2 : 1;
+    ctx.font = `10px ${MONO}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = FAINT;
+    for (let c = 0; c < m.w; c += every) ctx.fillText(String(c), cx(c), 10);
+    ctx.textAlign = "right";
+    for (let r = -up; r < m.h; r++) if (r % every === 0) ctx.fillText(String(r), x0 - 6, cy(r) + 0.5);
+    // G's ground rows above the map: row -j fills once the build has appended it.
+    for (let r = -up; r < 0; r++) for (let c = 0; c < m.w; c++) {
+      const x = x0 + c * cs, y = y0 + r * cs, here = v.ground >= (r + m.w + 1) * m.w;
+      ctx.fillStyle = here ? "#0a0e0c" : "#070908"; ctx.fillRect(x + 1, y + 1, cs - 1, cs - 1);
+      ctx.beginPath(); ctx.arc(cx(c), cy(r), 1.1, 0, 7); ctx.fillStyle = rgba(FAINT, here ? 0.5 : 0.18); ctx.fill();
+    }
+    if (up) { ctx.fillStyle = rgba(INK, 0.22); ctx.fillRect(x0, y0 - 0.5, m.w * cs, 1); }
+    const rad = Math.max(2, cs * 0.26);
+    for (let k = 0; k < m.h * m.w; k++) {
+      const r = Math.floor(k / m.w), c = k % m.w, x = x0 + c * cs, y = y0 + r * cs, here = k < v.cells;
+      ctx.fillStyle = here ? "#0c1210" : "#080b0a"; ctx.fillRect(x + 1, y + 1, cs - 1, cs - 1);
+      ctx.beginPath();
+      if (m.g[k]) { ctx.arc(cx(c), cy(r), rad, 0, 7); ctx.fillStyle = rgba(INK, here ? 0.75 : 0.16); }
+      else { ctx.arc(cx(c), cy(r), 1.4, 0, 7); ctx.fillStyle = rgba(FAINT, here ? 0.9 : 0.3); }
+      ctx.fill();
+    }
+    if (v.latest >= 0) {
+      ctx.strokeStyle = STONE[5]; ctx.lineWidth = 1.5;
+      ctx.strokeRect(x0 + (v.latest % m.w) * cs + 1.5, y0 + Math.floor(v.latest / m.w) * cs + 1.5, cs - 2, cs - 2);
+    }
+    const P = v.tree;
+    // The window of tree P: the rows from P's row up m rows, west of P's column; the row the walk is on.
+    if (P && P.c > 0) {
+      ctx.fillStyle = rgba(CYAN, 0.07); ctx.fillRect(x0, y0 + (P.r - P.m) * cs, P.c * cs, (P.m + 1) * cs);
+      ctx.fillStyle = rgba(CYAN, 0.15); ctx.fillRect(x0, y0 + v.row * cs, P.c * cs, cs);
+    }
+    if (P && v.row < P.r) {
+      ctx.strokeStyle = rgba(CYAN, 0.6); ctx.lineWidth = 1; ctx.setLineDash([2, 2]);
+      ctx.strokeRect(x0 + P.c * cs + 1.5, y0 + v.row * cs + 1.5, cs - 3, cs - 3);
+      ctx.setLineDash([]);
+    }
+    // The squares counted so far in this map: the latest one bright, tree P's own squares half bright.
+    const sq = T.plain.squares, last = v.counted - 1, faint = v.counted - m.first > 40 ? 0.12 : 0.28;
+    const poly = (pts) => { ctx.beginPath(); pts.forEach(([r, c], j) => (j ? ctx.lineTo(cx(c), cy(r)) : ctx.moveTo(cx(c), cy(r)))); ctx.closePath(); };
+    ctx.lineJoin = "round";
+    for (let i = m.first; i < v.counted && i < sq.length && sq[i].mi === m.mi; i++) {
+      const own = P && sq[i].ti === P.ti;
+      ctx.strokeStyle = rgba(INK, i === last ? 0.95 : own ? 0.55 : faint); ctx.lineWidth = i === last ? 2 : 1.2;
+      poly(sq[i].pts); ctx.stroke();
+    }
+    if (!P) return;
+    ctx.strokeStyle = CYAN; ctx.lineWidth = 1.5; ctx.shadowColor = CYAN; ctx.shadowBlur = 8;
+    ctx.strokeRect(x0 + P.c * cs + 1.5, y0 + P.r * cs + 1.5, cs - 2, cs - 2);
+    ctx.shadowBlur = 0;
+    const q = v.pass;
+    if (!q) return;
+    // The pass: tree Q, the square P, Q, the corner beside Q, the corner beside P, and the corners read.
+    const [, qq, cq, cp] = q.pts;
+    ctx.strokeStyle = CYAN; ctx.lineWidth = 1.25;
+    ctx.strokeRect(x0 + qq[1] * cs + 3.5, y0 + qq[0] * cs + 3.5, cs - 6, cs - 6);
+    ctx.setLineDash([4, 3]); poly(q.pts); ctx.stroke(); ctx.setLineDash([]);
+    const cr = Math.max(3, cs * 0.34);
+    [[st.cx, cp], [st.cy, cq]].forEach(([val, [r, c]]) => {
+      if (val < 0) return;
+      ctx.beginPath(); ctx.arc(cx(c), cy(r), cr, 0, 7);
+      if (val === 1) { ctx.fillStyle = CYAN; ctx.shadowColor = CYAN; ctx.shadowBlur = 8; ctx.fill(); ctx.shadowBlur = 0; }
+      else { ctx.fillStyle = "#040605"; ctx.fill(); ctx.strokeStyle = CYAN; ctx.lineWidth = 1.75; ctx.stroke(); }
+    });
+  }
+
+  function drawMapPanels2(vm, st) {
+    const led = $("map-led"), note = $("map-note"), pl = T.plain, N = pl.maps.length, v = view2(vm, st), m = v.m;
+    const tNow = st && st.tIdx >= 0 ? Number(vm.stack[st.tIdx]) : null;
+    if (!st || st.phase === 0) { led.className = "led dark"; note.textContent = "No map yet: the setup moves the stones to their columns."; }
+    else if (st.phase === 1) {
+      led.className = "led dark";
+      note.textContent = v.cells > 0 ? `Building G for map ${m.mi + 1}: ${v.cells} of ${plural(m.h * m.w, "cell")}.`
+        : `Building G for map ${m.mi + 1}: ${v.ground} of ${plural(m.ww, "ground cell")} above the map.`;
+    } else if (st.phase === 3) {
+      const good = vm.out.replace(/\n$/, "") === String(pl.total);
+      led.className = vm.out && !good ? "led bad" : "led lens";
+      note.textContent = vm.out ? (good ? `The program printed ${pl.total}, as solution2_bare.py counts.` : `The program printed ${vm.out.trim()}; solution2_bare.py counts ${pl.total}.`) : "T comes up to print.";
+    } else if (tNow === null) { led.className = "led dark"; note.textContent = "T is off the stack for a moment."; }
+    else if (tNow === v.counted) { led.className = "led lens"; note.textContent = `T = ${tNow}, the count solution2_bare.py gives at this point.`; }
+    else { led.className = "led bad"; note.textContent = `T = ${tNow}, but solution2_bare.py gives ${v.counted} at this point.`; }
+    $("map-sub").textContent = `map ${m.mi + 1} of ${N} · ${m.h} x ${m.w} · ${plural(m.trees, "tree")}` + (m.up ? ` · ${plural(m.up, "row")} of G above` : "");
+
+    // The pair in progress.
+    const P = st && st.phase === 2 ? v.tree : null, q = P ? v.pass : null;
+    const Q = q ? m.rowcol(q.Q) : null;
+    $("now-sub").textContent = P ? `map ${m.mi + 1}, tree ${P.ti - m.firstTree + 1} of ${m.walk}, window ${plural(P.m, "row")} up` : "";
+    const stepping = !!P && st.qt === 0;
+    const cells = [
+      ["tree P", P ? `(${P.r}, ${P.c})` : "·", P ? `G[${P.slot}]` : "", false],
+      ["row", P ? v.row : "·", P ? (v.row === P.r ? "P's row" : `${P.r - v.row} of ${P.m} up`) : "", stepping],
+      ["tree Q", Q ? `(${Q.r}, ${Q.c})` : "·", Q ? `${P.c - Q.c} west, ${P.r - Q.r} north` : stepping ? "a row up" : "", !!q],
+      ["corners", q ? [st.cx, st.cy].map((x) => (x < 0 ? "·" : x)).join(" ") : "·", q ? "by P, Q" : "", !!q],
+      ["T", tNow === null ? "·" : tNow, tNow === null ? "" : "so far", false],
+    ];
+    $("now").innerHTML = cells.map(([k, val, e, aim]) =>
+      `<div class="${aim ? "aim" : ""}"><div class="k">${k}</div><div class="v">${esc(val)}</div><div class="e" title="${esc(e)}">${esc(e) || "&nbsp;"}</div></div>`).join("");
+
+    // Squares counted so far, by box: a square that fits an s x s box, grid-aligned or at a tilt.
+    const by = T.byBox(v.counted), aligned = by.aligned.reduce((s, x) => s + x, 0);
+    $("sides-sub").textContent = `${plural(v.counted, "square")} of ${fmt(pl.total)} counted, ${fmt(aligned)} grid-aligned`;
+    if (sidesShown !== T.key + v.counted) {
+      const rows = [];
+      for (let s = 1; s <= pl.maxBox; s++) {
+        const a = by.aligned[s], t = by.tilted[s], pct = (x) => (100 * x / T.maxByBox).toFixed(1);
+        rows.push(`<span>box ${s}</span><span class="w"></span><div class="bar"><i style="width:${pct(a)}%"></i><i class="t" style="width:${pct(t)}%"></i></div><span>${a} + ${t}</span>`);
+      }
+      $("sides").innerHTML = rows.join("");
+      sidesShown = T.key + v.counted;
+    }
+  }
+
   // ---- panels: each keeps one height from frame to frame -----------------------------------------
 
-  const NAME = /^(junk|exit|T|M|m|n|A|p|h|w|hw|C0|R|C|a|k|d|TL|TR|BL|BR|Q|bl|go|more)$/;
+  const NAME = /^(junk|exit|T|M|m|n|A|p|h|w|hw|C0|R|C|a|k|d|TL|TR|BL|BR|Q|bl|go|more|ww|F|z|HW|K|NW|lastRow|lastAll|x|tree|e|c|r|f|g|m2|test|lim|end|P|G|Pn|fP|flag|B|cs|fQ|cX|hit|cY|sq|Qn|cont|M5W)$/;
   const showValue = (v) => (!Array.isArray(v) || v.length <= 4 ? S.show(v) : `[${v.slice(0, 2).map(S.show).join(", ")}, ... ${fmt(v.length)} values]`);
 
   function drawStack(vm) {
@@ -471,11 +670,17 @@
   }
 
   function drawIO(vm, st) {
-    const pl = T.plain, v = T.lens ? view(vm, st) : null;
+    const pl = T.plain, v = T.lens ? (T.part === 1 ? view : view2)(vm, st) : null;
     T.mapEls.forEach((el, k) => {
       const m = pl.maps[k];
       let cls = "lv", res = "";
-      if (st && st.phase >= 1) {
+      if (st && st.phase >= 1 && T.part === 2) {
+        const building = st.phase === 1 && k === st.mi, walking = st.phase === 2 && k === st.mi;
+        const done = st.phase === 3 || k < st.mi;
+        if (building || walking) cls += " cur";
+        if (done) cls += " done";
+        res = done ? plural(m.squares, "square") : walking ? `${Math.max(0, v.counted - m.first)} of ${m.squares}` : building ? "building G" : "";
+      } else if (st && st.phase >= 1) {
         const copying = st.phase === 1 && k === st.cm, counting = st.phase === 2 && k === st.mi;
         const done = st.phase === 3 || (st.phase === 2 && k < st.mi);
         if (copying || counting) cls += " cur";
@@ -489,10 +694,10 @@
     $("io-sub").textContent = `${vm.inPos} of ${T.input.length} numbers read`;
 
     const out = vm.out.replace(/\n$/, ""), finished = vm.out.endsWith("\n"), want = pl.total;
-    const good = finished && out === String(want);
+    const good = finished && out === String(want), who = T.part === 1 ? "solution_bare.py" : "solution2_bare.py";
     $("sheet").innerHTML = '<div class="hd">Output</div>' +
       (vm.out ? `<div class="out">${esc(out)}${good ? '<span class="rstamp">Checked</span>' : ""}</div>` : '<div class="blank">nothing printed yet</div>') +
-      (finished ? `<div class="blank">${good ? "same count as solution_bare.py" : `solution_bare.py counts ${want}`}</div>` : "");
+      (finished ? `<div class="blank">${good ? `same count as ${who}` : `${who} counts ${want}`}</div>` : "");
   }
 
   function drawListing(vm) {
@@ -522,7 +727,7 @@
     $("k-rev").classList.toggle("on", state.dir < 0);
     $("k-pause").classList.toggle("on", state.dir === 0);
     $("deck-led").className = $("masterLed").className = "led " + (state.dir ? "run" : "idle");
-    for (const b of $("jumps").children) b.setAttribute("aria-current", String(SECTIONS[+b.dataset.section] === sectionOf(seg.kind)));
+    for (const b of $("jumps").children) b.setAttribute("aria-current", String(SECTIONS[T.part][+b.dataset.section] === sectionOf(seg.kind)));
   }
 
   function render() {
@@ -531,7 +736,8 @@
     const st = T.lens ? T.lens.state(vm) : null;
     drawDeck(vm, seg); drawTape(); drawFilm();
     drawCommand(vm, seg); drawField(vm); drawIO(vm, st);
-    if (T.lens) { drawMap(vm, st); drawMapPanels(vm, st); }
+    if (T.lens && T.part === 1) { drawMap(vm, st); drawMapPanels(vm, st); }
+    if (T.lens && T.part === 2) { drawMap2(vm, st); drawMapPanels2(vm, st); }
     drawStack(vm); drawBlocks(vm); drawListing(vm);
   }
 
@@ -573,10 +779,11 @@
   function faster(by) { setSpeed(SPEEDS[clamp(SPEEDS.indexOf(state.speed) + by, 0, SPEEDS.length - 1)]); }
   // Lands on the frame made by the section's first command, so the panels already show that section.
   function jumpTo(section) {
-    const seg = T.segs.find((s) => sectionOf(s.kind) === SECTIONS[section]);
+    const seg = T.segs.find((s) => sectionOf(s.kind) === SECTIONS[T.part][section]);
     if (seg) go(seg.f);
   }
-  // The start of the segment before or after the playhead: setup, a map's copy, a map's count, a cell, print.
+  // The start of the segment before or after the playhead: setup, a map's copy or count, a cell (part 1);
+  // setup, a map's G or walk, a tree (part 2); print.
   function segStep(dir) {
     const s = T.segs;
     if (dir > 0) { const nx = s.find((g) => g.f > state.f); go(nx ? nx.f : T.tape.length); return; }
@@ -585,11 +792,20 @@
     go(s[k].f);
   }
 
-  // A tab: the problem sheet, or the console on one input at the frame that tab last showed.
+  function setTape(id) {
+    if (!T || id === T.id) return;
+    state.dir = 0; cancelAnimationFrame(raf);
+    memoFrame[T.key] = state.f;
+    load(T.inputId, id);
+    state.pos = state.f = clamp(memoFrame[T.key] || 0, 0, T.tape.length);
+    show(state.f);
+  }
+
+  // A tab: the problem sheet, or the console on one input at the part and frame that tab last showed.
   function setView(v) {
     if (!VIEWS.includes(v)) v = "example";
     state.dir = 0; cancelAnimationFrame(raf);
-    if (T && state.view !== "problem") memo[T.inputId] = state.f;
+    if (T && state.view !== "problem") memoFrame[T.key] = state.f;
     state.view = v;
     const ticket = ++viewTicket;
     VIEWS.forEach((k) => {
@@ -601,13 +817,14 @@
     $("bay").hidden = v === "problem";
     hideTip();
     if (v === "problem") { writeHash(); return; }
+    const id = memoTape[v] || state.tape, key = v + ":" + id;
     const enter = () => {
       if (ticket !== viewTicket) return;
-      if (!T || T.key !== v) load(v);
-      state.pos = state.f = clamp(memo[v] || 0, 0, T.tape.length);
+      if (!T || T.key !== key) load(v, id);
+      state.pos = state.f = clamp(memoFrame[key] || 0, 0, T.tape.length);
       show(state.f);
     };
-    if (loaded[v] || !T) { enter(); return; }
+    if (loaded[key] || !T) { enter(); return; }
     $("vfd-mode").textContent = "LOADING";
     requestAnimationFrame(() => setTimeout(enter, 0));
   }
@@ -627,12 +844,13 @@
   };
 
   function writeHash() {
-    const h = state.view === "problem" ? "#view=problem" : `#view=${state.view}&f=${state.f}&speed=${state.speed}`;
+    const h = state.view === "problem" ? "#view=problem" : `#view=${state.view}&tape=${state.tape}&f=${state.f}&speed=${state.speed}`;
     if (location.hash !== h) history.replaceState(null, "", h);
   }
   function readHash() {
     const q = new URLSearchParams(location.hash.slice(1));
     if (VIEWS.includes(q.get("view"))) state.view = q.get("view");
+    if (S.DATA.tapes.some((t) => t.id === q.get("tape"))) state.tape = q.get("tape");
     if (SPEEDS.includes(+q.get("speed"))) state.speed = +q.get("speed");
     return /^\d+$/.test(q.get("f") || "") ? +q.get("f") : 0;
   }
@@ -653,14 +871,17 @@
     const c = tape.command(g), line = p.ops[c.op].line;
     return `frame ${fmt(g)}${T.lens ? " · " + segName(segAt(g)) : ""}\n${S.commandText(c)} (${p.ops[c.op].label})\nline ${line + 1}${p.notes[line] ? ": " + p.notes[line] : ""}`;
   }
-  // The cell of the map under the pointer, or null.
+  // The cell of the map under the pointer, or null. In part 2 a row above the map is one of G's
+  // ground rows, with a negative row number.
   function cellAt(e) {
     const G = mapGeo, m = G.m, r = e.currentTarget.getBoundingClientRect();
     if (!m) return null;
     const c = Math.floor((e.clientX - r.left - G.x0) / G.cs), row = Math.floor((e.clientY - r.top - G.y0) / G.cs);
-    return c < 0 || c >= m.w || row < 0 || row >= m.h ? null : { m, r: row, c, a: m.base + row * m.w + c };
+    const top = T.part === 2 ? -G.up : 0;
+    return c < 0 || c >= m.w || row < top || row >= m.h ? null : { m, r: row, c, a: m.base + row * m.w + c };
   }
   function mapTip(e) {
+    if (T.part === 2) { mapTip2(e); return; }
     const cell = cellAt(e);
     if (!cell) { hideTip(); return; }
     const { m, r, c, a } = cell, k = r * m.w + c, top = Math.min(m.h - 1 - r, m.w - 1 - c);
@@ -668,6 +889,21 @@
     let text = `row ${r}, column ${c}: ${m.g[k] ? "a tree" : "ground"}\nA[${a}] = ${m.g[k]}; ${plural(top, "side")} fit`;
     text += mine.length ? `\n${plural(mine.length, "square")} with this top-left corner: side ${mine.join(", ")}` : "\nno square has this top-left corner";
     if (T.cellSeg.has(a)) text += "\nclick to jump to this cell";
+    showTip(text, e);
+  }
+  function mapTip2(e) {
+    const cell = cellAt(e);
+    if (!cell) { hideTip(); return; }
+    const { m, r, c } = cell, slot = m.slot(r, c);
+    if (r < 0) { showTip(`row ${r}, column ${c}: G's ground above the map\nG[${slot + 2}] = 0, the cell value at slot ${slot}`, e); return; }
+    const k = r * m.w + c;
+    let text = `row ${r}, column ${c}: ${m.g[k] ? "a tree" : "ground"}\nslot ${slot}; G[${slot + 2}] = ${m.g[k]}`;
+    const seg = T.treeSeg.get(m.mi + ":" + slot);
+    if (seg) {
+      const P = T.plain.trees[seg.i];
+      text += `\nas tree P: window ${plural(P.m, "row")} up, ${plural(P.passes, "pass")}, ${plural(P.steps, "step")} up`;
+      text += `\n${plural(P.squares, "square")} with this tree as the last corner\nclick to jump to this tree's walk`;
+    }
     showTip(text, e);
   }
 
@@ -698,7 +934,8 @@
     $("map").addEventListener("pointermove", (e) => { if (T.lens) mapTip(e); });
     $("map").addEventListener("pointerleave", hideTip);
     $("map").addEventListener("click", (e) => {
-      const cell = T.lens && cellAt(e), seg = cell && T.cellSeg.get(cell.a);
+      const cell = T.lens && cellAt(e);
+      const seg = cell && (T.part === 1 ? T.cellSeg.get(cell.a) : T.treeSeg.get(cell.m.mi + ":" + cell.m.slot(cell.r, cell.c)));
       if (seg) go(seg.f);
     });
 
@@ -710,6 +947,7 @@
       if (seg) go(seg.f);
     });
     document.querySelector(".tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-view]"); if (b && b.dataset.view !== state.view) setView(b.dataset.view); });
+    $("cassettes").addEventListener("click", (e) => { const b = e.target.closest("[data-tape]"); if (b) setTape(b.dataset.tape); });
     $("listing").addEventListener("click", (e) => {
       const el = e.target.closest(".cmd[data-op]");
       if (!el) return;
@@ -734,7 +972,8 @@
       }
       if (k === "-" || k === "_") faster(-1);
       else if (k === "=" || k === "+") faster(1);
-      else if (k >= "1" && k <= String(SECTIONS.length)) jumpTo(+k - 1);
+      else if (k === "t" || k === "T") setTape(state.tape === "part1" ? "part2" : "part1");
+      else if (k >= "1" && k <= String(SECTIONS[T.part].length)) jumpTo(+k - 1);
     });
 
     let resizeTimer = 0;
@@ -746,8 +985,9 @@
   buildStatic();
   const f0 = readHash();
   if (state.view !== "problem") {
-    load(state.view);
+    load(state.view, state.tape);
     state.pos = state.f = clamp(f0, 0, T.tape.length);
+    memoFrame[T.key] = state.f;
   }
   wire();
   setView(state.view);
