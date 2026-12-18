@@ -1,0 +1,451 @@
+                                                                        Day 6 part 2 in stones. The numbers come from shape.py:
+                                                                        python3 shape.py ../input | stones solution2.stn
+
+red up one green right green right green right                          stone G to column 11; junk bool
+red left one                                                            stone R to column 1; junk 2
+red up one yellow left                                                  stone Y to column 3; junk number
+orange up one orange left one                                           an empty array takes stone O to column 5; junk array
+blue down                                                               read e, the wire count
+green down red up one yellow left red down one red down one green up yellow right  k = -e counts the wires, to 0
+orange up one                                                           keys starts
+red up one green down orange up two                                     the loop runs at least once
+purple left                                                             each wire
+    blue down blue down                                                 read the lights a and b of a wire
+    red down one green up green down red down one red down one yellow down green up red up three red up three yellow up green down yellow up yellow up red down one green up green down red down one red down one yellow down green up yellow down orange down one  append a * 4096 + b
+    red up three red up three yellow up green down yellow up yellow up red down one green up yellow down orange down one  append b * 4096 + a
+    red down one yellow down green down red up one orange down two      k += 1; more wires? (0 > k)
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+purple left purple up purple right purple right                         stone P 1 column east
+yellow down                                                             drop k, which is 0
+red up three red up three yellow up green down yellow up green down yellow up orange down one  append 4096 * 4096, which sorts last and stops the walk over keys
+orange left one                                                         keys ends; stone O to column 4
+red down one green up green down yellow down green down red down one green up red down one yellow down  e2 = 2e, the index of the stop key; nk = e2 + 1 keys
+red down one red down one red up one red up one red up one red up one red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up  w = 1, the width of the sorted runs; go = 1 while passes remain; j = nb = i = na = 0
+orange up one                                                           the first merge pass starts
+red down one red down one yellow down green up red down one red down one yellow down green up  i goes on top
+red up one yellow up red up two green up red up two green up red up two green up red up two green up green down red down two green up yellow down  i = j
+red down one red down one yellow down green up                          i goes back
+red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up green down red up three green up yellow down  mid = i + w
+red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up green down red down three green up red down one green up green down red down one red down one yellow down green up orange down two  mid past the end of keys? (mid > nk)
+purple up                                                               then mid = nk
+    red up one yellow up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up green down red down three green up yellow down  mid = nk
+purple down                                                             else
+purple right                                                            end if
+green down red down one green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up green down red down three green up yellow down  hi = mid + w
+red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up green down red down one red down three yellow down green up red down one green up green down red down one red down one yellow down green up orange down two  hi past the end of keys? (hi > nk)
+purple up                                                               then hi = nk
+    red up one yellow up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up green down red down one red down three yellow down green up yellow down  hi = nk
+purple down                                                             else
+purple right                                                            end if
+red up two green up red up two green up red up two green up red down one green up red up two green up  na goes on top
+red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow left red down one red down one green up yellow right yellow down  na = i - mid
+red down one red down one yellow down red down one yellow down green up  na goes back
+red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up  j goes on top
+red up one yellow up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow down  j = mid
+red down one red down two yellow down green up                          j goes back
+red down two green up red down two green up red down two green up red down two green up red down two green up  nb goes on top
+red down one green up green down red down one red down one yellow down green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up green down red up three green up yellow left red down one red down one green up yellow right yellow down  nb = j - hi
+red down two green up                                                   nb goes back
+red down three orange up two purple up purple down purple right red down three orange up two purple up purple down purple right  drop hi and mid
+red up one green down orange up two                                     the loop runs at least once
+purple left                                                             each value of each merge pass
+    red up one red down one green up                                    take = 0, under keys; 1 takes keys[i]
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red up one orange down two  values to take from the first run? (0 > na)
+    purple up                                                           then the first run has a value
+        red down one green up red down one yellow down red down one green up  take = 1
+        red up two green up red up two green up red up two green up red up two green up green down red down two green up red up one orange down two  values to take from the second run? (0 > nb)
+        purple up                                                       then compare the runs
+            red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up orange right one red down one green up  vj = keys[j], under keys
+            red up two green up red up two green up red up two green up red up two green up green down red down two green up orange right one red down one red down one yellow down green up red down one red down one yellow down green up orange left two  vi = keys[i]; the second run first? (vj < vi); stone O back to column 4
+            purple up                                                   then take = 0
+                red down one green up red up one yellow up red down one green up  take = 0
+            purple down                                                 else
+            purple right                                                end if
+        purple down                                                     else
+        purple right                                                    end if
+    purple down                                                         else
+    purple right                                                        end if
+    red down one green up red down one orange up two                    take == 1?
+    purple up                                                           then take keys[i]
+        red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up orange right one orange down one  append keys[i]
+        red down one red down one yellow down green up red down one red down one yellow down green up  i goes on top
+        red down one yellow down                                        i += 1
+        red down one red down one yellow down green up                  i goes back
+        red down one green up                                           na goes on top
+        red down one yellow down                                        na += 1
+        red down one green up                                           na goes back
+    purple down                                                         else
+        red up two green up red up two green up red up two green up red up two green up green down red down two green up orange right one orange down one  append keys[j]
+        red up two green up red up two green up red up two green up red up two green up  j goes on top
+        red down one yellow down                                        j += 1
+        red up two green up                                             j goes back
+        red up two green up red up two green up red up two green up red down one green up red up two green up  nb goes on top
+        red down one yellow down                                        nb += 1
+        red down one red down one yellow down red down one yellow down green up  nb goes back
+    purple right                                                        end if
+    red down one green up green down red down one red down one yellow down green up red up two green up red up two green up red up two green up red up two green up green down red down two green up yellow down red up one orange up two  both runs used? (na + nb == 0)
+    purple up                                                           then the next pair of runs
+        red up two green up red up two green up red up two green up red up two green up green down red down two green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up green down red down three green up orange up two  the pass done? (j == nk)
+        purple up                                                       then the next pass
+            red up one orange right one                                 read keys[0] so the finish brings stone O back
+            orange left one                                             the pass ends
+            red down one green up red down three orange up two purple up purple down purple right red down one green up red down three orange up two purple up purple down purple right  drop e and the old keys
+            orange up one                                               the next pass starts
+            red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up  w goes on top
+            green down yellow down                                      w *= 2
+            red down one red down two yellow down green up              w goes back
+            red up two green up red up two green up red up two green up red up two green up  j goes on top
+            red up one yellow up                                        j = 0
+            red up two green up                                         j goes back
+            red down two green up red down two green up red down two green up red down two green up red down two green up  go goes on top
+            red up one yellow up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up green down red down three green up orange down two  go = 0; passes remain? (nk > w)
+            purple up                                                   then go = 1
+                red down one yellow down                                go = 1
+            purple down                                                 else
+            purple right                                                end if
+            red down two green up                                       go goes back
+        purple down                                                     else
+        purple right                                                    end if
+        red down one red down one yellow down green up red down one red down one yellow down green up  i goes on top
+        red up one yellow up red up two green up red up two green up red up two green up red up two green up green down red down two green up yellow down  i = j
+        red down one red down one yellow down green up                  i goes back
+        red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up green down red up three green up yellow down  mid = i + w
+        red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up green down red down three green up red down one green up green down red down one red down one yellow down green up orange down two  mid past the end of keys? (mid > nk)
+        purple up                                                       then mid = nk
+            red up one yellow up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up green down red down three green up yellow down  mid = nk
+        purple down                                                     else
+        purple right                                                    end if
+        green down red down one green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up green down red down three green up yellow down  hi = mid + w
+        red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up green down red down one red down three yellow down green up red down one green up green down red down one red down one yellow down green up orange down two  hi past the end of keys? (hi > nk)
+        purple up                                                       then hi = nk
+            red up one yellow up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up green down red down one red down three yellow down green up yellow down  hi = nk
+        purple down                                                     else
+        purple right                                                    end if
+        red up two green up red up two green up red up two green up red down one green up red up two green up  na goes on top
+        red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow left red down one red down one green up yellow right yellow down  na = i - mid
+        red down one red down one yellow down red down one yellow down green up  na goes back
+        red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up  j goes on top
+        red up one yellow up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow down  j = mid
+        red down one red down two yellow down green up                  j goes back
+        red down two green up red down two green up red down two green up red down two green up red down two green up  nb goes on top
+        red down one green up green down red down one red down one yellow down green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up green down red up three green up yellow left red down one red down one green up yellow right yellow down  nb = j - hi
+        red down two green up                                           nb goes back
+        red down three orange up two purple up purple down purple right red down three orange up two purple up purple down purple right  drop hi and mid
+    purple down                                                         else
+    purple right                                                        end if
+    red up one orange right one red down three orange up two purple up purple down purple right  read keys[0] to keep stone O in step
+    red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red up one orange left two  passes remain? (0 < go); stone O back to column 4
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+purple left purple up purple right purple right                         stone P 1 column east
+red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down three orange up two purple up purple down purple right  drop w
+red down two green up red down two green up red down two green up red down two green up red down two green up red down three orange up two purple up purple down purple right  drop go
+red up two green up red up two green up red up two green up red up two green up red down three orange up two purple up purple down purple right  drop j
+red up two green up red up two green up red up two green up red down one green up red up two green up red down three orange up two purple up purple down purple right  drop nb
+red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right  drop i
+red down one green up red down three orange up two purple up purple down purple right  drop na
+red down one green up red down three orange up two purple up purple down purple right  drop nk
+red up one red up one red up one                                        light = corner = p = 0
+red up three red up three yellow up green down yellow up red up one yellow left red down one red down one green up yellow right  nt = -4096 * (light + 1), so key + nt < 0 for the keys of the light
+red up two green up red up two green up red up two green up red up two green up  keys goes on top
+orange up one                                                           adj starts
+red up one green down orange up two                                     the loop runs at least once
+purple left                                                             each light ID
+    red up one red down one green up                                    wires = 0, under keys
+    red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up orange right one  x = keys[p], for entry 0 of the light
+    red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow down green down  v = x + nt, which is the neighbor minus 4096 when x belongs to the light
+    red up one orange down two                                          does x belong to the light? (0 > v)
+    purple up                                                           then x is a wire of the light
+        red up three red up three yellow up green down yellow up yellow down orange down one  append the neighbor v + 4096
+        red up two green up red up two green up red up two green up red down one green up red up two green up  p goes on top
+        red down one yellow down                                        p += 1
+        red down one red down one yellow down red down one yellow down green up  p goes back
+        red down one green up                                           wires goes on top
+        red down one yellow down                                        wires += 1
+        red down one green up                                           wires goes back
+    purple down                                                         else
+        red down three orange up two purple up purple down purple right red up one orange down one  drop v; append 0
+    purple right                                                        end if
+    red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up orange right one  x = keys[p], for entry 1 of the light
+    red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow down green down  v = x + nt, which is the neighbor minus 4096 when x belongs to the light
+    red up one red down one green up orange left two                    does x belong to the light? (v < 0); stone O back to column 4
+    purple up                                                           then x is a wire of the light
+        red up three red up three yellow up green down yellow up yellow down orange down one  append the neighbor v + 4096
+        red up two green up red up two green up red up two green up red down one green up red up two green up  p goes on top
+        red down one yellow down                                        p += 1
+        red down one red down one yellow down red down one yellow down green up  p goes back
+        red down one green up                                           wires goes on top
+        red down one yellow down                                        wires += 1
+        red down one green up                                           wires goes back
+    purple down                                                         else
+        red down three orange up two purple up purple down purple right red up one orange down one  drop v; append 0
+    purple right                                                        end if
+    red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up orange right one  x = keys[p], for entry 2 of the light
+    red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow down green down  v = x + nt, which is the neighbor minus 4096 when x belongs to the light
+    red up one orange down two                                          does x belong to the light? (0 > v)
+    purple up                                                           then x is a wire of the light
+        red up three red up three yellow up green down yellow up yellow down orange down one  append the neighbor v + 4096
+        red up two green up red up two green up red up two green up red down one green up red up two green up  p goes on top
+        red down one yellow down                                        p += 1
+        red down one red down one yellow down red down one yellow down green up  p goes back
+        red down one green up                                           wires goes on top
+        red down one yellow down                                        wires += 1
+        red down one green up                                           wires goes back
+    purple down                                                         else
+        red down three orange up two purple up purple down purple right red up one orange down one  drop v; append 0
+    purple right                                                        end if
+    red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up orange right one  x = keys[p], for entry 3 of the light
+    red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow down green down  v = x + nt, which is the neighbor minus 4096 when x belongs to the light
+    red up one red down one green up orange left two                    does x belong to the light? (v < 0); stone O back to column 4
+    purple up                                                           then x is a wire of the light
+        red up three red up three yellow up green down yellow up yellow down orange down one  append the neighbor v + 4096
+        red up two green up red up two green up red up two green up red down one green up red up two green up  p goes on top
+        red down one yellow down                                        p += 1
+        red down one red down one yellow down red down one yellow down green up  p goes back
+        red down one green up                                           wires goes on top
+        red down one yellow down                                        wires += 1
+        red down one green up                                           wires goes back
+    purple down                                                         else
+        red down three orange up two purple up purple down purple right red up one orange down one  drop v; append 0
+    purple right                                                        end if
+    red down one green up red down one red down one yellow down orange up two  does the light have 2 wires? (wires == 2)
+    purple up                                                           then the light is a corner
+        red up two green up red up two green up red up two green up red down one green up red up two green up  corner goes on top
+        red up one yellow up red up two green up red up two green up red up two green up red up two green up green down red down two green up yellow down  corner = light
+        red down one red down one yellow down red down one yellow down green up  corner goes back
+    purple down                                                         else
+    purple right                                                        end if
+    red up two green up red up two green up red up two green up red up two green up  light goes on top
+    red down one yellow down                                            light += 1
+    red up two green up                                                 light goes back
+    red down one green up                                               nt goes on top
+    red up three red up three yellow up green down yellow up red down one green up yellow left red down one red down one green up yellow right  nt -= 4096
+    red down one green up                                               nt goes back
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up orange down two  more keys before the stop key? (e2 > p)
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+purple left purple up purple right purple right                         stone P 1 column east
+red up one orange right one                                             read keys[0] so the finish of adj brings stone O back
+orange left one                                                         adj ends
+red down one green up red down three orange up two purple up purple down purple right  drop e
+red down one green up red down three orange up two purple up purple down purple right  drop keys
+red down two green up red down two green up red down two green up red down two green up red down two green up red down three orange up two purple up purple down purple right  drop e2
+red up two green up red up two green up red up two green up red up two green up red down three orange up two purple up purple down purple right  drop light
+red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right  drop p
+red down one green up red down three orange up two purple up purple down purple right  drop nt
+orange up one red up one orange down one                                row 0 starts with a 0
+red down one green up green down red down one red down one yellow down green up orange down one  append the corner
+red down one green up green down red down one red down one yellow down green up red up two yellow up orange right one  q = adj[4 * corner], the corner's first neighbor, which row 0 skips
+red down one green up red up one orange right one red down three orange up two purple up purple down purple right red up one red up one orange left two purple up purple down purple right  a dummy read and a dummy test bring stone O back to column 4
+red down one red down one red down one yellow down green up red down one red down one yellow down green up red up two green up red up two green up red up two green up red down one green up red up two green up red up two green up red up two green up red up two green up red down one green up red up two green up  p = corner; n = 1
+red up one green down orange up two                                     the loop runs at least once
+purple left                                                             each light of row 0 after the corner
+    red up one red down one green up                                    t = 0, under adj
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red up two yellow up orange right one red down one green up  y = adj[4p + 0], under adj
+    red down one green up green down red down one red down one yellow down green up red up two yellow up red down one red down one yellow down red down one yellow down yellow down orange right one red up one orange left two  does y have 4 wires? (0 < adj[4y + 3]); stone O back to column 4
+    purple up                                                           then y is off the edge
+        red down one green up red down three orange up two purple up purple down purple right  drop y
+    purple down                                                         else
+        red down one green up red down one red down one yellow down green up red down one red down one yellow down green up yellow down red down one green up  t += y
+    purple right                                                        end if
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red up two yellow up red down one yellow down orange right one red down one green up  y = adj[4p + 1], under adj
+    red down one green up green down red down one red down one yellow down green up red up two yellow up red down one red down one yellow down red down one yellow down yellow down orange right one red up one orange left two  does y have 4 wires? (0 < adj[4y + 3]); stone O back to column 4
+    purple up                                                           then y is off the edge
+        red down one green up red down three orange up two purple up purple down purple right  drop y
+    purple down                                                         else
+        red down one green up red down one red down one yellow down green up red down one red down one yellow down green up yellow down red down one green up  t += y
+    purple right                                                        end if
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red up two yellow up red down one red down one yellow down yellow down orange right one red down one green up  y = adj[4p + 2], under adj
+    red down one green up green down red down one red down one yellow down green up red up two yellow up red down one red down one yellow down red down one yellow down yellow down orange right one red up one orange left two  does y have 4 wires? (0 < adj[4y + 3]); stone O back to column 4
+    purple up                                                           then y is off the edge
+        red down one green up red down three orange up two purple up purple down purple right  drop y
+    purple down                                                         else
+        red down one green up red down one red down one yellow down green up red down one red down one yellow down green up yellow down red down one green up  t += y
+    purple right                                                        end if
+    red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red up two yellow up red down one red down one yellow down red down one yellow down yellow down orange right one red down one green up  y = adj[4p + 3], under adj
+    red down one green up green down red down one red down one yellow down green up red up two yellow up red down one red down one yellow down red down one yellow down yellow down orange right one red up one orange left two  does y have 4 wires? (0 < adj[4y + 3]); stone O back to column 4
+    purple up                                                           then y is off the edge
+        red down one green up red down three orange up two purple up purple down purple right  drop y
+    purple down                                                         else
+        red down one green up red down one red down one yellow down green up red down one red down one yellow down green up yellow down red down one green up  t += y
+    purple right                                                        end if
+    red up two green up red up two green up red up two green up red down one green up red up two green up red down one red down one yellow down green up red down one red down one yellow down green up yellow left red down one red down one green up yellow right  nxt = t - q
+    green down red down one green up orange down one                    q = p; p = nxt; append p
+    red up two green up red up two green up red up two green up red down one green up red up two green up  n goes on top
+    red down one yellow down                                            n += 1
+    red down one red down one yellow down red down one yellow down green up  n goes back
+    red down one green up                                               adj goes on top
+    red down one green up green down red down one red down one yellow down green up red up two yellow up red down one red down one yellow down yellow down orange right one red down one green up  w = adj[4p + 2], under adj
+    red up one orange right one red down three orange up two purple up purple down purple right  a dummy read of adj[0]
+    red down one green up red up one orange left two                    more lights in row 0? (0 < w, since a corner has 2 wires); stone O back to column 4
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+purple left purple up purple right purple right                         stone P 1 column east
+red up one orange down one red up one orange right one                  append 0; read adj[0] so the finish of row 0 brings stone O back
+orange left one                                                         row 0 ends
+red down one green up red down three orange up two purple up purple down purple right  drop _e
+red up two green up red up two green up red up two green up red down one green up red up two green up red down three orange up two purple up purple down purple right  drop q
+red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right  drop p
+orange up one red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up red down one red down one yellow down yellow down red up one yellow left red down one red down one green up yellow right  the row above row 0 starts; c = -(n + 2) counts its zeros, to 0
+red up one green down orange up two                                     the loop runs at least once
+purple left                                                             each 0 of the row above row 0
+    red up one orange down one red down one yellow down green down red up one orange down two  append 0; c += 1; more? (0 > c)
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+purple left purple up purple right purple right                         stone P 1 column east
+red down three orange up two purple up purple down purple right red up one orange right one  drop c; read row[0] so the finish brings stone O back
+orange left one red down one green up red down three orange up two purple up purple down purple right  the row above row 0 ends; drop the read
+red down one green up                                                   row goes on top
+red up one red up one red up one red up one red up one                  g1 = g2 = g3 = gt = pos = 0
+red up three red up three yellow up green down yellow up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up green down red down one red down three yellow down green up red down one green up yellow left red down one red down one green up yellow right  skip = 4096 - n, from the end of a row to the next row
+red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up green down red down one red down three yellow down green up red up one yellow left red down one red down one green up yellow right  h = -n counts the rows, to 0
+red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up  n, adj, above and row go on top
+red up one green down orange up two                                     the loop runs at least once
+purple left                                                             each row
+    orange up one red up one orange down one red up one                 the next row starts with a 0; cp = 0, the column
+    red up one green down orange up two                                 the loop runs at least once
+    purple left                                                         each column of the row
+        red down one green up red down one green up green down red down one red down one yellow down green up red down one yellow down orange right one  x = row[cp + 1]
+        red down one green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up orange right one  s = row[cp], the light west of x
+        red up one red up one orange left two purple up purple down purple right  a dummy test brings stone O back to column 4
+        red down one green up red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one red down one yellow down yellow down orange right one red down one red down one yellow down green up red down one red down one yellow down green up yellow down  s += row[cp + 2], the light east of x
+        red up two green up red up two green up red up two green up red up two green up red up two green up red up two green up red up two green up red up two green up green down red down two green up red down one yellow down orange right one red down one red down one yellow down green up red down one red down one yellow down green up yellow down  s += above[cp + 1]
+        red up one red up one orange left two purple up purple down purple right  a dummy test brings stone O back to column 4
+        red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one orange up two  x == 1?
+        purple up                                                       then x is light 1
+            red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up  g1 goes on top
+            red up one yellow up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up green down red down one red down one yellow down red down three yellow down green up yellow down  g1 = pos
+            red up two red down three yellow down green up              g1 goes back
+        purple down                                                     else
+        purple right                                                    end if
+        red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one red down one yellow down orange up two  x == 2?
+        purple up                                                       then x is light 2
+            red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up  g2 goes on top
+            red up one yellow up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up green down red down one red down one yellow down red down three yellow down green up yellow down  g2 = pos
+            red up two red up three yellow down green up                g2 goes back
+        purple down                                                     else
+        purple right                                                    end if
+        red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one red down one yellow down red down one yellow down orange up two  x == 3?
+        purple up                                                       then x is light 3
+            red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red down one green up red up two red up three yellow down green up  g3 goes on top
+            red up one yellow up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up green down red down one red down one yellow down red down three yellow down green up yellow down  g3 = pos
+            red down one red down one yellow down red down three yellow down green up  g3 goes back
+        purple down                                                     else
+        purple right                                                    end if
+        red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down two red down three yellow up green down yellow up red down one yellow down orange up two  x == 2026?
+        purple up                                                       then x is light 2026
+            red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up  gt goes on top
+            red up one yellow up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up green down red down one red down one yellow down red down three yellow down green up yellow down  gt = pos
+            red down one red down three yellow down green up            gt goes back
+        purple down                                                     else
+        purple right                                                    end if
+        red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up  pos goes on top
+        red down one yellow down                                        pos += 1
+        red down three green up                                         pos goes back
+        red down two green up red down two green up red down two green up red down two green up red down two green up red up two green up red up two green up red up two green up red up two green up green down red down two green up red up two yellow up orange right one  g = adj[4x]
+        red down one green up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red up two yellow up red down one yellow down orange right one red down one red down one yellow down green up red down one red down one yellow down green up yellow down  g += adj[4x + 1]
+        red up one red up one orange left two purple up purple down purple right  a dummy test brings stone O back to column 4
+        red down one green up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red up two yellow up red down one red down one yellow down yellow down orange right one red down one red down one yellow down green up red down one red down one yellow down green up yellow down  g += adj[4x + 2]
+        red down one green up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red up two yellow up red down one red down one yellow down red down one yellow down yellow down orange right one red down one red down one yellow down green up red down one red down one yellow down green up yellow down  g += adj[4x + 3]
+        red down one red down one yellow down green up red down one red down one yellow down green up red down one green up yellow left red down one red down one green up yellow right orange down one  append b = g - s, the light below x
+        red up two green up red up two green up red up two green up red down one green up red up two green up red down three orange up two purple up purple down purple right  drop x
+        red down one green up red down one red down one yellow down green up red down one red down one yellow down green up red up two green up red up two green up red up two green up red down one green up red up two green up  adj, above, row and cp go back on top
+                                                                        cp goes on top
+        red down one yellow down                                        cp += 1
+                                                                        cp goes back
+        red up two green up red up two green up red up two green up red up two green up green down red down two green up red down one green up green down red down one red down one yellow down green up orange left two  more columns? (cp < n); stone O back to column 4
+                                                                        continue?
+        purple up
+        red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+        purple right
+    purple right                                                        end loop
+    red up one red down one orange up two red up one green down orange up two red up one green down orange up two red up one green down orange up two  exit bools for the shift east
+    purple left purple up purple right purple right                     stone P 1 column east
+    red down three orange up two purple up purple down purple right red up one orange down one red up one orange right one  drop cp; append 0; read row[0] so the finish brings stone O back
+    orange left one                                                     the next row ends
+    red down one green up red down three orange up two purple up purple down purple right red down one red down one yellow down green up red down one red down one yellow down green up red down three orange up two purple up purple down purple right  drop the read and the row above
+    red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up  pos goes on top
+    red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up yellow down  pos += skip
+    red down one red down two yellow down green up                      pos goes back
+    red up two green up red up two green up red up two green up red up two green up  h goes on top
+    red down one yellow down                                            h += 1
+    red up two green up                                                 h goes back
+    red up two green up red up two green up red up two green up red up two green up green down red down two green up red up one orange down two  more rows? (0 > h)
+                                                                        continue?
+    purple up
+    red up one red down one orange up two purple left purple right orange up one  nudge stone P west; NOOP never runs
+    purple right
+purple right                                                            end loop
+red up three red up three yellow up green down yellow up                4096
+red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red down one green up red up two red up three yellow down green up green down red up two red up three yellow down green up red up one red down one green up yellow left red down one green up green down red down one red down one yellow down green up red down one green up yellow right  r1 = (g1 - 0) / _K
+green down red down one green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up  _rk = r1 * _K
+green down red down one green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up green down red down one red down two yellow down red down three yellow down green up yellow left red down one red down one green up yellow right  c1 = g1 - _rk
+red up three red up three yellow up green down yellow up                4096
+red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up green down red down one red down two yellow down red down three yellow down green up red up one red down one green up yellow left red down one green up green down red down one red down one yellow down green up red down one green up yellow right  r2 = (g2 - 0) / _K
+green down red down one green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up  _rk = r2 * _K
+green down red down one green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up green down red down three red down three yellow down green up yellow left red down one red down one green up yellow right  c2 = g2 - _rk
+red up three red up three yellow up green down yellow up                4096
+red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up green down red down three red down three yellow down green up red up one red down one green up yellow left red down one green up green down red down one red down one yellow down green up red down one green up yellow right  r3 = (g3 - 0) / _K
+green down red down one green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up  _rk = r3 * _K
+green down red down one green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up green down red up two red up three yellow down red down three yellow down green up yellow left red down one red down one green up yellow right  c3 = g3 - _rk
+red up three red up three yellow up green down yellow up                4096
+red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up red up two red down two yellow up green up green down red up two red up three yellow down red down three yellow down green up red up one red down one green up yellow left red down one green up green down red down one red down one yellow down green up red down one green up yellow right  rt = (gt - 0) / _K
+green down red down one green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up  _rk = rt * _K
+green down red down one green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up red down two red down three yellow down red down three yellow down green up green down red down one red down two yellow down red up two yellow up green up yellow left red down one red down one green up yellow right  ct = gt - _rk
+red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up green down red down one red down two yellow down red down three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red down one green up red up two red up three yellow down green up green down red up two red up three yellow down green up yellow left red down one red down one green up yellow right  ur = r2 - r1
+red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up red up two red down three yellow down green up green down red down two red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up green down red down one red down one yellow down red down three yellow down green up yellow left red down one red down one green up yellow right  uc = c2 - c1
+red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up green down red up three red down three yellow down green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up green down red down one red down three yellow down green up yellow left red down one red down one green up yellow right  vr = r3 - r1
+red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red up two red up two yellow up green up red down one green up red up two red up two yellow up green up green down red up two red up two yellow up green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up green down red down three green up yellow left red down one red down one green up yellow right  vc = c3 - c1
+red down three red down three yellow down green up red down three red down three yellow down green up red down three red down three yellow down green up red down three red down three yellow down green up red down three red down three yellow down green up red down three red down three yellow down green up red down three red down three yellow down green up red down three red down three yellow down green up red down three red down three yellow down green up red down three red down three yellow down green up red down three red down three yellow down green up red down three red down three yellow down green up red down three red down three yellow down green up red down three red down three yellow down green up red down three red down three yellow down green up red down three red down three yellow down green up red down three red down three yellow down green up red down three red down three yellow down green up green down red down one red down three yellow down red down three yellow down green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up green down red up three green up yellow left red down one red down one green up yellow right  dr = rt - r1
+red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up red up three red down three yellow down green up green down red down three red down three yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up yellow left red down one red down one green up yellow right  dc = ct - c1
+red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up yellow up  _m1 = ur * vc
+red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up yellow up  _m2 = uc * vr
+green down red down one green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow left red down one red down one green up yellow right  det = _m1 - _m2
+red up two green up red up two green up red up two green up red up two green up green down red down two green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up red down one red down two yellow down green up green down red down one red down one yellow down red down two yellow down green up yellow up  _m1 = dr * vc
+red up two green up red up two green up red up two green up red up two green up green down red down two green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up green down red down three green up yellow up  _m2 = dc * vr
+green down red down one green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow left red down one red down one green up yellow right  s = _m1 - _m2
+red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red down one green up red up two red up three yellow down green up green down red up two red up three yellow down green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up green down red up three green up yellow up  _m1 = ur * dc
+red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red up two red up three yellow down green up red down one green up red up two red up three yellow down green up green down red up two red up three yellow down green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up green down red down one red down three yellow down green up yellow up  _m2 = uc * dr
+green down red down one green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow left red down one red down one green up yellow right  t = _m1 - _m2
+red down three red down three yellow down red up one yellow left red down one red down one green up yellow right  _d2 = -18
+red down three                                                          _d3 = 9
+red down two green up red down two green up red down two green up red down two green up red down two green up green down red down one red down two yellow down green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up  _m1 = s * _d2
+red up two green up red up two green up red up two green up red down one green up red up two green up green down red up two green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up  _m2 = t * _d3
+red down one green up red down one green up yellow down                 num = s * -18 + t * 9
+green down red down one green up red up one red down one green up yellow left red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up red down one red down three yellow down green up green down red down one red down one yellow down red down three yellow down green up red down one green up yellow right  _q = (_num - 0) / det
+red down two red down three yellow up red down one yellow down red down one yellow down  _z1 = 47
+red down one green up red down one green up yellow down                 x = 47 + (s * -18 + t * 9) / det
+red up two red down two yellow up red down three yellow down            _d2 = 29
+red down two                                                            _d3 = 5
+red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up red down three green up green down red down one red down three yellow down green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up  _m1 = s * _d2
+red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red up three green up red down one green up red up three green up green down red up three green up red down one red down one yellow down green up red down one red down one yellow down green up green down red down one red down one yellow down red down one yellow down green up yellow up  _m2 = t * _d3
+red down one green up red down one green up yellow down                 num = s * 29 + t * 5
+green down red down one green up red up one red down one green up yellow left red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up red down two red down three yellow down green up green down red down one red down two yellow down red down three yellow down green up red down one green up yellow right  _q = (_num - 0) / det
+red down one red down two yellow down red down two yellow up            _z1 = 30
+red down one green up red down one green up yellow down                 y = 30 + (s * 29 + t * 5) / det
+red up two green up red up two green up red up two green up red up two green up blue up red up one green left  print x; stone G steps aside
+red up two red down three yellow up red up three yellow down blue left  print a comma; stone B to column 11
+red up one blue right                                                   y goes on top; a swap with a 0 brings stone B back to column 0
+blue up                                                                 print y
+red down three red down one yellow down blue left                       newline

@@ -86,6 +86,13 @@ python3 shape.py ../input | stones solution.stn
 
 ...
 
+Day 6's input is a list of wires, so `Day-06/Stones/shape.py` turns each wire into its two light
+IDs with the wire count first, and the Day 6 programs read exactly that many numbers:
+
+```
+python3 shape.py ../input | stones solution.stn
+```
+
 Day 11's input is text, so `Day-11/Stones/shape.awk` turns each line into numbers and ends the
 numbers with a `0`, the end marker for Day 11's programs:
 
