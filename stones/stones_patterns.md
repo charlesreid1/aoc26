@@ -3,8 +3,8 @@
 Patterns for writing [stones](https://github.com/zphixon/stones) programs, for the interpreter at
 commit 5bbcf39. The facts below come from reading `src/lib.rs`, `src/vm.rs` and `src/field.rs`,
 and from small test programs run on a release build. `stones_lib.py` implements most patterns as
-Python helpers, and the `gen.py` files in `Day-01/Stones`, `Day-02/Stones`, `Day-11/Stones` and
-`Day-12/Stones` build the solutions for Days 1, 2, 11 and 12 from those helpers.
+Python helpers, and the `gen.py` file in each day's `Stones/` folder builds that day's solutions
+from those helpers.
 `Day-12/Stones/gen.py` also defines the helpers that only Day 12 uses: `nth` for array reads,
 `drop_top`, `add_k`, `sub_k` and `div_one` for arithmetic on named values, `DUMMY_LT`, and a lane
 check that follows orange. The last section lists separately the strategies that no stones program
@@ -139,14 +139,15 @@ so no stone can reach another stone's cell, whatever path the program took.
   drifts through, so every program first sends green east to column 11 with three nots. Days 1, 2
   and 11 then send orange west to column 1 with two `<` comparisons plus a start and finish of an
   empty array. Day 12 leaves orange in column 6, sends red west to column 1 with a push of 2, and
-  sends yellow west to column 3 with a `-`. The leftover bools, numbers and array stay at the
-  bottom of the stack and are never popped.
+  sends yellow west to column 3 with a `-`. Day 6 also starts and finishes an empty array, which
+  takes orange from column 6 to 5, and the finish of its first array takes orange to 4. The
+  leftover bools, numbers and arrays stay at the bottom of the stack and are never popped.
 - **Layouts:**
   - **Day 1:** blue in column 0, orange 1, red 2, yellow 3 to 5, purple 6 to 10, green 11.
   - **Day 2 and Day 11:** blue in column 0, orange 1, red 2, yellow 3 to 4, purple 8 to 10 (7 to
     10 in Day 11 part 2), green 11. After the setup, columns 5 and 6 are empty.
-  - **Day 12:** blue in column 0, red 1, yellow 2 to 3, orange 4 to 6, purple 7 to 10, green 11.
-    After the setup, no column is empty.
+  - **Days 4, 5, 6 and 12:** blue in column 0, red 1, yellow 2 to 3, orange 4 to 6, purple 7 to
+    10, green 11. After the setup, no column is empty.
 - **Paired `-` and `/`:** a horizontal command is safe inside a loop when an empty column sits
   next to the lane and every branch undoes the move. A `-` moves yellow one column west and a `/`
   moves yellow one column east, so a branch that runs a `-` also runs a `/`.
@@ -158,6 +159,8 @@ so no stone can reach another stone's cell, whatever path the program took.
     enters column 5. Before a lone `/ 2`, Day 11 runs a `- 0`.
   - **Day 12:** yellow's home is column 3, and a `/ 1` follows every `-`, so yellow stays in
     columns 2 and 3.
+  - **Division outside loops:** Day 6 keeps yellow in columns 2 and 3 outside the loops too. Each
+    division there runs on `x - 0`, so yellow steps west before the division steps east.
   - **Formulas with both commands:** `(p + 6 - c) / 6` in Day 2, and `(6 - D) / 2` and
     `(1 - sign) / 2` in Day 11.
 - **Array reads inside loops:** a read (`orange right one`) moves orange one column east. The
@@ -172,13 +175,17 @@ so no stone can reach another stone's cell, whatever path the program took.
     orange back to column 4.
   - **Read before a finish:** outside the loops, each level reads element 0 of the old table once
     and drops the element, so the finish of the new table brings orange back to column 4.
+  - **Alternating tests:** Day 6's walk over the sorted keys reads one key per entry of a light and
+    tests every key. Entries 0 and 2 test with `>` and entries 1 and 3 test with `<`, so each pair
+    of reads ends on a `<` and the walk needs no dummy test.
 - **Lane check:** `Program.check_lanes` in `stones_lib.py` runs on every `write`. It fails if red,
   orange, green or blue moves horizontally inside an `if` or loop, if yellow strays more than one
   column from home, or if a branch or loop body leaves yellow away from where the block started.
   A branch that ends in `Program.halt` is exempt. `Day12Program` in `Day-12/Stones/gen.py`
   replaces that check for Day 12: inside a block yellow may use columns 2 and 3 and orange
   columns 4 to 6, and every branch and loop body has to return both stones to the columns where
-  the block started.
+  the block started. `Day6Program` in `Day-06/Stones/gen.py` checks those two lanes on every move
+  of yellow and orange, outside blocks too.
 
 ## Purple drift
 
@@ -356,6 +363,35 @@ Costs are in commands.
   lacks join the array that the merge sort sorts. The level's new values, sorted and without
   repeats, merge with the old table in one walk from 0 to 9,999. The Day 5 puzzle input takes 13
   levels, so the rebuilds append 130,000 entries.
+- **Neighbor table from a wire list:** no command changes a finished array, so a table indexed by
+  light can't gain one wire at a time. Day 6 appends each wire a-b twice, as a * 4096 + b and
+  b * 4096 + a, merge-sorts the 6,561 keys, and walks the sorted keys once. Each pass of the walk
+  appends the 4 entries of one light ID: the light's neighbors, then zeros. With
+  nt = -4096 * (light + 1), a key belongs to the light when key + nt < 0, and the entry is
+  key + nt + 4096, so the walk only adds. `adjacency()` in `Day-06/Python/solution_bare.py` is the
+  Python model.
+- **Stop key:** Day 6 appends 4096 * 4096 before the sort. The stop key sorts last, so the walk
+  can read the key after the last wire of any light, and the walk's loop test compares the key
+  index with 2e, the index of the stop key, with no read.
+- **Light 0 as the missing neighbor:** no light has ID 0, so the 4 entries of light 0 are zeros.
+  A zero entry used as a light reads those zeros, and the Day 6 walk along the edge of the grid
+  adds a missing neighbor as 0 with no test.
+
+### Grids from neighbor sums
+
+Day 6 lays out a square grid of lights from a table of each light's neighbors, one row at a time,
+with no search and no table of visited lights. `first_row()` and `next_row()` in
+`Day-06/Python/solution_bare.py` are the Python models.
+
+- **Row rule:** the light below x is the sum of x's 4 entries, minus the lights above, west and
+  east of x. The rule takes one `-` per light and no comparison.
+- **Zero border:** each row has a 0 at both ends, and a row of n + 2 zeros sits above row 0, so
+  the row rule needs no test at the edges of the grid.
+- **Edge walk:** row 0 runs from a corner, a light with 2 wires. The next light of row 0 is the sum
+  of the current light's neighbors with fewer than 4 wires, minus the light before. At the corner,
+  the corner's first neighbor stands in as the light before, so row 0 takes the other neighbor.
+- **Side from the walk:** the edge walk stops at the next corner and counts the lights of row 0,
+  which gives the side n with no square root.
 
 ### Frames of a depth-first walk
 
@@ -387,6 +423,9 @@ Costs are in commands.
 
 - **Pair encoding:** count * 1024 + ID packs two numbers into one, so a single comparison orders
   by count, then by ID. A mod at the end recovers the ID.
+- **Packed positions:** Day 6 part 2 keeps g = 4096 r + c for the row r and column c of each light
+  it needs. A counter gains 1 per column and 4096 - n at the end of each row, so each match copies
+  the counter, and the program splits each g into r and c once, after the last row.
 - **Reversed ranking:** Day 1 part 2 turns each count c above 0 into 4096 - c before packing, so
   the same "bigger key wins" insert finds the least common IDs, and IDs with a count of 0 never
   win. The `-` is paired with a `c / 1` inside the same branch.
@@ -401,7 +440,8 @@ Costs are in commands.
   and a sign is 1 or -1. `Day-02/Stones/shape.awk` prints a `-1` after the last color, and colors
   are 0 to 5.
 - **Counts first:** Day 12's numbers start with the room count and the grid size, so the program
-  reads exactly `ROOMS * 882` cells and needs no end marker.
+  reads exactly `ROOMS * 882` cells and needs no end marker. Day 6's numbers start with the wire
+  count, and the programs read exactly two light IDs per wire.
 - **Last pass as an instruction:** on the end marker Day 11 part 2 runs one more turn with a
   made-up instruction (`side = 1`, `limit = 2027`), and the count that turn produces is the
   answer, so the program needs no second loop over the ring.
@@ -410,6 +450,10 @@ Costs are in commands.
   than 21.
 - **Newline:** `blue left` prints a character but moves blue horizontally. Day 1 prints the answer
   with `blue up`, moves green one column west, then prints character 10.
+- **Character between numbers:** `blue right` swaps the top two values and moves blue one column
+  east. Day 6 part 2 prints x, moves green to column 10, and prints a comma with `blue left`,
+  which takes blue to column 11. A 0 and a `blue right` bring blue back to column 0 with y on top,
+  and the program prints y and character 10.
 
 ## Checking a program
 
@@ -430,11 +474,16 @@ Costs are in commands.
     60 lines.
   - **Day 12:** the program matched `Day-12/Python/solution_stones.py` with each of the 36 rooms
     as the start room after 2, 5 and 10 levels.
+  - **Day 6:** part 1 matched `Day-06/Python/solution_bare.py` on 43 random grids with odd sides
+    from 3 to 21. Part 2 matched `Day-06/Python/solution2_bare.py` on 37 random grids, each with a
+    random rotation, flip, scale from 1 to 3 and offset, from programs that `build2()` wrote with
+    each grid's placed lights and target.
 - **Overflow check:** stones wraps on overflow without an error (see Interpreter facts), so the
   largest integer a Python model holds tells whether a port fits in 64 bits. A `sys.settrace`
   function that recorded every integer local and return value of the Day 5 Python models found
   the answer itself as the largest integer: 22,644 for part 1 and 39,659,180 for part 2, far
-  below 2^63.
+  below 2^63. The same trace on the Day 6 Python models found the stop key, 16,777,216, as the
+  largest integer.
 - **Named values:** `Frame` in `stones_lib.py` keeps a name for each value near the top of the
   stack. Each `Frame` method (`push`, `pop`, `op`, `dup`, `swap`, `bury`, `sink`, `lift`, `copy`)
   returns commands and updates the names, so `gen.py` asks for a value by name and `Frame` works
@@ -448,7 +497,7 @@ Costs are in commands.
 
 ### Program shapes
 
-The programs so far take four shapes. Values that a program changes at every step and visits in a
+The programs so far take five shapes. Values that a program changes at every step and visits in a
 fixed order sit in a ring on the stack. Values that a program writes once and reads in any order
 sit in an array.
 
@@ -466,6 +515,9 @@ sit in an array.
 - **Arrays over a stack of frames (Day 12):** values that the program writes once and reads in
   any order sit in arrays, and work still to do sits in frames under the arrays. The stack never
   holds more than 137 values on the puzzle input, while INFO holds 254,024 values.
+- **Arrays in a chain (Day 6):** each array fills while the program reads the array before it:
+  the keys, each pass of the merge sort, the neighbor table, and then each row of the grid while
+  the program reads the two rows above. A few scalars sit on the stack under the arrays.
 
 ### Costs
 
@@ -497,6 +549,10 @@ sit in an array.
   pair that moves, whatever the ring's length, and rolls a value under the whole ring twice per
   pair. A 167-line input with a ring of up to 172 pairs takes 168 turns, 16,502 pairs, 1.8 million
   commands and 0.14 seconds.
+- **Sort cost:** on the Day 6 puzzle input part 1 runs 18.2 million commands in 1.3 seconds, and
+  the merge sort of 6,561 keys takes 17.1 million of those commands: 13 passes at about 200
+  commands per key per pass. The walk that builds the neighbor table takes 670,000 commands, and
+  the 20 rows down to the middle row take about 250,000.
 - **Work per frame:** a Day 12 walk spends about 65 commands on a border cell's frame, and 145
   commands plus about 40 per child frame on a room cell's frame with its four table reads. Both
   counts include the 8 commands of the continue test and the nudge. The puzzle input takes 864
@@ -526,6 +582,8 @@ sit in an array.
   level also uses its own constants and its own code: level 0 walks the mundane grids and runs
   every walk, and levels 1 to 9 walk the diagrams and test the previous table before each walk.
   The program is 5,746 lines and 41,209 commands.
+- **Unrolled entries:** Day 6's walk over the sorted keys writes out the 4 entries of a light one
+  after another inside the loop over the light IDs, so the walk needs no inner loop.
 
 ### Arithmetic
 
@@ -550,6 +608,10 @@ sit in an array.
   counting any zeros that lead the remaining digits. Day 5's `[A->B]` button walks v this way,
   tests the top `len(A)` digits against A, and builds its result with `out * 10^len(B) + B` on a
   match and `out * 10 + d` for a single digit d otherwise.
+- **Exact division:** Day 6 part 2 solves for the target by Cramer's rule (the formula for a 2 by
+  2 system from cross products). The determinant divides each sum exactly, so the truncating
+  division of stones gives the same result as the floor division of the Python model, below 0 as
+  well.
 
 ### Input shaping
 
