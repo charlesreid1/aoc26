@@ -11,7 +11,7 @@
 //   node tool.js check --stones /path/to/stones [--deep]
 //                                 also compare every frame with the Rust interpreter: commands
 //                                 and field, and with --deep the whole stack for the frames
-//                                 before the array A reaches the stack
+//                                 before an array (A in part 1, G in part 2) reaches the stack
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process"), readline = require("readline");
 const S = require("./stones.js");
@@ -20,22 +20,27 @@ require("./lens.js");
 
 const HERE = __dirname, DAY_DIR = path.join(HERE, "..", "..", "Day-03"), STONES_DIR = path.join(DAY_DIR, "Stones");
 const TAPES = [
-  { id: "solution", file: "solution_comments.stn", plain: "solution.stn", title: "Part 1", sub: "squares with a tree on every corner" },
+  { id: "part1", part: 1, file: "solution_comments.stn", plain: "solution.stn", title: "Part 1", sub: "squares with a tree on every corner" },
+  { id: "part2", part: 2, file: "solution2_comments.stn", plain: "solution2.stn", title: "Part 2", sub: "squares at any rotation" },
 ];
+// Each tab plays part 1 on one file and part 2 on one file.
 const INPUTS = [
-  { id: "example", file: "example", title: "Example" },
-  { id: "larger", file: "larger-input", title: "Larger input" },
+  { id: "example", title: "Example", files: { part1: "example", part2: "example2" } },
+  { id: "larger", title: "Larger input", files: { part1: "larger-input", part2: "larger-input" } },
 ];
+const FILES = ["example", "example2", "larger-input"];
 const read = (p) => fs.readFileSync(p, "utf8");
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const fileLines = (p) => read(p).replace(/\n+$/, "").split("\n");
-const EMBEDS = INPUTS.map((i) => "Day-03/" + i.file).concat(TAPES.map((t) => "Day-03/Stones/" + t.file));
+const EMBEDS = FILES.map((f) => "Day-03/" + f).concat(TAPES.map((t) => "Day-03/Stones/" + t.file));
 
 // ---- embed ----------------------------------------------------------------------------------
 
 function dataText() {
   const data = {
-    inputs: Object.fromEntries(INPUTS.map((i) => [i.id, fileLines(path.join(DAY_DIR, i.file))])),
-    tapes: TAPES.map((t) => ({ id: t.id, file: t.file, title: t.title, sub: t.sub, lines: read(path.join(STONES_DIR, t.file)).split("\n") })),
+    files: Object.fromEntries(FILES.map((f) => [f, fileLines(path.join(DAY_DIR, f))])),
+    inputs: INPUTS,
+    tapes: TAPES.map((t) => ({ id: t.id, part: t.part, file: t.file, title: t.title, sub: t.sub, lines: read(path.join(STONES_DIR, t.file)).split("\n") })),
   };
   return "// Written by \"node tool.js embed --write\" from these files. Edit them, then run the command again.\n" +
     EMBEDS.map((f) => "//   " + f + "\n").join("") +
@@ -80,6 +85,8 @@ function larger(args) {
   const text = largerText(n), maps = S.day3Parse(text.split("\n")), pl = S.day3Plain(maps), file = path.join(DAY_DIR, "larger-input");
   console.log(`${maps.length} maps, ${pl.cells} cells: ${pl.maps.map((m) => `${m.h} x ${m.w}`).join(", ")}`);
   console.log(`part 1: ${pl.total} squares (${pl.maps.map((m) => m.squares).join(" + ")})`);
+  const pl2 = S.day3Plain2(maps);
+  console.log(`part 2: ${pl2.total} squares (${pl2.maps.map((m) => m.squares).join(" + ")})`);
   if (fs.existsSync(file) && read(file) === text) { console.log("Day-03/larger-input is current."); return; }
   if (!args.includes("--write")) { console.log("Day-03/larger-input differs. Run: node tool.js larger" + (at >= 0 ? ` --maps ${n}` : "") + " --write"); return; }
   fs.writeFileSync(file, text);
@@ -223,9 +230,6 @@ async function compareWithRust(bin, programPath, input, deep, label, limit) {
   return { frames, collisions: vm.collisions };
 }
 
-// shape.py and the parser in lens.js must print the same numbers, and the table rule in lens.js
-// must give the answer that solve() in solution_stones.py gives.
-
 // shape.py and the parser in lens.js print the same numbers, and the rules in solution.py and
 // solution_bare.py give the same count. Returns that count.
 function pythonCheck(file) {
@@ -238,6 +242,19 @@ function pythonCheck(file) {
   const theirs = cp.execFileSync("python3", ["-c", `from solution_bare import shape, solve\nprint(solve(shape(${JSON.stringify(file)})))`],
     { cwd: path.join(DAY_DIR, "Python"), encoding: "utf8" }).trim();
   ok(String(pl.total) === theirs, `${path.basename(file)}: lens.js counts ${pl.total}, solution_bare.py counts ${theirs}`);
+  return pl.total;
+}
+
+// Part 2: the rules in solution2.py, solution2_bare.py and lens.js give the same count. Returns that count.
+function pythonCheck2(file) {
+  const base = path.basename(file), maps = S.day3Parse(fileLines(file));
+  const pl = S.day3Plain2(maps), pairs = maps.reduce((s, m) => s + S.day3CountSquares2(m), 0);
+  ok(pl.total === pairs, `${base}: the rule of solution2_bare.py in lens.js gives ${pl.total}, the rule of solution2.py gives ${pairs}`);
+  const py = (code) => cp.execFileSync("python3", ["-c", code], { cwd: path.join(DAY_DIR, "Python"), encoding: "utf8" }).trim();
+  const bare = py(`from solution_bare import shape\nfrom solution2_bare import solve\nprint(solve(shape(${JSON.stringify(file)})))`);
+  const pairsPy = py(`from solution import read_maps\nfrom solution2 import count_squares\nprint(sum(count_squares(m) for m in read_maps(${JSON.stringify(file)})))`);
+  ok(String(pl.total) === bare, `${base}: lens.js counts ${pl.total}, solution2_bare.py counts ${bare}`);
+  ok(String(pl.total) === pairsPy, `${base}: lens.js counts ${pl.total}, solution2.py counts ${pairsPy}`);
   return pl.total;
 }
 
@@ -303,6 +320,72 @@ function lensRun(label, source, lines) {
   return { frames, cells, passes };
 }
 
+// The part 2 lens against the rule in Day-03/Python/solution2_bare.py, at every frame: T, the pair P, Q
+// each pass tests, and the two corners each pass reads.
+function lensRun2(label, source, lines) {
+  const program = S.compile(source), lens = S.day3Lens(program), maps = S.day3Parse(lines), input = S.day3Shape(maps);
+  const pl = S.day3Plain2(maps);
+  const vm = new S.VM(program, input, lens.after);
+  lens.init(vm);
+  const lineEnd = (note) => program.notes.map((n, k) => (n === note ? program.lineOps[k][1] : -1)).filter((k) => k >= 0);
+  const pictures = new Map();   // op -> names the top of the stack must carry
+  const expect = (note, names, j) => lineEnd(note).forEach((k, i) => { if (j === undefined || i === j) pictures.set(k, names); });
+  expect("C = NW, the column minus w; no trees yet", ["T", "M", "w", "F", "HW", "K", "NW", "C", "lastRow", "lastAll"]);
+  expect("lim = g - (F * m + 1), 1 under the slot of the last row the window reaches", ["lastAll", "n", "x", "f", "g", "lim"]);
+  expect("lastRow = g", ["C", "lastRow", "lastAll", "n", "g"]);
+  expect("n += 1; more cells? (0 > n)", ["NW", "C", "lastRow", "lastAll", "n", "more"]);
+  expect("G ends; stone O to column 4", ["T", "M", "P", "G"]);
+  expect("is Q a tree? (0 < Q)", ["Q", "Pn", "more", "lim", "G", "fP", "flag"], 0);
+  expect("lay out the pair values", ["T", "M", "more", "Pn", "lim", "cs", "B", "P", "Q", "G", "flag"]);
+  expect("cX = G[P + a], the corner beside P", ["lim", "cs", "B", "P", "Q", "a", "G", "cX"]);
+  expect("T += 1", ["T", "M", "more", "Pn", "lim", "cs", "B", "P", "Q", "G"]);
+  expect("the walk goes on", ["T", "M", "more", "Pn", "lim", "cs", "B", "P", "Q", "G", "flag", "cont"]);
+  expect("is Q a tree? (0 < Q)", ["T", "M", "more", "Pn", "lim", "cs", "B", "P", "Q", "G", "flag", "cont"], 1);
+  expect("more trees?", ["T", "M", "P", "G", "more"]);
+  expect("G goes under T and M; drop P", ["G", "T", "M"]);
+  let frames = 0, tBad = 0, pictureFails = 0, pairBad = 0, cornerBad = 0, trees = 0;
+  const miss = (what) => { if (tBad++ < 3) console.log(`  FAIL: ${label} frame ${frames}: ${what}`); };
+  for (;;) {
+    const st = lens.state(vm);
+    if (st.tIdx >= 0 && st.pass >= 0) {
+      const want = pl.cum[st.pass] + st.sq, got = Number(vm.stack[st.tIdx]);
+      if (got !== want) miss(`T is ${got}, the rule gives ${want} at pass ${st.pass}`);
+    }
+    const res = vm.step();
+    if (!res) break;
+    frames++;
+    if (res.side) continue;
+    const names = pictures.get(res.op);
+    if (names) {
+      const got = vm.sym.slice(-names.length);
+      if (got.join("|") !== names.join("|") && pictureFails++ < 3) console.log(`  FAIL: ${label} frame ${frames}: stack names ${got.join(" ")}, expected ${names.join(" ")}`);
+    }
+    const note = program.notes[program.ops[res.op].line];
+    if (res.op === program.lineOps[program.ops[res.op].line][1]) {
+      const a = vm.aux, p = pl.passes[a.pass];
+      if (note === "Q = G[P], the nearest tree west of P") {
+        const t = pl.trees[a.tree];
+        if (!t || t.slot !== a.P || t.mi !== a.mi) pairBad++;
+        trees++;
+      }
+      if (note === "fQ = G[Q + 1], f of tree Q" && (!p || p.P !== a.P || p.Q !== a.Q || p.mi !== a.mi)) pairBad++;
+      if (note === "cX = G[P + a], the corner beside P" && a.cx !== p.cx) cornerBad++;
+      if (note === "cY = G[Q + a], the corner beside Q" && a.cy !== p.cy) cornerBad++;
+    }
+  }
+  ok(tBad === 0, `${label}: ${tBad} frames where T disagrees with the rule in solution2_bare.py`);
+  ok(pictureFails === 0, `${label}: ${pictureFails} stack pictures disagree with the lens names`);
+  ok(pairBad === 0, `${label}: ${pairBad} trees or passes where P or Q differ from the rule in solution2_bare.py`);
+  ok(cornerBad === 0, `${label}: ${cornerBad} corner reads that differ from the rule in solution2_bare.py`);
+  ok(trees === pl.trees.length && vm.aux.pass + 1 === pl.passes.length && vm.aux.step === pl.steps && vm.aux.mi === pl.maps.length - 1 && vm.aux.fin === 1,
+    `${label}: the lens counted ${trees} of ${pl.trees.length} trees, ${vm.aux.pass + 1} of ${pl.passes.length} passes, ${vm.aux.step} of ${pl.steps} steps, ${vm.aux.mi + 1} of ${pl.maps.length} maps`);
+  ok(vm.halt && vm.halt.code === 0, `${label}: exit ${vm.halt ? vm.halt.code + " (" + vm.halt.why + ")" : "none"}`);
+  ok(vm.out === pl.total + "\n", `${label}: printed ${JSON.stringify(vm.out)}, the rule in solution2_bare.py gives ${pl.total}`);
+  ok(vm.collisions === 0, `${label}: ${vm.collisions} collisions`);
+  console.log(`  ${label}: ${frames} frames, ${pl.passes.length} passes and ${pl.steps} steps over ${trees} trees, prints ${vm.out.trim()}, T equals the rule in solution2_bare.py at every frame`);
+  return { frames, trees };
+}
+
 async function check(args) {
   if (!dataCurrent()) {
     console.log("COMMIT BLOCKED: html/day3/data.js is out of date.");
@@ -324,14 +407,20 @@ async function check(args) {
   const exampleMaps = S.day3Parse(fileLines(path.join(DAY_DIR, "example")));
   const counts = S.day3Plain(exampleMaps).maps.map((m) => m.squares).join(",");
   ok(counts === "1,1,1,1,2,2,2,2,5,30", `Day-03/example: the maps count ${counts}, the puzzle says 1,1,1,1,2,2,2,2,5,30`);
-  for (const file of INPUTS.map((i) => path.join(DAY_DIR, i.file)).concat(fs.existsSync(real) ? [real] : [])) {
+  const example2Maps = S.day3Parse(fileLines(path.join(DAY_DIR, "example2")));
+  const counts2 = S.day3Plain2(example2Maps).maps.map((m) => m.squares).join(",");
+  ok(counts2 === "1,1,1,1,6,6,5,196", `Day-03/example2: the maps count ${counts2} in part 2, the puzzle says 1,1,1,1,6,6,5,196`);
+  const files = FILES.map((f) => path.join(DAY_DIR, f)).concat(fs.existsSync(real) ? [real] : []);
+  for (const file of files) {
     console.log(`${path.basename(file)}: shape.py and lens.js print the same numbers; solution.py, solution_bare.py and lens.js all count ${pythonCheck(file)}`);
+    console.log(`${path.basename(file)}: solution2.py, solution2_bare.py and lens.js all count ${pythonCheck2(file)} in part 2`);
   }
 
-  const source = read(path.join(STONES_DIR, TAPES[0].file));
-  // Random inputs run straight through: the printed count against the rule.
+  const sources = TAPES.map((t) => read(path.join(STONES_DIR, t.file)));
+  const rule = (part, maps) => (part === 1 ? S.day3Plain(maps) : S.day3Plain2(maps)).total;
+  // Random inputs run straight through both programs: the printed count against the rule.
   const next = rng(2026);
-  let randomBad = 0;
+  const randomBad = [0, 0];
   for (let k = 0; k < 60; k++) {
     const maps = [];
     for (let m = 1 + Math.floor(next() * 3); m > 0; m--) {
@@ -339,52 +428,59 @@ async function check(args) {
       for (let r = 0; r < h; r++) { let row = ""; for (let c = 0; c < w; c++) row += next() < p ? "#" : "."; rows.push(row); }
       maps.push(rows);
     }
-    const vm = new S.VM(S.compile(source), S.day3Shape(maps));
-    while (vm.step());
-    if (vm.out !== S.day3Plain(maps).total + "\n" || vm.halt.code !== 0 || vm.collisions) randomBad++;
+    TAPES.forEach((t, j) => {
+      const vm = new S.VM(S.compile(sources[j]), S.day3Shape(maps));
+      while (vm.step());
+      if (vm.out !== rule(t.part, maps) + "\n" || vm.halt.code !== 0 || vm.collisions) randomBad[j]++;
+    });
   }
-  ok(randomBad === 0, `${randomBad} of 60 random inputs print a count other than the rule's`);
-  console.log("random inputs: 60 inputs of 1 to 3 maps, 1 to 8 rows by 1 to 8 columns, print the count the rule gives.");
+  TAPES.forEach((t, j) => ok(randomBad[j] === 0, `${t.title}: ${randomBad[j]} of 60 random inputs print a count other than the rule's`));
+  console.log("random inputs: 60 inputs of 1 to 3 maps, 1 to 8 rows by 1 to 8 columns; both programs print the count their rule gives.");
 
-  const t = TAPES[0];
-  for (const inp of INPUTS) {
-    console.log(`${t.title} (${t.file}), ${inp.title.toLowerCase()} (Day-03/${inp.file}):`);
-    const lines = fileLines(path.join(DAY_DIR, inp.file));
-    const run = lensRun("lens", source, lines);
-    const data = S.DATA.tapes.find((d) => d.id === t.id), program = S.compile(data.lines.join("\n"));
-    const input = S.day3Shape(S.day3Parse(S.DATA.inputs[inp.id]));
-    const tape = new S.Tape(program, input, S.day3Lens(program));
-    const segs = tape.lens.segments(tape), count = (kind) => segs.filter((g) => g.kind === kind).length;
-    const nMaps = S.day3Parse(lines).length;
-    ok(tape.length === run.frames && count("cell") === run.cells && count("copy") === nMaps && count("map") === nMaps && count("print") === 1,
-      "tape from data.js differs from the run on the files");
-    // Seeking: every 997th frame, backward, must equal a straight run to that frame.
-    const straight = new S.VM(tape.program, tape.input, tape.lens.after);
-    tape.lens.init(straight);
-    const want = new Map();
-    for (let f = 0; f <= tape.length; f++) {
-      if (f % 997 === 0 || f === tape.length) want.set(f, stateText(straight));
-      straight.step();
+  for (const [j, t] of TAPES.entries()) {
+    const source = sources[j];
+    for (const inp of INPUTS) {
+      const file = inp.files[t.id];
+      console.log(`${t.title} (${t.file}), ${inp.title.toLowerCase()} (Day-03/${file}):`);
+      const lines = fileLines(path.join(DAY_DIR, file));
+      const run = t.part === 1 ? lensRun("lens", source, lines) : lensRun2("lens", source, lines);
+      const data = S.DATA.tapes.find((d) => d.id === t.id), program = S.compile(data.lines.join("\n"));
+      const input = S.day3Shape(S.day3Parse(S.DATA.files[file]));
+      const tape = new S.Tape(program, input, S.day3Lens(program));
+      const segs = tape.lens.segments(tape), count = (kind) => segs.filter((g) => g.kind === kind).length;
+      const nMaps = S.day3Parse(lines).length;
+      const shapeOk = t.part === 1 ? count("cell") === run.cells && count("copy") === nMaps && count("map") === nMaps
+        : count("tree") === run.trees && count("build") === nMaps && count("walk") === nMaps;
+      ok(tape.length === run.frames && shapeOk && count("print") === 1, "tape from data.js differs from the run on the files");
+      // Seeking: every 997th frame, backward, must equal a straight run to that frame.
+      const straight = new S.VM(tape.program, tape.input, tape.lens.after);
+      tape.lens.init(straight);
+      const want = new Map();
+      for (let f = 0; f <= tape.length; f++) {
+        if (f % 997 === 0 || f === tape.length) want.set(f, stateText(straight));
+        straight.step();
+      }
+      let seekBad = 0;
+      for (const f of [...want.keys()].reverse()) if (stateText(tape.seek(f)) !== want.get(f)) seekBad++;
+      ok(seekBad === 0, `${seekBad} seeks differ from a straight run`);
+      const unit = t.part === 1 ? plural(count("cell"), "cell") : plural(count("tree"), "tree");
+      console.log(`  tape: ${tape.length} frames, ${unit}, ${tape.keys.length} snapshots, ${want.size} backward seeks equal a straight run`);
+      if (bin && inp.id === "example") {
+        const firstArray = (() => {
+          const vm = new S.VM(program, input);
+          while (vm.step()) if (vm.stack.slice(3).some(Array.isArray)) return vm.frame - 1;
+          return vm.frame;
+        })();
+        if (deep) await compareWithRust(bin, path.join(STONES_DIR, t.file), input, true, "commented program", firstArray);
+        await compareWithRust(bin, path.join(STONES_DIR, t.file), input, false, "commented program");
+        const n = (await compareWithRust(bin, path.join(STONES_DIR, t.plain), input, false, "plain program")).frames;
+        ok(n === run.frames, `${t.plain} runs ${n} commands, ${t.file} runs ${run.frames}`);
+      }
     }
-    let seekBad = 0;
-    for (const f of [...want.keys()].reverse()) if (stateText(tape.seek(f)) !== want.get(f)) seekBad++;
-    ok(seekBad === 0, `${seekBad} seeks differ from a straight run`);
-    console.log(`  tape: ${tape.length} frames, ${count("cell")} cells, ${tape.keys.length} snapshots, ${want.size} backward seeks equal a straight run`);
-    if (bin && inp.id === "example") {
-      const firstArray = (() => {
-        const vm = new S.VM(program, input);
-        while (vm.step()) if (vm.stack.slice(3).some(Array.isArray)) return vm.frame - 1;
-        return vm.frame;
-      })();
-      if (deep) await compareWithRust(bin, path.join(STONES_DIR, t.file), input, true, "commented program", firstArray);
-      await compareWithRust(bin, path.join(STONES_DIR, t.file), input, false, "commented program");
-      const n = (await compareWithRust(bin, path.join(STONES_DIR, t.plain), input, false, "plain program")).frames;
-      ok(n === run.frames, `${t.plain} runs ${n} commands, ${t.file} runs ${run.frames}`);
+    if (fs.existsSync(real)) {
+      console.log(`${t.title} (${t.file}), puzzle input (Day-03/input):`);
+      (t.part === 1 ? lensRun : lensRun2)("puzzle input", source, fileLines(real));
     }
-  }
-  if (fs.existsSync(real)) {
-    console.log(`${t.title} (${t.file}), puzzle input (Day-03/input):`);
-    lensRun("puzzle input", source, fileLines(real));
   }
 
   if (bin) {
